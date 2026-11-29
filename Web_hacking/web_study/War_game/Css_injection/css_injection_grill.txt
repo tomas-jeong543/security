@@ -1,0 +1,56 @@
+css의 속성값 <input value="banana"> 는 input[value^="ban"]으로 검사가 가능하다. 
+텍스트 노드 같은 경우에는 <p>banana</p> 검사가 불가능하다.
+
+따라서 워게임에서도 민감한 정보가 HTML 속성으로 존재하는지, 내부 텍스트로 존재하는지 확인하는 것이 중요하다.
+
+선택자	의미	일치 여부
+input[value="apple"]	정확히 일치	
+input[value^="app"]	app으로 시작
+input[value$="ple"]	ple로 끝남	
+input[value*="ppl"]	ppl을 포함	
+
+body {
+    background-color: 
+
+{{ color }};
+
+}
+
+color에 red;} input {
+    color: blue
+;
+를 넣으면
+
+body {
+    background-color: 
+    red;
+}
+input {
+    color: blue;
+}
+과 같이 원하는 결과가 나온다.
+
+css엔 외부 리소스를 불러오는 url()이라는 함수가 있다.
+
+예시 
+body {
+    background-image: url("https://example.com/image.png");
+}
+이 스타일을 적용하면 js없이도 http요청을 발생시킬 수 있다.
+
+<p id="InputApitoken">abcdefgh</p> 여기서 내부 텍스트의 내용 abcdefgh는 검사를 할
+수가 없다.
+
+p[id="InputApitoken"] 단 이런 방식으로 요소를 선택할 수는 있다.
+
+css를 통해서 의도치 않는 요청을 발생시키는 거에 대한 올바른 해석은
+CSS 선택자는 HTML 요소의 속성값에 따라 특정 스타일을 조건부로 적용할 수 있고, url()은 브라우저가 외부 리소스를 요청하도록 할 수 있어서 두 기능을 결합하면 HTML 속성값에 따라 브라우저의 네트워크 동작이 달라질 수 있다. 이로 인해 의도하지 않은 정보 노출이 발생할 가능성이 있다.
+
+이러한 현상을 CSS 기반 사이드 채널(Side Channel) 문제라고 할 수 있다.
+
+css의 세가지 속성
+display	요소의 레이아웃 참여 방식 지정
+visibility	요소의 가시성 지정
+opacity	요소의 불투명도 지정
+
+

@@ -1,0 +1,24 @@
+혁신 = relational , 본질 = database -> CRUD
+
+관계형 db가 없는 경우에의 단점 -> 중복된 데이터에 등장으로 maintence가 떨어진다
++ 동명이인을 구분할 수 없다
+
+관계형 테이블의 단점: 여러 테이블을 봐야지 정보를 파악할 수 있다.(불편함)
+->해결책 = left join과 같은 join operation이용해서 하나의 테이블에 나타낼 수 있다
+
+데이터베이스 서버에서 서버라는 말의 의미는 무었인가?
+
+인터넷 자체 위해서는 최소 2대 필요 -> 한대는 요청 한대는 응답 예시(웹)
+
+mysql기준 database client <-> database server / database server는 직접 사용할 수 없다
+
+우리는 database client monitor를 통해서 mysql에 접근했다
+
+데이터 베이스 서버 하나를 이용해 수많은 사람이 정보를 주고받고 하는 등의 혁신이 일어날
+수 있다.
+
+sql을 잘 쓰는 게 중요하다. ex) select, index정보도 잘 관리해야 한다 + modeling도 필요
++ backup역시 중요하다. 예측 못하는 건 언제 고장난 거다 예측 가능한 거는 언젠가는 무조건 고장이 난다라는 뜻이다. mysql dump,binary log
+cloud -> 큰 용량을 빌려서 쓴다.
+
+언어 mysql api로 각 프로그래밍 언어에서 활용하는 법을 배울 수 있다.

