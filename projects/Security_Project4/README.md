@@ -35,6 +35,18 @@ This study demonstrates an important lesson: validate the behavior and assumptio
 - [Python analysis scripts](source/)
 - [Original executable inventory](exe_files/explanation.txt)
 
-The scripts reconstruct observed algorithms; they are not the original source code of the analyzed executable. External code provenance and the origin of exercise binaries remain to be confirmed. Some historical executables may be absent from Git. Use the tools only for authorized analysis, and do not treat the public repository as a license grant. Tool versions and clean-environment reproducibility remain to be documented.
+The scripts reconstruct observed algorithms; they are not the original source code of the analyzed executable. External code provenance and the origin of exercise binaries remain to be confirmed. Some historical executables may be absent from Git. Use the tools only for authorized analysis, and do not treat the public repository as a license grant. The Python reconstruction can be tested independently of the target binary.
+
+## Reproduce the Python checks
+
+From the `source/` directory with Python 3.12 (standard library only):
+
+```sh
+python -m compileall -q .
+python rvp4_permutation.py --self-test
+python -m unittest -v test_rvp4
+```
+
+All seven added regression tests and the existing self-test passed on 2026-12-20. These checks cover selected recorded vectors, permutation invariants and malformed input, not complete VM equivalence or license validation.
 
 [Portfolio overview](../../README.md)

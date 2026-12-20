@@ -55,9 +55,11 @@ Open [EASILE.sln](EASILE.sln), select Debug or Release and x64, and build the so
 
 ```powershell
 msbuild EASILE.sln /p:Configuration=Release /p:Platform=x64 /m
-.\build\Release\GameClient.exe
-.\build\Release\GameTests.exe
+.\build\hk01\Release\GameClient.exe
+.\build\hk01\Release\GameTests.exe
 ```
+
+The output path above follows the current Visual Studio project settings. Historical experiment folders and binaries may have different paths. The headless regression executable can be run independently of the GUI; a fresh Windows build has not yet been verified in this review.
 
 Baseline controls: Enter to start, WASD or arrow keys to move, left mouse button or K for basic attacks, J for ultimate, Tab to change aiming mode, P to pause, and R to restart from the result screen.
 

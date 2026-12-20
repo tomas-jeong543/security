@@ -36,12 +36,23 @@ BIOS -> bootloader -> protected mode -> kernel entry -> kernel_main
 
 Use a Linux/WSL development environment with GNU Make, GCC capable of producing 32-bit freestanding objects, GNU binutils, NASM and QEMU. From this directory:
 
+On Ubuntu/WSL, install the tools with `sudo apt install gcc binutils make nasm qemu-system-x86 python3`.
+
 ```sh
 make rebuild
 qemu-system-x86_64 -drive format=raw,file=os12.img
 ```
 
-The current Makefile expects a 32 KiB bootloader and pads the kernel to 16 KiB. The resulting image is 48 KiB. A fresh build and boot were not performed for this documentation update. Earlier experimental binaries and images are retained as historical artifacts, not proof that the current source was tested.
+The current Makefile expects a 32 KiB bootloader and pads the kernel to 16 KiB. The resulting image is 48 KiB. A fresh linked build and boot remain unverified in the review environment. The Makefile dry run and syntax checks of the four C translation units passed on 2026-12-20.
+
+After a clean build, check the disk image and optionally verify startup in headless QEMU:
+
+```sh
+python3 tests/check_image.py
+python3 tests/check_image.py --boot
+```
+
+The boot smoke check is limited to visible startup messages; it does not validate keyboard input or privilege separation. Earlier experimental binaries and images are retained as historical artifacts, not proof that the current source was tested.
 
 ## Next milestones
 

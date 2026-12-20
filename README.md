@@ -2,6 +2,16 @@
 
 I am a computer engineering student interested in low-level systems, software security and defensive engineering. This repository collects personal projects, security club research and hands-on exercises. I am interested in contributing to open-source projects involving C/C++, operating systems, security tooling, testing and technical documentation.
 
+## Start here
+
+| Project | Best evidence to review | Verification |
+| --- | --- | --- |
+| [EASILE](<projects/Game_project_easile(리버싱)/README.md>) | Iterative defensive engineering, source, regression tests and experiment reports | Historical Windows validation; fresh build pending |
+| [ToyOS](projects/toyos_project/README.md) | Bootloader, kernel, shell and build system | Four C translation units syntax-checked; fresh image and boot pending |
+| [RVP4](projects/Security_Project4/README.md) | Python reconstruction and technical analysis | Seven regression tests and existing self-test passed |
+
+[Reviewer guide](PORTFOLIO_GUIDE.md) · [Scope and provenance](PROVENANCE.md) · [Portfolio index](https://github.com/tomas-jeong543/My_resume)
+
 ## Featured projects
 
 ### 1. EASILE — Iterative Game Security Lab | Completed November 2026
@@ -24,7 +34,7 @@ An educational 32-bit x86 operating system project exploring the boundary betwee
 - Implemented bootloader experiments, additional sector loading, protected-mode entry and VGA text output.
 - The current source includes kernel initialization, keyboard input handling and a small command shell with help, clear, version and echo commands.
 - A GNU Make build links the freestanding kernel and assembles a bootable disk image; the build includes a size check to avoid silently truncating the kernel.
-- Earlier QEMU verification is documented in Korean. The latest kernel and shell have not been independently rebuilt for this portfolio update.
+- Earlier QEMU verification is documented in Korean. The four current C translation units passed freestanding syntax checks; a fresh complete image build and boot remain to be verified.
 
 **x86 Assembly · C · NASM · GCC · GNU Make · QEMU · BIOS · GDT**
 
@@ -70,7 +80,7 @@ Static and dynamic analysis of a Windows x64 VM-based license-validation exercis
 
 This is a learning portfolio rather than a single packaged software product. Original analysis scripts, educational target binaries, reconstructed code, build artifacts and reports are kept together in some historical directories. Toy OS development uses AI explanations and scaffolding as learning aids; EASILE also uses AI-assisted engineering. Third-party exercise materials and generated artifacts are not claimed as original work.
 
-The linked historical validation records are not a new CI run. Some files depend on particular Windows builds or local tools, and some reports are written in Korean. A public repository is not itself a license grant; check applicable permissions before reusing third-party material.
+The linked historical validation records are not a new CI run. See the reviewer guide for the separately executed December 2026 checks and reproducible commands. Some files depend on particular Windows builds or local tools, and some reports are written in Korean. A public repository is not itself a license grant; check applicable permissions before reusing third-party material.
 
 ## 한국어 소개
 
