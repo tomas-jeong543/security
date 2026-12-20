@@ -23,6 +23,7 @@ For local reproduction, follow each project's README. For ToyOS, the image check
 
 ## Maintenance
 
+- The historical suggestion-box exercise's installed `node_modules/` directory was removed from the active branch. Its manifest and lockfile are retained; restore dependencies with `npm ci` in `Web_hacking/web_study/War_game/suggestion_box/deploy/app/deploy/` only in an authorized isolated lab. The original tree remains on the archive branch.
 - Keep new artifacts, dependency installs and caches out of version control where practical.
 - Preserve historical reports and evidence; distinguish them from fresh verification.
 - Use small commits, explain intent, and include verification steps.

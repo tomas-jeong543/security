@@ -1,0 +1,51 @@
+name: EASILE Windows checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/Game_project_easile(리버싱)/src/**'
+      - 'projects/Game_project_easile(리버싱)/tests/**'
+      - 'projects/Game_project_easile(리버싱)/GameClient/**'
+      - 'projects/Game_project_easile(리버싱)/EASILE.sln'
+      - '.github/workflows/easile-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            projects/Game_project_easile(리버싱)/src
+            projects/Game_project_easile(리버싱)/tests
+            projects/Game_project_easile(리버싱)/GameClient
+      - name: Build and test in disposable directory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = Join-Path $env:GITHUB_WORKSPACE 'projects/Game_project_easile(리버싱)'
+          $work = Join-Path $env:RUNNER_TEMP 'easile-check'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          foreach ($item in @('src', 'tests', 'GameClient', 'EASILE.sln')) {
+            Copy-Item -LiteralPath (Join-Path $source $item) -Destination $work -Recurse
+          }
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild/Current/Bin/amd64/MSBuild.exe' | Select-Object -First 1
+          if (-not $msbuild) { throw 'MSBuild not found' }
+          Set-Location $work
+          & $msbuild EASILE.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=x64 /m /v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tests = Join-Path $work 'build/hk01/${{ matrix.configuration }}/GameTests.exe'
+          & $tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
