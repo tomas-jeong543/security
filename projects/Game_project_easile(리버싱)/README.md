@@ -32,6 +32,8 @@ The baseline is a top-down 2D game with three lanes, a central jungle, two heroe
 
 ## Validation and results
 
+[Baseline validation (English)](evidence/v014-validation.en.md) · [Security experiment reports (English companion)](SECURITY_EXPERIMENTS_EN.md)
+
 The baseline was approved after manual gameplay on September 30, 2026. The archived [baseline validation record](evidence/v014-validation.md) reports:
 
 - Debug and Release x64 builds passed.
@@ -63,7 +65,7 @@ Baseline test options include `GameClient.exe --smoke-gui` and `GameTests.exe --
 
 ## Repository and limitations
 
-- [Design document (v0.14)](docs/EASILE_2D게임_및_보안반복실험_설계서_v0.14.docx)
+- [Design document (v0.14, Korean PDF)](<release_v10_03/EASILE_2D게임_및_보안반복실험_설계서_v0.14.pdf>)
 - [Baseline validation](evidence/v014-validation.md)
 - [Final security report](api_hooking_11-20/api_hooking_protect/EASILE_HK01_공격방어_최종보고서.pdf)
 - [Final experiment archive](api_hooking_11-20/)

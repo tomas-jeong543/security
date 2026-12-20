@@ -15,7 +15,7 @@ A Windows x64 / DirectX 11 game developed as a controlled test environment for s
 
 **C/C++17 · Win32 · DirectX 11 · PE analysis · PowerShell · Regression testing**
 
-[Project overview](<projects/Game_project_easile(리버싱)/README.md>) · [Final security report (Korean PDF)](<projects/Game_project_easile(리버싱)/api_hooking_11-20/api_hooking_protect/EASILE_HK01_공격방어_최종보고서.pdf>) · [Baseline validation](<projects/Game_project_easile(리버싱)/evidence/v014-validation.md>)
+[Project overview](<projects/Game_project_easile(리버싱)/README.md>) · [Security experiments (English companion)](<projects/Game_project_easile(리버싱)/SECURITY_EXPERIMENTS_EN.md>) · [Final security report (Korean PDF)](<projects/Game_project_easile(리버싱)/api_hooking_11-20/api_hooking_protect/EASILE_HK01_공격방어_최종보고서.pdf>) · [Baseline validation (English)](<projects/Game_project_easile(리버싱)/evidence/v014-validation.en.md>)
 
 ### 2. Toy OS — From BIOS boot to a minimal x86 kernel | In progress
 
@@ -28,7 +28,7 @@ An educational 32-bit x86 operating system project exploring the boundary betwee
 
 **x86 Assembly · C · NASM · GCC · GNU Make · QEMU · BIOS · GDT**
 
-[Source directory](projects/toyos_project/) · [Kernel](projects/toyos_project/kernel.c) · [Shell](projects/toyos_project/shell.c) · [Build system](projects/toyos_project/Makefile)
+[Project overview](projects/toyos_project/README.md) · [Design and validation (English)](projects/toyos_project/docs/DESIGN_AND_VALIDATION_EN.md) · [Source directory](projects/toyos_project/) · [Kernel](projects/toyos_project/kernel.c) · [Shell](projects/toyos_project/shell.c) · [Build system](projects/toyos_project/Makefile)
 
 ### 3. RVP4 — State-coupled virtual machine analysis
 
@@ -40,11 +40,11 @@ Static and dynamic analysis of a Windows x64 VM-based license-validation exercis
 
 **Python · IDA · x64dbg · PE analysis · Reverse engineering**
 
-[Project overview](projects/Security_Project4/README.md) · [Analysis tools](projects/Security_Project4/source/)
+[Project overview](projects/Security_Project4/README.md) · [Technical analysis (English)](projects/Security_Project4/ANALYSIS_EN.md) · [Analysis tools](projects/Security_Project4/source/TOOLS_EN.md)
 
 ## Additional security practice
 
-- **Reverse engineering / wargames:** data transformation, binary analysis and runtime debugging using Python, IDA and GDB/pwndbg. [Exercises](War_Game/Reversing/)
+- **Reverse engineering / wargames:** data transformation, binary analysis and runtime debugging using Python, IDA and GDB/pwndbg. [Exercises](Reversing/War_Game/)
 - **Web security:** authentication and authorization, XSS, CSRF and CSS injection exercises in controlled study environments. [Study notes and exercises](Web_hacking/web_study/)
 
 ## Technical interests
@@ -61,10 +61,10 @@ Static and dynamic analysis of a Windows x64 VM-based license-validation exercis
 | Directory | Contents |
 | --- | --- |
 | [projects/](projects/) | Game security, Toy OS and reverse-engineering projects |
-| [War_Game/](War_Game/) | Security exercises and solution notes |
+| [Reversing/War_Game/](Reversing/War_Game/) | Security exercises and solution notes |
 | [Web_hacking/](Web_hacking/) | Web security study materials |
-| [lectures/](lectures/) | Learning records |
-| [assignments/](assignments/) | Security club assignments |
+| [Reversing/lectures/](Reversing/lectures/) | Learning records |
+| [Reversing/assignments/](Reversing/assignments/) | Security club assignments |
 
 ## Scope, authorship and reproducibility
 
