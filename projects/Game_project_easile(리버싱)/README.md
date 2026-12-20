@@ -59,7 +59,7 @@ msbuild EASILE.sln /p:Configuration=Release /p:Platform=x64 /m
 .\build\hk01\Release\GameTests.exe
 ```
 
-The output path above follows the current Visual Studio project settings. Historical experiment folders and binaries may have different paths. The headless regression executable can be run independently of the GUI; a fresh Windows build has not yet been verified in this review.
+The output path above follows the current Visual Studio project settings. Historical experiment folders and binaries may have different paths. The headless regression executable can be run independently of the GUI; the December 20, 2026 [GitHub Actions run](https://github.com/tomas-jeong543/security/actions/runs/50620639290) completed fresh Debug and Release x64 builds, with 49 passing regression checks in each. GUI and historical security experiments were not rerun.
 
 Baseline controls: Enter to start, WASD or arrow keys to move, left mouse button or K for basic attacks, J for ultimate, Tab to change aiming mode, P to pause, and R to restart from the result screen.
 
@@ -72,7 +72,7 @@ Baseline test options include `GameClient.exe --smoke-gui` and `GameTests.exe --
 - [Final security report](api_hooking_11-20/api_hooking_protect/EASILE_HK01_공격방어_최종보고서.pdf)
 - [Final experiment archive](api_hooking_11-20/)
 
-Client-side integrity checks operate within a potentially untrusted process. CRC32 is useful for detecting changes but is not a cryptographic authentication mechanism. The project does not claim production-grade anti-cheat, complete tamper resistance, or independently audited security. Historical evidence may depend on specific local binaries and tool versions. The README update does not constitute a new build or test run.
+Client-side integrity checks operate within a potentially untrusted process. CRC32 is useful for detecting changes but is not a cryptographic authentication mechanism. The project does not claim production-grade anti-cheat, complete tamper resistance, or independently audited security. Historical evidence may depend on specific local binaries and tool versions. The historical reports remain distinct from the fresh CI build and headless regression tests.
 
 Potential future work includes independent test fixtures, documented threat models, reproducible build artifacts and evaluation of detection overhead and false positives.
 

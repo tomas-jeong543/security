@@ -47,6 +47,6 @@ python rvp4_permutation.py --self-test
 python -m unittest -v test_rvp4
 ```
 
-All seven added regression tests and the existing self-test passed on 2026-12-20. These checks cover selected recorded vectors, permutation invariants and malformed input, not complete VM equivalence or license validation.
+All seven added regression tests and the existing self-test passed locally on 2026-12-20; the seven regression tests also passed in [GitHub Actions](https://github.com/tomas-jeong543/security/actions/runs/50620639303). These checks cover selected recorded vectors, permutation invariants and malformed input, not complete VM equivalence or license validation.
 
 [Portfolio overview](../../README.md)

@@ -43,7 +43,7 @@ make rebuild
 qemu-system-x86_64 -drive format=raw,file=os12.img
 ```
 
-The current Makefile expects a 32 KiB bootloader and pads the kernel to 16 KiB. The resulting image is 48 KiB. A fresh linked build and boot remain unverified in the review environment. The Makefile dry run and syntax checks of the four C translation units passed on 2026-12-20.
+The current Makefile expects a 32 KiB bootloader and pads the kernel to 16 KiB. The resulting image is 48 KiB. On 2026-12-20, the Makefile dry run and syntax checks of four C translation units passed locally. A [fresh GitHub Actions run](https://github.com/tomas-jeong543/security/actions/runs/50620639303) built the 49,152-byte image (5,716-byte kernel), verified its layout and boot signature, and reached the kernel shell prompt in headless QEMU.
 
 After a clean build, check the disk image and optionally verify startup in headless QEMU:
 

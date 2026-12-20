@@ -14,10 +14,12 @@ This repository is a portfolio of systems and software-security work, not one in
 | --- | --- |
 | ToyOS Makefile dry run | Passed |
 | ToyOS C source syntax (GCC 14.2, 32-bit freestanding, four files) | Passed |
-| ToyOS clean linked image and QEMU boot | Not run in the review environment (NASM/QEMU unavailable) |
-| RVP4 Python compilation, existing self-test, seven new unit tests | Passed (Python 3.12) |
-| EASILE fresh Windows Debug/Release builds and regression tests | Not run in the review environment |
+| ToyOS clean linked image and QEMU boot | Passed in [GitHub Actions](https://github.com/tomas-jeong543/security/actions/runs/50620639303); image 49,152 bytes, kernel 5,716 bytes, shell prompt reached |
+| RVP4 Python compilation, existing self-test, seven new unit tests | Passed locally (Python 3.12); [seven tests passed in CI](https://github.com/tomas-jeong543/security/actions/runs/50620639303) |
+| EASILE fresh Windows Debug/Release builds and regression tests | [Passed in GitHub Actions](https://github.com/tomas-jeong543/security/actions/runs/50620639290); 49 checks per configuration |
 | EASILE historical baseline | Archived report records 49 passing checks per configuration |
+
+The above CI runs verify commit `77459d4d05c9bfd07483ac551a57932924f4e7a4` on 2026-12-20. They do not rerun historical security experiments, validate a GUI, test interactive keyboard input, or prove complete VM equivalence.
 
 For local reproduction, follow each project's README. For ToyOS, the image checker validates layout, payload and boot signature, and optionally checks the kernel's visible startup messages with QEMU. The RVP4 unit tests exercise reconstructed algorithms against recorded vectors and malformed inputs; they do not validate any third-party license.
 

@@ -2,13 +2,15 @@
 
 I am a computer engineering student interested in low-level systems, software security and defensive engineering. This repository collects personal projects, security club research and hands-on exercises. I am interested in contributing to open-source projects involving C/C++, operating systems, security tooling, testing and technical documentation.
 
+[![Portfolio checks](https://github.com/tomas-jeong543/security/actions/workflows/portfolio-checks.yml/badge.svg)](https://github.com/tomas-jeong543/security/actions/workflows/portfolio-checks.yml) [![EASILE Windows checks](https://github.com/tomas-jeong543/security/actions/workflows/easile-checks.yml/badge.svg)](https://github.com/tomas-jeong543/security/actions/workflows/easile-checks.yml)
+
 ## Start here
 
 | Project | Best evidence to review | Verification |
 | --- | --- | --- |
-| [EASILE](<projects/Game_project_easile(리버싱)/README.md>) | Iterative defensive engineering, source, regression tests and experiment reports | Historical Windows validation; fresh build pending |
-| [ToyOS](projects/toyos_project/README.md) | Bootloader, kernel, shell and build system | Four C translation units syntax-checked; fresh image and boot pending |
-| [RVP4](projects/Security_Project4/README.md) | Python reconstruction and technical analysis | Seven regression tests and existing self-test passed |
+| [EASILE](<projects/Game_project_easile(리버싱)/README.md>) | Iterative defensive engineering, source, regression tests and experiment reports | [Fresh Debug/Release builds and 49 checks each](https://github.com/tomas-jeong543/security/actions/runs/50620639290) |
+| [ToyOS](projects/toyos_project/README.md) | Bootloader, kernel, shell and build system | [Fresh image build and QEMU boot passed](https://github.com/tomas-jeong543/security/actions/runs/50620639303) |
+| [RVP4](projects/Security_Project4/README.md) | Python reconstruction and technical analysis | [Seven regression tests passed in CI](https://github.com/tomas-jeong543/security/actions/runs/50620639303); existing self-test passed locally |
 
 [Reviewer guide](PORTFOLIO_GUIDE.md) · [Scope and provenance](PROVENANCE.md) · [Portfolio index](https://github.com/tomas-jeong543/My_resume)
 
@@ -34,7 +36,7 @@ An educational 32-bit x86 operating system project exploring the boundary betwee
 - Implemented bootloader experiments, additional sector loading, protected-mode entry and VGA text output.
 - The current source includes kernel initialization, keyboard input handling and a small command shell with help, clear, version and echo commands.
 - A GNU Make build links the freestanding kernel and assembles a bootable disk image; the build includes a size check to avoid silently truncating the kernel.
-- Earlier QEMU verification is documented in Korean. The four current C translation units passed freestanding syntax checks; a fresh complete image build and boot remain to be verified.
+- Earlier QEMU verification is documented in Korean. The current source passed a clean build, image-layout check and headless QEMU boot to the kernel shell prompt in GitHub Actions.
 
 **x86 Assembly · C · NASM · GCC · GNU Make · QEMU · BIOS · GDT**
 
