@@ -1,63 +1,77 @@
-# 보안 포트폴리오 | 리버싱과 시스템 기초
+# Security & Systems Programming Portfolio
 
-보안 동아리 활동에서 수행한 바이너리 분석, 분석 알고리즘 재구현, 시스템 실습을 정리한 저장소입니다.
+I am a computer engineering student interested in low-level systems, software security and defensive engineering. This repository collects personal projects, security club research and hands-on exercises. I am interested in contributing to open-source projects involving C/C++, operating systems, security tooling, testing and technical documentation.
 
-## 대표 프로젝트
+## Featured projects
 
-### 1. RVP4 — VM 기반 라이선스 검증 프로그램 분석
+### 1. EASILE — Iterative Game Security Lab | Completed November 2026
 
-- **목표:** 입력과 내부 상태에 따라 달라지는 VM 검증 흐름 복원.
-- **사용 기술:** Windows x64 PE, IDA, x64dbg, Python, API Hashing, Anti-Debugging.
-- **수행한 분석:** API 동적 해석, `.text` 무결성 검사, 이름 정규화, 두 단계 Opcode Permutation과 일부 VM Handler 추적.
-- **결과:** Python 분석 도구와 최종 Opcode Mapping을 정리하고 패치로 출력 상태를 검증했습니다. 완전한 라이선스 생성기 구현은 완료 범위에 포함하지 않으며, 대상 프로그램의 문제와 분석 한계를 기록했습니다.
-- **배운 점:** 코드 변경이 무결성 해시에 미치는 영향, 정적·동적 분석의 교차 검증, 분석 대상의 전제 조건 검증.
+A Windows x64 / DirectX 11 game developed as a controlled test environment for studying software integrity. I followed three Agile-inspired attack/defense iterations: binary patching, DLL injection and API hooking.
 
-[프로젝트 README](projects/Security_Project4/README.md) · [상세 보고서](projects/Security_Project4/리버싱프로젝트4_v2.pdf) · [분석 도구](projects/Security_Project4/source/)
+- Developed and evaluated layered defenses, including CRC32-based integrity checks, module monitoring and a watchdog.
+- Established a playable baseline; archived validation records report 49 passing automated checks in both Debug and Release configurations.
+- Documented a runtime code-integrity detection in the final experiment, with reports and logs preserved for review.
+- Used AI assistance for initial game development and parts of the engineering workflow; the project combines assisted implementation, personal analysis and experimental validation.
 
-### 2. Toy OS — x86 부팅과 보호 모드 실습 (진행 중)
+**C/C++17 · Win32 · DirectX 11 · PE analysis · PowerShell · Regression testing**
 
-- **목표:** 부트로더와 최소 실행 환경을 통해 저수준 시스템 동작 이해.
-- **사용 기술:** x86 Assembly, NASM, QEMU, BIOS, GDT, VGA 텍스트 메모리.
-- **수행한 구현·검토:** `boot11.asm`에 실 모드 부팅, 추가 섹터 로딩, 보호 모드 전환, 화면 출력과 명령 문자열 검사 코드가 있습니다.
-- **현재 성과:** QEMU에서 단계별 구현을 실행하고 검증 결과를 `toy_os.docx`에 스크린샷과 함께 기록했습니다. 보호 모드 진입과 전환 후 화면 출력을 검증했으며, IDT 구성과 인터럽트 처리 학습을 이어가는 중입니다.
-- **배운 점:** 실 모드의 세그먼트·오프셋 주소 계산, GDT를 통한 보호 모드 전환, 스택 초기화, BIOS 출력과 VGA 메모리 직접 접근의 차이를 구현 과정과 함께 정리했습니다.
+[Project overview](<projects/Game_project_easile(리버싱)/README.md>) · [Final security report (Korean PDF)](<projects/Game_project_easile(리버싱)/api_hooking_11-20/api_hooking_protect/EASILE_HK01_공격방어_최종보고서.pdf>) · [Baseline validation](<projects/Game_project_easile(리버싱)/evidence/v014-validation.md>)
 
-[프로젝트 README](projects/toyos_project/README.md) · [구현 과정·검증 스크린샷 / Word](projects/toyos_project/toy_os.docx) · [실행 메모](projects/toyos_project/QEMU_내용.txt)
+### 2. Toy OS — From BIOS boot to a minimal x86 kernel | In progress
 
-### 3. War Game / Reversing — 문제별 풀이와 동적 분석
+An educational 32-bit x86 operating system project exploring the boundary between firmware, assembly and freestanding C.
 
-- **목표:** 리버싱 문제의 데이터 변환과 실행 흐름을 추적하고 풀이를 코드·문서로 기록.
-- **사용 기술:** Python, IDA, GDB/pwndbg. 사용 도구는 문제별로 다릅니다.
-- **수행한 분석:** 기초 문자열 복원 코드와 `rev_randzz`의 주소 대응, 중단점 및 레지스터 조작 절차를 기록했습니다.
-- **결과:** 풀이 스크립트, 패치 문제 보고서, 동적 분석 메모를 보관했습니다. 전체 문제의 풀이 성공 여부와 플랫폼·문제 출처는 **확인 필요**입니다.
-- **배운 점:** 정적 분석 주소와 런타임 주소의 대응, 실행 상태 변경을 통한 분기 조건 검토. 문제별 개인 회고는 **TODO**입니다.
+- Implemented bootloader experiments, additional sector loading, protected-mode entry and VGA text output.
+- The current source includes kernel initialization, keyboard input handling and a small command shell with help, clear, version and echo commands.
+- A GNU Make build links the freestanding kernel and assembles a bootable disk image; the build includes a size check to avoid silently truncating the kernel.
+- Earlier QEMU verification is documented in Korean. The latest kernel and shell have not been independently rebuilt for this portfolio update.
 
-[프로젝트 README](War_Game/Reversing/README.md) · [패치 문제 보고서](War_Game/Reversing/rev_patch/patch문제풀이.pdf) · [동적 분석 메모](War_Game/Reversing/rev_randzz/rev_rand.txt)
+**x86 Assembly · C · NASM · GCC · GNU Make · QEMU · BIOS · GDT**
 
-## 코드와 분석 대상 구분
+[Source directory](projects/toyos_project/) · [Kernel](projects/toyos_project/kernel.c) · [Shell](projects/toyos_project/shell.c) · [Build system](projects/toyos_project/Makefile)
 
-| 구분 | 위치와 설명 |
+### 3. RVP4 — State-coupled virtual machine analysis
+
+Static and dynamic analysis of a Windows x64 VM-based license-validation exercise.
+
+- Investigated dynamic API resolution, anti-debugging, code integrity checks and input-dependent VM state.
+- Reimplemented analysis algorithms in Python and reconstructed two-stage opcode permutations.
+- Documented the final opcode mapping and validated selected behavior; a complete license generator was outside the completed scope.
+
+**Python · IDA · x64dbg · PE analysis · Reverse engineering**
+
+[Project overview](projects/Security_Project4/README.md) · [Analysis tools](projects/Security_Project4/source/)
+
+## Additional security practice
+
+- **Reverse engineering / wargames:** data transformation, binary analysis and runtime debugging using Python, IDA and GDB/pwndbg. [Exercises](War_Game/Reversing/)
+- **Web security:** authentication and authorization, XSS, CSRF and CSS injection exercises in controlled study environments. [Study notes and exercises](Web_hacking/web_study/)
+
+## Technical interests
+
+| Area | Experience demonstrated in this repository |
 | --- | --- |
-| 직접 작성 코드 — 분석 도구 | RVP4 `source/*.py`: 분석한 해시 계산과 Opcode Permutation 등을 Python으로 재구현한 도구입니다. |
-| 직접 작성 코드 — 시스템 실습 | Toy OS `boot*.asm`: AI의 설명·힌트와 TODO 형태의 코드 틀을 활용해 단계별 기능을 구현·수정한 Assembly 코드입니다. 구현 과정과 검증 기록은 `toy_os.docx`에 정리했습니다. |
-| 문제 풀이 코드 | War Game의 Python 스크립트입니다. 파일별 직접 작성·제공 코드 범위는 확인 필요입니다. |
-| 재구성 코드 | [프로젝트 3 Go 코드](projects/Security_project3/source/reversing_project3_reconstructed.go): 바이너리에서 분석한 동작을 Go로 재구성한 소스입니다. |
-| 분석 대상 | RVP4 `exe_files/`의 원본 실행 파일: 정적·동적 분석의 대상입니다. 원본과 수정본의 이름은 [파일 설명](projects/Security_Project4/exe_files/explanation.txt)에 정리했습니다. |
-| 패치본 | RVP4 `exe_files/`의 출력 수정 및 안티디버깅 우회·최종 입력 패치 버전: 변경된 동작을 분석·검증하기 위한 실행 파일입니다. |
-| 생성물 | Toy OS `.bin`·`.img`: 실습에 사용하는 바이너리와 부팅 이미지입니다. |
-| 분석 작업 파일 | IDA `.i64`: 바이너리 분석 작업을 저장한 데이터베이스입니다. |
+| Systems programming | x86 boot flow, protected mode, freestanding C, keyboard input and shell development |
+| Software security | PE analysis, runtime integrity monitoring, defensive design and controlled security experiments |
+| Software engineering | Iterative requirements, regression testing, build scripts, experiment logs and technical reports |
+| Languages and tools | C, C++, x86 Assembly, Python, PowerShell, Git, Visual Studio, NASM, GCC, QEMU, IDA and x64dbg |
 
-## 저장소 안내
+## Repository guide
 
-| 디렉터리 | 내용 |
+| Directory | Contents |
 | --- | --- |
-| [projects/](projects/README.md) | 리버싱 프로젝트와 Toy OS 실습 |
-| [War_Game/Reversing/](War_Game/Reversing/README.md) | 리버싱 워게임 풀이 |
-| [lectures/](lectures/README.md) | 날짜별 학습 기록과 실습 자료 |
-| [assignments/](assignments/README.md) | 동아리 과제와 풀이 |
+| [projects/](projects/) | Game security, Toy OS and reverse-engineering projects |
+| [War_Game/](War_Game/) | Security exercises and solution notes |
+| [Web_hacking/](Web_hacking/) | Web security study materials |
+| [lectures/](lectures/) | Learning records |
+| [assignments/](assignments/) | Security club assignments |
 
-## 재현 및 문서 상태
+## Scope, authorship and reproducibility
 
-프로젝트마다 필요한 환경이 다릅니다. 각 README와 기존 메모를 참고하십시오. 일부 실행 파일·DLL은 로컬에 있지만 `.gitignore`로 제외되어 Git으로 내려받은 사본에는 없을 수 있습니다. 확보 방법, 도구 버전, 예제 입력과 기대 출력은 프로젝트별 **TODO**입니다.
+This is a learning portfolio rather than a single packaged software product. Original analysis scripts, educational target binaries, reconstructed code, build artifacts and reports are kept together in some historical directories. Toy OS development uses AI explanations and scaffolding as learning aids; EASILE also uses AI-assisted engineering. Third-party exercise materials and generated artifacts are not claimed as original work.
 
-요약은 기존 텍스트 문서와 소스에서 확인한 범위에 한정합니다. 연결된 PDF·Word 보고서 전체와 모든 프로그램의 실행 결과를 재검증한 것은 아닙니다.
+The linked historical validation records are not a new CI run. Some files depend on particular Windows builds or local tools, and some reports are written in Korean. A public repository is not itself a license grant; check applicable permissions before reusing third-party material.
+
+## 한국어 소개
+
+시스템 프로그래밍과 소프트웨어 보안을 중심으로 개인 프로젝트 및 보안 동아리 활동을 정리한 포트폴리오입니다. EASILE의 반복적 보안 실험과 Toy OS의 저수준 시스템 구현을 대표 프로젝트로 소개하며, 리버싱 및 웹 보안 학습 기록을 함께 보관합니다. 각 프로젝트의 실제 수행 범위와 검증 자료는 위 링크에서 확인할 수 있습니다.
