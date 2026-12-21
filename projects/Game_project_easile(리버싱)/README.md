@@ -1,45 +1,81 @@
-# EASILE Baseline 1.0 (v0.14) — CONFIRMED
+# EASILE — Iterative Game Security Lab
 
-Player + Ally Bot 대 Enemy Bot 2명이 확장된 3 Lane과 중앙 Jungle에서 싸우는 Windows x64 / DirectX 11 게임입니다. 월드는 1920×1440, Lane 폭은 280이며 Player 중심 1280×720 카메라를 사용합니다.
+A Windows x64 2D game built as a controlled environment for studying client-side software integrity. The project combines game development, reverse engineering, defensive programming and regression testing.
 
-기준: [v0.14 설계서](docs/EASILE_2D게임_및_보안반복실험_설계서_v0.14.docx), [Baseline 1.0 확정 기록](docs/BASELINE_1.0.md), [검증 기록](evidence/v014-validation.md).
+**Period:** September–November 2026 · **Status:** Three attack/defense iterations completed and documented; final project commit November 22, 2026.
 
-**Baseline Status: CONFIRMED · Baseline Version: 1.0 (2026-09-30).** 사용자가 게임을 직접 실행해 이동, 전투, 스킬 사용과 전체 플레이 흐름을 확인하고 이후 보안 실험의 기준으로 승인했습니다. 빌드·자동 테스트 결과와 사용자 확인의 출처는 확정 기록에 구분해 적었습니다.
+**Stack:** C/C++17, Win32, DirectX 11, Visual Studio 2022, MSVC v143, Windows SDK, PowerShell, PE analysis and CRC32.
 
-## 빌드와 실행
+## Project approach
 
-Visual Studio 2022에서 EASILE.sln을 열어 Debug|x64 또는 Release|x64로 빌드합니다. MSVC v143, C++17, Windows SDK, DirectX 11이 필요합니다.
+I used an Agile-inspired experimental cycle: establish a playable baseline, identify a weakness, reproduce it in my own game, introduce a countermeasure, and evaluate the result before the next iteration. AI-assisted development was used for the initial game implementation and parts of the documentation and engineering workflow; the project is not presented as entirely unaided work.
+
+| Iteration | Security problem | Defensive approach / evidence |
+| --- | --- | --- |
+| 1 — Binary patching | Modification of ultimate cooldown logic | Code-integrity checking; [experiment report](release_v10_03/EASILE_PATCH01_공격_방어_실험보고서_정명훈..pdf) |
+| 2 — DLL injection | Runtime modification of gameplay behavior | Expanded integrity checking and loaded-module monitoring; [experiment report](dll_injection_project/dll_injection_project/EASILE_PATCH02.pdf) |
+| 3 — API hooking | Modification of game behavior and weaknesses in a single defensive check | Layered module monitoring, runtime code-integrity checks and watchdog; [final report](api_hooking_11-20/api_hooking_protect/EASILE_HK01_공격방어_최종보고서.pdf) |
+
+The experiments concern an owned educational game, not a commercial game or a third-party service.
+
+## Game architecture
+
+The baseline is a top-down 2D game with three lanes, a central jungle, two heroes per team, towers, minions and a nexus. The world is 1920 × 1440 with a player-centered camera. Bots have independent finite-state machines for movement, combat and recovery.
+
+| Area | Source |
+| --- | --- |
+| Game simulation and rules | [GameWorld.cpp](src/GameWorld.cpp) |
+| Terrain and collision | [MapPaths.h](src/MapPaths.h) |
+| Bot behavior | [BotController.h](src/BotController.h) |
+| Runtime integrity monitoring | [IntegrityGuard.cpp](src/IntegrityGuard.cpp) |
+| Automated gameplay tests | [GameTests.cpp](tests/GameTests.cpp) |
+
+## Validation and results
+
+[Baseline validation (English)](evidence/v014-validation.en.md) · [Security experiment reports (English companion)](SECURITY_EXPERIMENTS_EN.md)
+
+The baseline was approved after manual gameplay on September 30, 2026. The archived [baseline validation record](evidence/v014-validation.md) reports:
+
+- Debug and Release x64 builds passed.
+- 49 automated checks passed in each configuration (38 existing regression checks and 11 additional cases).
+- Three deterministic full-match runs passed; GUI smoke tests and five expanded-map rendering scenarios passed.
+- Manual gameplay confirmation was recorded separately from automated checks.
+
+These figures apply to the September baseline, not automatically to every later security build.
+
+For the final security iteration, the archived [runtime log](api_hooking_11-20/api_hooking_protect/GameClient.log) records normal gameplay followed by an explicit HK01_B code-integrity detection event. It also records initialization of the other monitoring layers. This is evidence of the observed detection, not proof that every possible attack is prevented or that all layers independently detected the same event.
+
+The final [attack and defense report](api_hooking_11-20/api_hooking_protect/EASILE_HK01_공격방어_최종보고서.pdf) and [attack study report](api_hooking_11-20/api_hooking_attack/EASILE_HK01_Bot_Aim_Hooking보고서.pdf) are retained in Korean. The [final commit](https://github.com/tomas-jeong543/security/commit/31348fe0368e87cb3f077747590d08b53756d784) records project completion.
+
+## Build and run
+
+Requirements: Windows x64, Visual Studio 2022 with Desktop development with C++, MSVC v143, Windows SDK and DirectX 11.
+
+Open [EASILE.sln](EASILE.sln), select Debug or Release and x64, and build the solution. Alternatively, from a Visual Studio Developer PowerShell in this directory:
 
 ```powershell
-& 'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\amd64\MSBuild.exe' EASILE.sln /p:Configuration=Debug /p:Platform=x64 /m /v:minimal
-& 'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\amd64\MSBuild.exe' EASILE.sln /p:Configuration=Release /p:Platform=x64 /m /v:minimal
-& .\build\Debug\GameClient.exe
-& .\build\Release\GameClient.exe
+msbuild EASILE.sln /p:Configuration=Release /p:Platform=x64 /m
+.\build\hk01\Release\GameClient.exe
+.\build\hk01\Release\GameTests.exe
 ```
 
-각 구성 GameTests.exe는 G01~G28과 추가 회귀를 검사하고 실패 시 종료 코드 1입니다. GameClient.exe --smoke-gui는 실제 Win32/DX11/HUD와 5프레임 캡처를 검사합니다. GameTests.exe --visual-expanded는 시작·중앙 전투·정글·카메라 경계·후퇴 장면을 캡처합니다. DX11 BMP에는 GDI 자식 HUD가 없어 별도의 paint/text 테스트와 GUI 캡처로 확인합니다.
+The output path above follows the current Visual Studio project settings. Historical experiment folders and binaries may have different paths. The headless regression executable can be run independently of the GUI; the December 20, 2026 [GitHub Actions run](https://github.com/tomas-jeong543/security/actions/runs/50620639290) completed fresh Debug and Release x64 builds, with 49 passing regression checks in each. GUI and historical security experiments were not rerun.
 
-## 조작
+Baseline controls: Enter to start, WASD or arrow keys to move, left mouse button or K for basic attacks, J for ultimate, Tab to change aiming mode, P to pause, and R to restart from the result screen.
 
-- Enter: 시작. WASD / 방향키: 이동. P: 일시정지·재개. R: Result에서 재시작.
-- LMB: 항상 마우스 방향 Basic. K: 기본 Auto, 사거리 700 안 가까운 보이는 유효 적.
-- J: Ultimate, 기본 Auto 사거리 1000, **10초 쿨다운**. Tab: K/J Auto·Mouse 전환.
-- LMB/K는 새 누름마다 즉시 한 발, 길게 누름은 반복하지 않으며 동시 누름은 한 발입니다.
-- 1/2/3: 이후 레벨업 HP/Attack/MoveSpeed 선호. 기본 Attack.
-- 포커스 상실 시 gameplay 입력을 받지 않습니다.
+Baseline test options include `GameClient.exe --smoke-gui` and `GameTests.exe --visual-expanded`. GUI validation requires a Windows desktop and a compatible graphics device. Historical security artifacts are build-specific; a fresh build is not assumed to reproduce the exact archived executable.
 
-## 게임 구조
+## Repository and limitations
 
-- 팀별 Hero 2명, Tower 3개와 Nexus 1개. Bot별 HP·위치·FSM·표적·공격 주기·회복·XP가 독립적입니다.
-- 공통 MapPaths.h가 넓어진 Lane과 정글 통로·전투 공간·벽의 렌더링, 이동, 길찾기, 공격 판정을 제공합니다. 몸체·고속 투사체의 벽 관통과 다른 Lane 직접 공격을 막습니다.
-- Bush 6개, 공격 후 1.5초 reveal, 정글 회복 오브젝트 시작 20초 / HP 20 / 획득 후 30초 재생성.
-- 12초마다 팀·Lane별 Minion 2기. 자기 Lane Tower→적 Minion→Nexus 순으로 공격합니다. 확대 맵 템포를 위해 Minion 속도 110→130, Hero 속도 220 유지.
-- Push/Engage/Defend, Retreat→Recover→Push. Bot은 자기 Tower 뒤에서 왕복·Minion 사격·안전 시 Hero 견제를 계속하고 정글·연결 도로로 Lane을 이동합니다.
-- Basic 5, Ultimate 30, 처치 XP·최대 7레벨·자연 회복·Nexus 주변 부활·10ms 동시 Nexus 파괴 Draw 유지. XP는 실제 발사한 Hero에 귀속됩니다.
-- Player 카메라 offset을 월드 렌더링과 마우스 조준에 적용하며 HUD는 화면에 고정합니다.
+- [Design document (v0.14, Korean PDF)](<release_v10_03/EASILE_2D게임_및_보안반복실험_설계서_v0.14.pdf>)
+- [Baseline validation](evidence/v014-validation.md)
+- [Final security report](api_hooking_11-20/api_hooking_protect/EASILE_HK01_공격방어_최종보고서.pdf)
+- [Final experiment archive](api_hooking_11-20/)
 
-## 검증과 후속 실험
+Client-side integrity checks operate within a potentially untrusted process. CRC32 is useful for detecting changes but is not a cryptographic authentication mechanism. The project does not claim production-grade anti-cheat, complete tamper resistance, or independently audited security. Historical evidence may depend on specific local binaries and tool versions. The historical reports remain distinct from the fresh CI build and headless regression tests.
 
-빌드·기존/신규 회귀·GameClient 실행·GUI 입력·전체 경기의 결과는 검증 기록을 확인하세요. 자동 입력 Match Duration은 사람의 평균 경기 시간을 뜻하지 않습니다. Baseline 1.0 승인과 이후 실험 식별 방법은 확정 기록을 확인하세요.
+Potential future work includes independent test fixtures, documented threat models, reproducible build artifacts and evaluation of detection overhead and false positives.
 
-A1~A4 보안 실험은 아직 수행하지 않았습니다. 다음 실험은 **Ultimate Cooldown Patch: 10초 → 1초**이며, 현재 Baseline의 게임 수치와 코드는 변경하지 않았습니다.
+## 한국어 요약
+
+직접 소유한 2D 게임을 대상으로 바이너리 패치, DLL Injection, API Hooking의 세 차례 공격·방어 반복 실험을 진행한 프로젝트입니다. 2026년 9월 30일 게임 Baseline을 확정하고 11월 22일 최종 결과를 커밋했습니다. 게임 개발과 보안 기능 설계, 회귀 테스트, 실험 기록 및 기술 문서화를 함께 수행했습니다. 세부 보고서는 위 링크에서 확인할 수 있습니다.

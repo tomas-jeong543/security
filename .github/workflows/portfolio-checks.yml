@@ -1,0 +1,52 @@
+name: Portfolio checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/toyos_project/**'
+      - 'projects/Security_Project4/source/**'
+      - '.github/workflows/portfolio-checks.yml'
+  pull_request:
+    paths:
+      - 'projects/toyos_project/**'
+      - 'projects/Security_Project4/source/**'
+      - '.github/workflows/portfolio-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  toyos:
+    name: ToyOS clean build and boot smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: projects/toyos_project
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc binutils make nasm qemu-system-x86 python3
+      - name: Build and verify image
+        working-directory: projects/toyos_project
+        run: |
+          make rebuild
+          python3 tests/check_image.py --boot
+  rvp4:
+    name: RVP4 Python regression checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: projects/Security_Project4/source
+      - name: Run regression checks
+        working-directory: projects/Security_Project4/source
+        run: |
+          python3 -m compileall -q .
+          python3 -m unittest -v test_rvp4

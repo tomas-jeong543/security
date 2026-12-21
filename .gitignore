@@ -46,3 +46,9 @@
 
 xampp/
 xammp/
+
+# Dependency caches and generated Python files
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
