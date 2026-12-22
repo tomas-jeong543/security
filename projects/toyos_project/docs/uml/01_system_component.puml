@@ -1,0 +1,72 @@
+@startuml
+title ToyOS — Layered Modular Monolithic
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+package "L5 User Space (future)" {
+  component "User Program / Shell" as User
+}
+package "L4 System Call Interface (future)" {
+  component "System Call Interface" as Syscall
+}
+package "L3 Kernel Services" {
+  component "Kernel Main" as Main
+  component "Shell (Ring 0)" as Shell
+  component "File System (future)" as FS
+}
+package "L2 Kernel Core" {
+  component "Paging Facade (planned)" as Paging
+  component "Page Table Manager (planned)\nDirectory/PDE/PTE + Pool\nMetadata + Paging Locks" as PTM
+  component "Lock Manager (planned)" as Lock
+  component "Scheduler Core (future)" as Scheduler
+  component "Interrupt Stub / IDT" as Stub
+  component "IRQ Dispatcher" as IRQ
+  component "Exception Dispatcher (planned)" as ED
+  component "Page Fault Handler (planned)" as PF
+  component "Keyboard Queue" as Keyboard
+  component "Console" as Console
+}
+package "L1 HAL" {
+  component "CPU Control / Atomic / IRQ" as CPU
+  component "PIC" as PIC
+  component "Port I/O" as Port
+  component "VGA HW" as VGA
+  component "PIT HW (future)" as PIT
+}
+User --> Syscall
+Syscall --> FS
+Syscall --> Shell
+Main --> Shell
+Main --> Paging
+Main --> Stub
+Main --> Keyboard
+Main --> Console
+Shell --> Console
+Paging --> PTM
+PTM --> Lock
+PTM --> CPU
+Paging --> CPU
+Lock --> CPU
+Scheduler --> CPU
+Scheduler --> PIT
+Stub --> IRQ
+Stub --> ED
+Stub --> CPU
+Stub --> PIC
+IRQ --> Keyboard
+IRQ --> PIC
+ED --> PF
+PF --> CPU
+PF --> Console
+Keyboard --> Port
+Keyboard --> CPU
+Console --> VGA
+PIC --> Port
+VGA --> Port
+PIT --> Port
+note right of Main
+  Bootloader -> Kernel Entry -> Main
+  is boot control transfer,
+  not a runtime layer dependency.
+end note
+@enduml

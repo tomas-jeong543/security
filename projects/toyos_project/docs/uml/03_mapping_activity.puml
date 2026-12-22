@@ -1,0 +1,80 @@
+@startuml
+title PTM — mapping and lock/error policy
+start
+:Validate operation and aligned address;
+if (Invalid?) then (yes)
+  :Return INVALID_ARG;
+  stop
+endif
+if (Explicit table release?) then (yes)
+  :Select structural path;
+else (PTE request)
+  :Acquire G then R;
+  :Release G;
+  if (Present PDE?) then (yes)
+    :Acquire T, then release R;
+    :Validate PTE and operation;
+    if (Already mapped / not mapped?) then (yes)
+      :Release T;
+      :Return ALREADY_MAPPED or NOT_MAPPED;
+      stop
+    endif
+    :Modify PTE and present_count;
+    if (TLB invalidation needed?) then (yes)
+      :Reload CR3;
+    endif
+    :Release T;
+    :Return OK;
+    stop
+  else (no)
+    :Release R;
+    if (map request?) then (yes)
+      :Retry from G (structural path);
+    else (no)
+      :Return NOT_MAPPED;
+      stop
+    endif
+  endif
+endif
+:Acquire G then R; keep both;
+:Recheck PDE/slot state;
+if (New Table needed?) then (yes)
+  if (Free slot?) then (yes)
+    :Reserve slot; acquire T;
+    :Initialize table/PTE and metadata;
+    :Publish PDE;
+  else (no)
+    :Release R then G;
+    :Return POOL_EXHAUSTED;
+    stop
+  endif
+else (existing/release)
+  if (PDE absent?) then (yes)
+    :Release R then G;
+    :Return NOT_MAPPED;
+    stop
+  endif
+  :Acquire T;
+  if (Release request?) then (yes)
+    if (present_count > 0?) then (yes)
+      :Release T, R, G;
+      :Return TABLE_NOT_EMPTY;
+      stop
+    endif
+    :Clear PDE;
+    :Reload CR3 before free;
+    :Mark slot free;
+  else (map after retry)
+    if (PTE present?) then (yes)
+      :Release T, R, G;
+      :Return ALREADY_MAPPED;
+      stop
+    endif
+    :Map PTE and update metadata;
+  endif
+endif
+:Complete any remaining required TLB reload;
+:Release T then R then G;
+:Return OK;
+stop
+@enduml

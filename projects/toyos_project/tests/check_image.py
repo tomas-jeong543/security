@@ -8,7 +8,7 @@ import tempfile
 import time
 
 BOOT_BYTES = 32768
-KERNEL_BYTES = 16384
+KERNEL_BYTES = 40960
 
 
 def check_image(directory):
@@ -104,3 +104,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

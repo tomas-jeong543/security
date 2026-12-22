@@ -1,0 +1,36 @@
+@startuml
+title Paging initialization (target, not implemented)
+participant BIOS
+participant Bootloader as B
+participant "Kernel Entry" as E
+participant "Kernel Main (L3)" as M
+participant "Interrupt Core (L2)" as I
+participant "Paging Facade (L2)" as P
+participant "Page Table Manager (L2)" as T
+participant "CPU HAL (L1)" as H
+BIOS -> B : load first sector
+B -> B : load kernel 80 sectors, A20, protected mode
+B -> E : transfer control
+E -> E : stack, zero BSS
+E -> M : kernel_main()
+M -> I : init_interrupts()
+I -> H : load IDT
+I -> I : IRQ/PIC init, install #PF path
+I --> M : ready, IRQ disabled
+M -> P : paging_init()
+P -> T : initialize directory, pool, metadata, locks
+T --> P : result
+P -> T : map required identity ranges, exclude guard
+T --> P : result
+alt validation and mapping succeed
+  P -> H : load directory physical address into CR3
+  P -> H : set CR0.PG
+  P --> M : OK
+  M -> I : interrupts_enable()
+  I -> H : enable IRQ
+  M -> M : Shell event loop
+else paging setup fails
+  P --> M : error
+  M -> M : diagnose, halt with IRQ disabled
+end
+@enduml

@@ -1,0 +1,21 @@
+@startuml
+title Page Table Pool — slot lifecycle
+hide empty description
+[*] --> Free
+Free --> Reserved : reserve under G/R/T
+Reserved --> AllocatedEmpty : zero / publish PDE (if no present PTE)
+Reserved --> AllocatedNonempty : initialize and publish PDE with first mapping
+Reserved --> Free : rollback before publication
+AllocatedEmpty --> AllocatedNonempty : map / count 0 -> 1
+AllocatedNonempty --> AllocatedNonempty : map/unmap with count > 0 / remap
+AllocatedNonempty --> AllocatedEmpty : last unmap / count -> 0
+AllocatedNonempty --> AllocatedNonempty : release rejected (TABLE_NOT_EMPTY)
+AllocatedEmpty --> Retiring : explicit release / clear PDE
+Retiring --> Free : CR3 reload complete / mark unused
+note right of Retiring
+  G/R/T held through retirement.
+  No reuse until invalidation.
+  Reserved/Retiring are transient
+  logical states, not extra fields.
+end note
+@enduml
