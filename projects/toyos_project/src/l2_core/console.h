@@ -1,5 +1,5 @@
-﻿#ifndef VGA_H
-#define VGA_H
+#ifndef CONSOLE_H
+#define CONSOLE_H
 
 
 void put_char(char c);

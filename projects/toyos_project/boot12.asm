@@ -6,8 +6,13 @@
 ; =========================================================
 
 start:
+    cli
     xor ax, ax
+    mov ss, ax
+    mov sp, 0x7C00
     mov ds, ax
+    cld
+    sti
 
     mov [boot_drive], dl
 
@@ -23,18 +28,11 @@ start:
     ; 추가 63 sector 
     ; -----------------------------------------------------
 
-    mov ax, 0x07C0
-    mov es, ax
-    mov bx, 0x0200
-
-    mov ah, 0x02
-    mov al, 0x3F
-    mov ch, 0
-    mov dh, 0
-    mov cl, 2
+    mov si, stage2_packet
+    mov ah, 0x42
     mov dl, [boot_drive]
-
     int 0x13
+    jc disk_error
 
     ; kernel.bin -> 0x10000 로드
     ;SI에 disk_address_packet의 주소를 넣는 명령어
@@ -45,8 +43,15 @@ start:
     mov dl, [boot_drive]
     
     int 0x13
+    jc disk_error
 
     jmp 0x7E00
+
+disk_error:
+    cli
+.halt:
+    hlt
+    jmp .halt
 
 
 ; =========================================================
@@ -81,10 +86,17 @@ boot_drive:
     db 0
 
 ; kernel.bin을 읽기 위한 Disk Address Packet
+align 4, db 0
+stage2_packet:
+    db 0x10, 0
+    dw 63
+    dw 0x7E00, 0
+    dq 1
+
 disk_address_packet:
     db 0x10          ; DAP 크기 = 16 bytes
     db 0x00          ; reserved
-    dw 0x0020        ; 읽을 sector 수 = 32
+    dw 80            ; 40 KiB kernel
 
     dw 0x0000        ; destination offset
     dw 0x1000        ; destination segment
@@ -107,6 +119,12 @@ start2:
 enter_protected_mode:
 
     cli
+
+    ; Enable A20 before accessing memory above 1 MiB.
+    in al, 0x92
+    or al, 0x02
+    and al, 0xFE
+    out 0x92, al
 
     ;gdt, idt 관련 정보를 초기화를 함
     lgdt [gdt_descriptor]

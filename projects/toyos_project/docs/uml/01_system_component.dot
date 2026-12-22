@@ -1,0 +1,18 @@
+digraph ToyOS {
+ graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=18, labelloc=t, label="ToyOS — 5-layer architecture", nodesep=0.26, ranksep=0.65, compound=true, splines=ortho, newrank=true];
+ node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#6F89A5", fontname="DejaVu Sans", fontsize=11, margin="0.12,0.08"];
+ edge [color="#65778C", arrowsize=0.65, penwidth=1.05];
+ subgraph cluster_l5 {label="L5  User Space · future"; color="#9AAFC5"; style="rounded,filled"; fillcolor="#F0F5FA"; user [label="User program / shell"]; }
+ subgraph cluster_l4 {label="L4  System Call Interface · future"; color="#9AAFC5"; style="rounded,filled"; fillcolor="#F0F5FA"; syscall [label="System call interface"]; }
+ subgraph cluster_l3 {label="L3  Kernel Services"; color="#7FA6B3"; style="rounded,filled"; fillcolor="#EAF5F7"; main [label="Kernel Main"]; shell [label="Shell (Ring 0)"]; fs [label="File system · future", style="rounded,dashed,filled"]; {rank=same; main; fs; shell;} }
+ subgraph cluster_l2 {label="L2  Kernel Core"; color="#7BA19A"; style="rounded,filled"; fillcolor="#E9F5EF";
+ paging [label="Paging facade", style="rounded,dashed,filled"]; ptm [label="Page Table Manager\nDirectory/PDE/PTE · Pool\nMetadata · Paging locks", style="rounded,dashed,filled"]; locks [label="Lock Manager", style="rounded,dashed,filled"]; sched [label="Scheduler Core · future", style="rounded,dashed,filled"]; stub [label="Interrupt Stub / IDT"]; irq [label="IRQ Dispatcher"]; ex [label="Exception Dispatcher", style="rounded,dashed,filled"]; pf [label="Page Fault Handler", style="rounded,dashed,filled"]; kb [label="Keyboard Queue"]; con [label="Console"];
+ {rank=same; paging; stub; sched;} {rank=same; ptm; irq; ex;} {rank=same; locks; kb; pf; con;}
+ }
+ subgraph cluster_l1 {label="L1  Hardware Abstraction Layer"; color="#B49E80"; style="rounded,filled"; fillcolor="#FBF4E7"; cpu [label="CPU Control / Atomic / IRQ"]; pic [label="PIC"]; port [label="Port I/O"]; vga [label="VGA HW"]; pit [label="PIT HW · future",style="rounded,dashed,filled"]; {rank=same; cpu; pic; vga; pit;} }
+ user -> syscall -> fs; syscall -> shell;
+ main -> shell; main -> paging; main -> stub; main -> kb; main -> con; shell -> con;
+ paging -> ptm; paging -> cpu; ptm -> locks; ptm -> cpu; locks -> cpu; sched -> cpu; sched -> pit;
+ stub -> irq; stub -> ex; stub -> cpu; stub -> pic; irq -> kb; irq -> pic; ex -> pf; pf -> cpu; pf -> con;
+ kb -> port; kb -> cpu; con -> vga; pic -> port; vga -> port; pit -> port;
+}

@@ -1,5 +1,5 @@
-﻿#include"shell.h"
-#include"vga.h"
+#include"shell.h"
+#include "l2_core/console.h"
 
 #define COMMAND_COUNT \
     (sizeof(command_table) / sizeof(command_table[0]))

@@ -1,0 +1,6 @@
+/build/
+/boot12.bin
+/kernel.elf
+/kernel.bin
+/kernel_padded.bin
+/os12.img
