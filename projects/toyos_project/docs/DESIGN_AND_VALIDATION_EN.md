@@ -1,6 +1,6 @@
 # ToyOS — Requirements, design and validation
 
-English technical companion to the [Korean v0.3 engineering workbook](<toy_os소프트웨어_요구사항및명세서.docx>), dated 2026-11-05. This document translates and consolidates its substantive decisions and plans; blank classroom templates and unfinished diagram placeholders are not reproduced. The original workbook remains the historical record of decisions through 2026-11-05. The approved paging decisions dated 2026-12-21 below supersede conflicting earlier plans. Requirements describe WHAT the system must do; design describes HOW. An approved target is not an implementation or test result.
+English technical companion to the [Korean v0.4 requirements and design workbook](<toy_os소프트웨어_요구사항및명세서.docx>), updated 2026-12-22. The Korean workbook is the authoritative record; this companion summarizes the same approved decisions and verification status. Requirements describe WHAT the system must do; design describes HOW. An approved target is not an implementation or test result.
 
 ## 1. Purpose and environment
 
@@ -59,16 +59,16 @@ The linker starts the kernel at 0x10000. VGA text memory is at 0xB8000; mapping 
 | PG-04 | Initially map essential kernel regions supervisor-only, read/write | Establish basic paging first. Preserve section boundaries so code/rodata read-only and CR0.WP can be added if time permits. Do not claim read-only protection in the initial milestone. |
 | PG-05 | 16 KiB kernel stack plus one 4 KiB unmapped guard page below it | Reserve nonoverlapping regions and verify actual stack bounds. A guard page detects accesses to it, not all stack overflows; exception delivery on an exhausted kernel stack may itself fail. |
 | PG-06 | Initial page fault: report error and halt the system | Report CR2 and the CPU-pushed error code where exception delivery succeeds. Later terminate only the faulting user process when process management is available. The later kernel-mode fault policy is not yet decided. |
-| PG-07 | Increase kernel disk-load capacity and explicitly zero BSS before kernel_main | Update the bootloader and build limits consistently in implementation; the new byte/sector limit remains undecided. Keep paging structures in RAM-only/NOBITS or equivalent reserved sections so the high-address gap and zero-filled pool need not be stored in the flat image. Ensure all zero-initialized static storage is initialized, including paging structures if placed outside ordinary BSS. |
+| PG-07 | Increase kernel disk-load capacity and explicitly zero BSS before kernel_main | The approved capacity is 80 sectors (40 KiB); keep the bootloader and build limits consistent. Keep paging structures in RAM-only/NOBITS or equivalent reserved sections so the high-address gap and zero-filled pool need not be stored in the flat image. Ensure all zero-initialized static storage is initialized, including paging structures if placed outside ordinary BSS. |
 | PG-08 | Explicit remapping interface | Ordinary map_page rejects already-present virtual pages; changes to existing mappings require an explicit remap operation or explicit option. Exact API signatures and error codes remain open. |
 | PG-09 | Reclaim empty page tables only through an explicit cleanup operation | Unmap removes the mapping but retains the table until cleanup. Cleanup must detach only empty tables, invalidate relevant cached translations before reuse, and return them to the static pool. |
 | PG-10 | Use INVLPG for targeted TLB invalidation | Invalidate affected linear pages after active mapping changes or removal. Directory-level changes and table reclamation must also account for all affected translations and paging-structure caches. Initial CR3 load is still required. Assume single CPU and no global pages initially. |
 
-Implementation constraints: verify actual ELF section boundaries, reserved memory and bootloader load limits; ensure the running kernel, stack, GDT, IDT, exception handler, VGA and software-accessed paging structures remain accessible after enabling paging. Do not identity-map the guard page. The exact memory map, increased kernel size limit, API signatures and implementation details remain open. No paging implementation or test result is implied by these decisions.
+Implementation constraints: verify actual ELF section boundaries, reserved memory and bootloader load limits; ensure the running kernel, stack, GDT, IDT, exception handler, VGA and software-accessed paging structures remain accessible after enabling paging. Do not identity-map the guard page. The exact full memory map, API signatures and implementation details remain open. No paging implementation or test result is implied by these decisions.
 
 ## 5. Verification plan and traceability
 
-These are planned checks, not test results. Distinguish verification against requirements from validation of the project's educational and security goals. Record environment, image/version, procedure, expected and observed behavior, evidence and verdict for every executed test.
+The table lists planned checks; limited observed results are recorded below. Distinguish verification against requirements from validation of the project's educational and security goals. Record environment, image/version, procedure, expected and observed behavior, evidence and verdict for every executed test.
 
 | Test | Requirement or target | Planned acceptance evidence |
 | --- | --- | --- |
@@ -89,6 +89,8 @@ These are planned checks, not test results. Distinguish verification against req
 | TC-16 | FR-08 privilege separation | Confirm Ring 0 and Ring 3 execution privileges |
 | TC-17 | FR-07 paging | Inspect actual selective mappings and page permissions |
 
+User-provided results on 2026-12-21–22: basic QEMU boot and shell input/help (TC-01); successful rebuild with 40 KiB padded kernel and 72 KiB image (TC-18, full load-boundary test pending); QEMU A20=1 (TC-19); ELF section starts aligned to 4 KiB and eight boundary symbols present (TC-20). The latest linker change still requires a boot retest. Paging is not enabled yet. Further tests TC-21–25 cover BSS, static pool, mapping/remapping/reclamation, TLB invalidation and guard/fault handling.
+
 Additional planned paging checks: verify BSS zeroing before C entry; validate the larger image/load contract; verify 4 KiB alignment, static pool exhaustion, duplicate-map rejection, explicit remap, unmap and deferred table reclamation; check that INVLPG prevents stale translations; inspect guard-page non-presence and test fault reporting with a usable exception stack. Existing TC-03/04/15/16 depend on later Ring 3 support. TC-06 remains an unfilled template identifier. FR-07–18 are draft requirement sentences reflecting approved scope; detailed acceptance criteria still require review. Existing FR-01–04 remain in the original workbook. Code presence does not imply successful verification.
 
 ## 6. Development roadmap
@@ -101,8 +103,8 @@ The workbook estimates roughly 200 hours for overall development, not a measured
 4. Required extensions: PIT, task switching/scheduling and filesystem operations.
 5. Optional extensions: dynamic allocation and ATA if adopted.
 
-Open issues: exact page-table/stack placement and usable RAM verification; increased kernel disk-load limit; mapping API details and cleanup invariants; later kernel-mode fault policy; Ring 3 transition and syscall convention; PIT frequency and preemption; allocator policies; scheduling and process isolation; ATA policies; filesystem medium and persistence; acceptance criteria and work breakdown.
+Open issues: exact page-table/stack placement and usable RAM verification; mapping API details and cleanup invariants; later kernel-mode fault policy; Ring 3 transition and syscall convention; PIT frequency and preemption; allocator policies; scheduling and process isolation; ATA policies; filesystem medium and persistence; acceptance criteria and work breakdown.
 
 ## 7. Evidence and limitations
 
-The current source includes baseline modules and a Makefile. The [original QEMU notes](<../QEMU_내용.txt>) contain an earlier manual build procedure; use the current Makefile for all current C and assembly modules. This English companion was created from the documented design and source inspection, not a fresh QEMU run. No planned feature is claimed as delivered, and no new pass results were generated.
+The current source includes baseline modules and a Makefile. The [original QEMU notes](<../QEMU_내용.txt>) contain an earlier manual build procedure; use the current Makefile for all current C and assembly modules. This English companion was created from the documented design and source inspection, not a fresh QEMU run. The limited passes above are from user-provided logs, not an independent QEMU rerun. Other planned features and tests remain unverified.
