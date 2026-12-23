@@ -1,6 +1,6 @@
 # ToyOS 소프트웨어 요구사항 및 설계서 v0.3
 
-- 갱신: 2026-12-22 | 32-bit x86, BIOS/QEMU, C/NASM
+- 갱신: 2026-12-23 (Shell 입력 편집 보완) | 32-bit x86, BIOS/QEMU, C/NASM
 - 기준: v0.2 및 AD-01~06, RD-01~07, CR-01~09 최종 결정. PG·DD 결정은 최신 CR과 충돌하지 않는 범위에서 유지한다.
 - 이 문서는 현재 유효한 기술 설계의 기준이다. 이전 DOCX 워크북과 v0.2는 요구사항 및 결정 이력으로 보존한다. 설계 확정, 코드 구현, 검증 완료는 서로 다른 상태다.
 
@@ -64,7 +64,7 @@ Layered Modular Monolithic, 5계층, 기능 영역별 Facade. 상위 계층은 �
 
 Page Table Manager(PTM)는 Directory/PDE/PTE, 정적 Pool, Metadata, Paging Lock 객체의 소유자다. Paging은 외부 Facade이며 PTM 내부 상태에 직접 접근하지 않는다. Lock Manager는 공통 락 연산을 제공하되 Paging 전용 락 객체를 소유하지 않는다. Scheduler Core는 HAL Atomic/IRQ 사용이 가능하다. 후속 blocking lock에서 Lock Manager → Scheduler 의존성을 고려하되 Scheduler가 Lock Manager를 재호출하여 순환하지 않도록 한다. 현재는 구현하지 않는다.
 
-Keyboard Queue는 Shell을 호출하지 않는다. Kernel Main이 L2 입력 이벤트를 받아 같은 계층 Shell에 전달한다. Console은 화면 정책을, VGA HAL은 화면 메모리와 포트 접근을 담당한다. IRQ Dispatcher는 IRQ1 처리 후 PIC HAL에 EOI를 요청한다.
+Keyboard Queue는 Shell을 호출하지 않는다. Kernel Main이 L2 입력 이벤트를 받아 같은 계층 Shell에 전달한다. Shell은 입력 버퍼의 길이와 편집 커서 위치를 별도로 관리하며 방향키·삽입·Backspace를 처리한다. 편집 커서는 0~입력 길이 범위로 제한한다. Console은 행 경계를 포함한 화면 좌표 및 출력 정책을, VGA HAL은 화면 메모리와 포트 접근을 담당한다. IRQ Dispatcher는 IRQ1 처리 후 PIC HAL에 EOI를 요청한다.
 
 ## 5. 통합 결정
 
@@ -160,7 +160,7 @@ Page Fault(vector 14): CPU 오류 코드와 CR2, EIP 등 프레임을 취득하�
 | Boot/Entry | BIOS/Bootloader | kernel_entry → kernel_main | 리팩토링 |
 | L2 Interrupt | L3 Main | init_interrupts(), interrupts_enable() | 리팩토링(IRQ1 경로) |
 | L2 Keyboard | L3 Main | keyboard_poll(event*) | 리팩토링 |
-| L3 Shell | L3 Main | shell_init(), shell_handle_char() | 유지 |
+| L3 Shell | L3 Main | shell_init(), shell_handle_char(), shell_move_cursor_left(), shell_move_cursor_right() | 입력 편집 보완 |
 | L2 Console | L3 Main/Shell | print_string(), put_char(), clear_screen(), cursor API | 리팩토링 |
 | L1 HAL | L2 Core | Port I/O, VGA HW, PIC, IDT/IRQ/Atomic, CR2/CR3 재적재 | 기초 코드 제공 |
 | L2 Paging | L3 Main/Services | paging_init(), map/unmap/remap/release_empty → enum | 설계 명칭 |
@@ -183,7 +183,7 @@ src/boot, src/l1_hal, src/l2_core, src/l3_services에 현재 소스를 배치한
 | ID | 검증 | 기대 결과 / 상태 |
 |---|---|---|
 | TC-01 | make rebuild; QEMU 부팅·VGA 메시지 | Shell 진입, 신규 브랜치 재검증 필요 |
-| TC-02 | help/clear/version/echo/오입력, backspace, 63개 큐/긴 입력 | 기존 동작 유지 |
+| TC-02 | help/clear/version/echo/오입력, 중간 삽입·Backspace, 방향키 범위, Enter, 행 경계·스크롤, 63개 큐/127자 입력 | 화면과 입력 버퍼 일치, 기존 동작 유지 |
 | TC-03 | linker/readelf/nm, 40KiB raw 제한, 1MiB NOLOAD, 각 Table 4KiB | 겹침 없음; Paging 구현 후 추가 검증 |
 | TC-04 | A20, CR3, PG, Shell/IRQ | 정상 활성화, 미실행 |
 | TC-05 | map→중복→remap | ALREADY_MAPPED, present_count 보존 |

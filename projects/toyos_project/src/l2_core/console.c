@@ -13,6 +13,19 @@ static void update_cursor(void)
     vga_hw_cursor(row * MAX_COL + col);
 }
 
+static int cursor_step_back(void)
+{
+    if (col > 0) {
+        --col;
+    } else if (row > 0) {
+        --row;
+        col = MAX_COL - 1;
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
 void put_char(char c)
 {
 
@@ -20,8 +33,7 @@ void put_char(char c)
 
     // Backspace
     if (c == '\b') {
-        if (col > 0) {
-            col--;
+        if (cursor_step_back()) {
             index = row * MAX_COL + col;
             vga_hw_write(index, (0x07 << 8) | ' ');
         }
@@ -106,19 +118,17 @@ void clear_screen(void)
 
 void move_cursor_left(void)
 {
-    if (col > 0) {
-        col -= 1;
-    }
+    cursor_step_back();
     update_cursor();
-    return;
 }
-
 
 void move_cursor_right(void)
 {
     if (col < MAX_COL - 1) {
-        col += 1;
+        ++col;
+    } else if (row < MAX_ROW - 1) {
+        ++row;
+        col = 0;
     }
     update_cursor();
-    return;
 }

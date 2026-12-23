@@ -25,3 +25,16 @@ qemu-system-x86_64 -drive format=raw,file=os12.img
 ```
 
 In QEMU manually verify keyboard input, help, clear, version, echo, backspace and display scroll. Check A20 and actual ELF addresses with QEMU monitor and readelf/nm. Do not merge until the working tree has been compared with the user's current WSL source and the boot check passes.
+
+## Shell line-editing regression — 2026-12-23
+
+Base: main `8aaf2ae024f3a423b1bc08164ef88b6c3e94a1db`. The two reproduced defects were console-only arrow movement (display and command buffer differed) and Backspace at column zero on a wrapped input line.
+
+- L3 Kernel Main dispatches character and arrow events to L3 Shell. Shell owns the input length and logical cursor; insertion/deletion redraws only the affected suffix and restores the cursor.
+- L2 Console owns row/column movement and wraps across adjacent screen rows. L1 HAL, Keyboard Queue, IRQ and Paging decisions are unchanged.
+- TC-02: the host regression covers original commands, real scan-code arrow events, middle insertion/deletion, Enter before the end, prompt bounds, column wrap, bottom-row scroll and the 127-character limit.
+- PASS: all nine freestanding C objects; header and C object dependency checks; host core tests with ASan/UBSan (LeakSanitizer disabled).
+- Pending: NASM, complete ELF/image build, assembly object dependency check, QEMU boot and hardware keyboard/console regression on WSL. No live QEMU test claim.
+- The updated interface is within the existing L3-to-L2 and same-layer acyclic dependencies; the component diagram and paging design remain unchanged.
+
+Use the test branch for WSL validation before merging to main.

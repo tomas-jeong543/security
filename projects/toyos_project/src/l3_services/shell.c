@@ -28,7 +28,8 @@ void shell_init(void);
 
 //버퍼 관련된 전역 변수
 static char input_buffer[INPUT_SIZE];
-static int input_index = 0;
+static int input_length = 0;
+static int input_cursor = 0;
 
 static const Command command_table[] = {
     {"help", cmd_help, "Show available commands"},
@@ -129,40 +130,68 @@ void cmd_echo(const char* args)
 
 }
 
+void shell_move_cursor_left(void)
+{
+    if (input_cursor > 0) {
+        --input_cursor;
+        move_cursor_left();
+    }
+}
+
+void shell_move_cursor_right(void)
+{
+    if (input_cursor < input_length) {
+        ++input_cursor;
+        move_cursor_right();
+    }
+}
+
+/* Redraw the changed suffix, then restore the logical input cursor. */
+static void redraw_suffix(int erase_last)
+{
+    int i;
+    for (i = input_cursor; i < input_length; ++i)
+        put_char(input_buffer[i]);
+    if (erase_last)
+        put_char(' ');
+    for (i = input_length + erase_last; i > input_cursor; --i)
+        move_cursor_left();
+}
+
 void shell_handle_char(char ascii)
 {
-    // Backspace 입력의 경우
     if (ascii == '\b') {
-        if (input_index > 0) {
-            input_index--;
-            input_buffer[input_index] = '\0';
-            put_char('\b');
+        if (input_cursor > 0) {
+            shell_move_cursor_left();
+            for (int i = input_cursor; i < input_length - 1; ++i)
+                input_buffer[i] = input_buffer[i + 1];
+            input_buffer[--input_length] = '\0';
+            redraw_suffix(1);
         }
         return;
     }
-    
-    // Enter 입력의 경우
+
     if (ascii == '\n') {
-        input_buffer[input_index] = '\0';
+        while (input_cursor < input_length)
+            shell_move_cursor_right();
         put_char('\n');
-        if (input_index > 0) {
-          
+        if (input_length > 0)
             shell_execute(input_buffer);
-        }
-        input_index = 0;
+        input_length = 0;
+        input_cursor = 0;
+        input_buffer[0] = '\0';
         shell_print_prompt();
         return;
     }
 
-    // 출력 가능한 일반 문자일 경우
-    if (ascii >= 32 && ascii <= 126) {
-        if (input_index < INPUT_SIZE - 1) {
-            input_buffer[input_index++] = ascii;
-            put_char(ascii);
-        }
+    if (ascii >= 32 && ascii <= 126 && input_length < INPUT_SIZE - 1) {
+        for (int i = input_length; i > input_cursor; --i)
+            input_buffer[i] = input_buffer[i - 1];
+        input_buffer[input_cursor] = ascii;
+        input_buffer[++input_length] = '\0';
+        redraw_suffix(0);
+        shell_move_cursor_right();
     }
-
-
 }
 
 static void shell_print_prompt(void)
@@ -172,6 +201,9 @@ static void shell_print_prompt(void)
 
 void shell_init(void)
 {
+    input_length = 0;
+    input_cursor = 0;
+    input_buffer[0] = '\0';
     shell_print_prompt();
 }
 

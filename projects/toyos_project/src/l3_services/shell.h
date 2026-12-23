@@ -3,5 +3,7 @@
 
 void shell_execute(const char* command);
 void shell_handle_char(char ascii);
+void shell_move_cursor_left(void);
+void shell_move_cursor_right(void);
 void shell_init(void);
 #endif
