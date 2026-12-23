@@ -39,7 +39,7 @@
 | KD-05 | B: software interrupt + 인수 구조체 | §4 |
 | KD-06 | B: Segregated Free List | §3 |
 | KD-07 | B: Inode + Dir Entry + bitmap | §5 |
-| KD-08 | B: delete 지원, 빈 노드 제거, root 축소, redistribution/merge 생략 | §5.2 |
+| KD-08 | B: delete 지원, 빈 노드 제거, root 축소, redistribution/merge 생략 | §5.3 |
 | KD-09 | B: 커널 독립 IPC Object Manager | §6 |
 | KD-10 | B: 기존 5계층 + subsystem group, 인접 공개 API/DAG | §1 |
 

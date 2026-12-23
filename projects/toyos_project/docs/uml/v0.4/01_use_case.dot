@@ -1,13 +1,29 @@
 digraph UseCase {
-graph [rankdir=LR, bgcolor="white", pad=.25, nodesep=.34, ranksep=.85, fontname="DejaVu Sans", labelloc=t, label="ToyOS v0.4 — Use Case", fontsize=22, splines=polyline];
-node [fontname="DejaVu Sans", fontsize=11, shape=ellipse, style=filled, fillcolor="#edf5fc", color="#30577c", margin=".13,.07"]; edge [color="#687a8c", arrowhead=none];
-dev [shape=plaintext, label="«actor»\nDeveloper"]; usr [shape=plaintext,label="«actor»\nConsole user"]; prog [shape=plaintext,label="«actor»\nUser program"];
-subgraph cluster_system {label="ToyOS system boundary"; labelloc=b; labeljust=l; color="#64748b"; style=rounded; fontname="DejaVu Sans";
-{rank=same; uc2 [label="UC-02\nBoot / initialize"]; uc10 [label="UC-10\nBuild / verify / recover"]; uc1 [label="UC-01\nKernel shell"]; uc5 [label="UC-05\nLaunch / wait"]; uc6 [label="UC-06\nFile operations"];}
-{rank=same; uc3 [label="UC-03\nMap / release pages"]; uc4 [label="UC-04\nSystem call / protection"]; uc7 [label="UC-07\nSend / receive message"]; uc8 [label="UC-08\nAttach shared memory"]; uc9 [label="UC-09\nAllocate / free heap"];}
-uc2 -> uc3 [style=dashed, arrowhead=vee,label="«include»",fontsize=9]; uc5 -> uc4 [style=dashed,arrowhead=vee,label="User Shell path",fontsize=9];
-uc6 -> uc9 [style=invis];
-}
-{rank=same;dev;usr}
-dev -> {uc2 uc10}; usr -> {uc1 uc5 uc6}; {uc4 uc7 uc8 uc9 uc6} -> prog;
+  graph [rankdir=LR, bgcolor="white", pad=.25, nodesep=.24, ranksep=.95,
+    fontname="DejaVu Sans", labelloc=t, label="ToyOS v0.4 — User-goal Use Cases", fontsize=22, splines=polyline];
+  node [fontname="DejaVu Sans", fontsize=12, shape=ellipse, style=filled,
+    fillcolor="#edf5fc", color="#30577c", margin=".20,.10", width=2.5];
+  edge [color="#687a8c", arrowhead=none];
+  dev [shape=box, style="rounded,filled",fillcolor="#f4f6f8",width=1.7,label="«actor»\nDeveloper / operator"];
+  usr [shape=box, style="rounded,filled",fillcolor="#f4f6f8",width=1.7,label="«actor»\nConsole user"];
+  prog [shape=box, style="rounded,filled",fillcolor="#f4f6f8",width=1.7,label="«actor»\nIndependent user\nprogram"];
+  subgraph cluster_system {
+    label="ToyOS execution environment and services"; labelloc=t; labeljust=l;
+    color="#64748b"; style=rounded; fontname="DejaVu Sans"; fontsize=15; margin=20;
+    {rank=same;
+      uc1 [label="UC-01\nInspect / diagnose kernel"];
+      uc2 [label="UC-02\nStart / restart system"];
+      uc12 [label="UC-12\nInspect running processes"];
+      uc5 [label="UC-05\nRun a program"];
+      uc11 [label="UC-11\nRun compound commands"];
+      uc6 [label="UC-06\nUse files and directories"];
+      uc7 [label="UC-07\nExchange messages"];
+      uc8 [label="UC-08\nShare data with another program"];
+    }
+    uc1 -> uc2 -> uc12 -> uc5 -> uc11 -> uc6 -> uc7 -> uc8 [style=invis,weight=10];
+  }
+  {rank=same; dev; usr}
+  dev -> {uc1 uc2 uc12};
+  usr -> {uc5 uc11 uc6 uc12};
+  {uc6 uc7 uc8} -> prog;
 }

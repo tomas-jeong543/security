@@ -1,0 +1,39 @@
+digraph ToyOS {
+graph [bgcolor="white", pad=.30, nodesep=.38, ranksep=.62, fontname="DejaVu Sans", labelloc=t, label="ToyOS v0.4 — System architecture overview", fontsize=25, splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=12];
+edge [color="#415b70",fontname="DejaVu Sans",fontsize=10,arrowsize=.8];
+L5 [label=<
+<TABLE BORDER="1" COLOR="#8294c8" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11" BGCOLOR="#f3f5ff">
+<TR><TD COLSPAN="3" BGCOLOR="#dce4fa" ALIGN="LEFT"><B>L5  USER SPACE · Ring 3 · independent address spaces</B></TD></TR>
+<TR><TD BGCOLOR="white">User Shell<BR/><FONT POINT-SIZE="10">foreground / background</FONT></TD><TD BGCOLOR="white">User Programs (up to 8 incl. Shell)</TD><TD BGCOLOR="white">User Runtime<BR/><FONT POINT-SIZE="10">malloc · printf · syscall wrappers</FONT></TD></TR></TABLE>>];
+L4 [label=<
+<TABLE BORDER="1" COLOR="#a78acb" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10" BGCOLOR="#f7f2fc">
+<TR><TD BGCOLOR="#eadcf7" ALIGN="LEFT"><B>L4  SYSTEM CALL INTERFACE · Ring 3 to Ring 0 boundary</B></TD></TR>
+<TR><TD BGCOLOR="white">Entry (int 0x80) → Dispatcher → Return<BR/><FONT POINT-SIZE="10">ABI validation · EAX syscall/result · EBX argument pointer</FONT></TD></TR></TABLE>>];
+L3 [label=<
+<TABLE BORDER="1" COLOR="#76a2c9" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10" BGCOLOR="#edf5fd">
+<TR><TD COLSPAN="5" BGCOLOR="#d9eafa" ALIGN="LEFT"><B>L3  KERNEL SERVICES · Ring 0 · policy and lifecycle</B></TD></TR>
+<TR><TD PORT="main" BGCOLOR="white">Kernel Main<BR/>Kernel Shell</TD><TD BGCOLOR="white">Process Service<BR/>Loader / Reaper</TD><TD BGCOLOR="white">Memory Access<BR/>Console Service</TD><TD BGCOLOR="white">File System<BR/>Service</TD><TD BGCOLOR="white">IPC Service</TD></TR></TABLE>>];
+L2 [label=<
+<TABLE BORDER="1" COLOR="#67a99b" CELLBORDER="0" CELLSPACING="3" CELLPADDING="10" BGCOLOR="#eaf7f4">
+<TR><TD COLSPAN="3" BGCOLOR="#cfece5" ALIGN="LEFT"><B>L2  KERNEL CORE · mechanisms and resource ownership</B></TD></TR>
+<TR><TD BGCOLOR="white" ALIGN="LEFT"><B>Memory</B><BR/>Paging / PTM<BR/>PD / PT pools · Heap</TD><TD BGCOLOR="white" ALIGN="LEFT"><B>Process / Scheduling</B><BR/>PCB · Scheduler<BR/>Context Switch · Wait Queue</TD><TD BGCOLOR="white" ALIGN="LEFT"><B>Synchronization</B><BR/>Lock Manager<BR/>Preemption control</TD></TR>
+<TR><TD BGCOLOR="white" ALIGN="LEFT"><B>Storage</B><BR/>Inode / Directory / B+ Tree<BR/>Block Manager · Cache</TD><TD BGCOLOR="white" ALIGN="LEFT"><B>IPC</B><BR/>IPC Object Manager<BR/>Message Queue · Shared Memory</TD><TD PORT="irq" BGCOLOR="white" ALIGN="LEFT"><B>Interrupt / Console</B><BR/>IDT · IRQ/Exception · Timer<BR/>Keyboard · Console · Panic</TD></TR></TABLE>>];
+L1 [label=<
+<TABLE BORDER="1" COLOR="#9eaab6" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10" BGCOLOR="#f4f6f8">
+<TR><TD COLSPAN="4" BGCOLOR="#e2e8ee" ALIGN="LEFT"><B>L1  HARDWARE ABSTRACTION · direct hardware access</B></TD></TR>
+<TR><TD BGCOLOR="white">CPU / GDT / TSS<BR/>CRx · Atomic / IRQ</TD><TD BGCOLOR="white">PIC / PIT<BR/>Port I/O</TD><TD BGCOLOR="white">ATA PIO</TD><TD BGCOLOR="white">VGA / Serial</TD></TR></TABLE>>];
+HW [label=<
+<TABLE BORDER="1" COLOR="#8794a0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10" BGCOLOR="#f7f8fa">
+<TR><TD COLSPAN="4" BGCOLOR="#e6eaee" ALIGN="LEFT"><B>QEMU virtual hardware · single CPU · 32 MiB baseline RAM</B></TD></TR>
+<TR><TD BGCOLOR="white">CPU / RAM</TD><TD BGCOLOR="white">PIC / PIT / Keyboard</TD><TD BGCOLOR="white">Boot disk + separate FS disk</TD><TD BGCOLOR="white">VGA / Serial</TD></TR></TABLE>>];
+BOOT [shape=box,style="rounded,filled",fillcolor="#fff3dc",color="#d0a052",label="Boot / initialization boundary\nBIOS → Stage 1 → Stage 2\nE820 · A20 · EDD\nKernel Entry"];
+L5 -> L4 [label="System Call"];
+L4 -> L3 [label="Service request"];
+L3 -> L2 [label="Public core APIs"];
+L2 -> L1 [label="Hardware / atomic operations"];
+L1 -> HW [label="Hardware access"];
+{rank=same; BOOT; L3}
+BOOT -> L3:main [style=dashed,color="#a57520",label="one-time handoff",constraint=false];
+HW -> L2:irq [style=dashed,color="#65798a",label="IRQ / CPU exception\n(hardware entry)",constraint=false];
+}

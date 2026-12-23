@@ -4,7 +4,8 @@ These are editable design diagrams, not evidence of implemented features. The di
 
 | Diagram | SVG | Editable source |
 |---|---|---|
-| Use case (UC-01~10) | [01](01_use_case.svg) | [DOT](01_use_case.dot) |
+| Architecture overview (system context / layers) | [00](00_architecture_overview.svg) | [DOT](00_architecture_overview.dot) |
+| Use case (user goals; UC-01/02/05~08/11/12) | [01](01_use_case.svg) | [DOT](01_use_case.dot) |
 | Component / layer dependencies | [02](02_component.svg) | [DOT](02_component.dot) |
 | Deployment / images and environment | [03](03_deployment.svg) | [DOT](03_deployment.dot) |
 | Class / memory and process | [04](04_class_memory_process.svg) | [DOT](04_class_memory_process.dot) |
