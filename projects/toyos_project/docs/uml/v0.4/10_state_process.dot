@@ -1,0 +1,6 @@
+digraph ProcessState {
+graph [rankdir=LR,bgcolor=white,pad=.25,nodesep=.45,ranksep=.65,fontname="DejaVu Sans",labelloc=t,label="ToyOS v0.4 — Process state machine",fontsize=22];
+node [shape=box,style="rounded,filled",fillcolor="#edf5fb",color="#537895",fontname="DejaVu Sans",fontsize=11]; edge [fontname="DejaVu Sans",fontsize=10,color="#526b81"];
+start [shape=circle,label="",style=filled,fillcolor="#334155",width=.15]; end [shape=doublecircle,label="",style=filled,fillcolor="#334155",width=.22]; new [label="NEW"]; ready [label="READY"]; run [label="RUNNING"]; block [label="BLOCKED"]; term [label="TERMINATED"]; record [label="Exit record\n(execution resources released)",style="rounded,dashed,filled"];
+start -> new [label="spawn"]; new -> ready [label="load succeeds"]; new -> term [label="load fails"]; ready -> run [label="dispatch"]; run -> ready [label="preempt / yield"]; run -> block [label="sleep / wait"]; block -> ready [label="wakeup"]; run -> term [label="exit / user fault"]; term -> record [label="off-stack reaper"]; record -> end [label="wait_pid / reap"];
+}

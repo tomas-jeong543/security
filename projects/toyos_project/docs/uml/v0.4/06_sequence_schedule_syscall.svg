@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="945" viewBox="0 0 1460 945" role="img"><title>Syscall, blocking and safe-point context switch</title>
+<defs><marker id="arr" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#36536c" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="730.0" y="35" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#163a55">ToyOS v0.4 — Syscall, blocking and safe-point context switch</text>
+<rect x="17.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="125.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">User A</text><line x1="125.0" y1="97" x2="125.0" y2="870" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="259.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="367.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">L4 dispatcher</text><line x1="367.0" y1="97" x2="367.0" y2="870" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="501.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="609.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">L3 service</text><line x1="609.0" y1="97" x2="609.0" y2="870" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="743.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="851.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">Lock / Wait Queue</text><line x1="851.0" y1="97" x2="851.0" y2="870" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="985.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="1093.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">Scheduler + HAL</text><line x1="1093.0" y1="97" x2="1093.0" y2="870" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="1227.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="1335.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">User B</text><line x1="1335.0" y1="97" x2="1335.0" y2="870" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<line x1="125.0" y1="140" x2="367.0" y2="140" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="246.0" y="133" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">int 0x80 (EAX, EBX)</text>
+<line x1="367.0" y1="185" x2="609.0" y2="185" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="488.0" y="178" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Validate + copy-in; service</text>
+<line x1="609.0" y1="230" x2="851.0" y2="230" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="730.0" y="223" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Acquire blocking lock / wait</text>
+<line x1="851.0" y1="275" x2="1093.0" y2="275" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="972.0" y="268" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Enqueue + block atomically</text>
+<path d="M1093.0 314 h36 v14 h-36" fill="none" stroke="#36536c" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="1134.0" y="310" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="start" fill="#233f55">Save A frame / ESP; select B</text>
+<line x1="1093.0" y1="365" x2="1335.0" y2="365" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1214.0" y="358" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Switch CR3 + ESP0; restore frame</text>
+<line x1="1335.0" y1="410" x2="367.0" y2="410" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="851.0" y="403" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">System call that releases resource</text>
+<line x1="367.0" y1="455" x2="609.0" y2="455" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="488.0" y="448" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Dispatch B service</text>
+<line x1="609.0" y1="500" x2="851.0" y2="500" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="730.0" y="493" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Release resource / lock</text>
+<line x1="851.0" y1="545" x2="1093.0" y2="545" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="972.0" y="538" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Wake A; update effective priority</text>
+<path d="M1093.0 584 h36 v14 h-36" fill="none" stroke="#36536c" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="1134.0" y="580" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="start" fill="#233f55">At safe point: evaluate reschedule</text>
+<path d="M1093.0 629 h36 v14 h-36" fill="none" stroke="#36536c" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="1134.0" y="625" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="start" fill="#233f55">Select READY A; restore context</text>
+<line x1="1093.0" y1="680" x2="851.0" y2="680" stroke="#36536c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<text x="972.0" y="673" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">A resumes / rechecks wait condition</text>
+<line x1="851.0" y1="725" x2="609.0" y2="725" stroke="#36536c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<text x="730.0" y="718" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Acquired / result</text>
+<line x1="609.0" y1="770" x2="367.0" y2="770" stroke="#36536c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<text x="488.0" y="763" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Copy-out / result or negative error</text>
+<line x1="367.0" y1="815" x2="125.0" y2="815" stroke="#36536c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<text x="246.0" y="808" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Restore frame; iret</text>
+<rect x="20" y="884" width="1420" height="42" rx="6" fill="#fff6e8" stroke="#d5a75e"/><text x="730.0" y="910" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="middle" fill="#68481d">Kernel preemption only at safe points; scheduler does not acquire Blocking Lock.</text></svg>

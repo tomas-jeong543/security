@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="810" viewBox="0 0 1460 810" role="img"><title>Boot, initialization and user launch</title>
+<defs><marker id="arr" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#36536c" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="730.0" y="35" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#163a55">ToyOS v0.4 — Boot, initialization and user launch</text>
+<rect x="17.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="125.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">BIOS / stage 1</text><line x1="125.0" y1="97" x2="125.0" y2="735" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="259.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="367.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">Stage 2 loader</text><line x1="367.0" y1="97" x2="367.0" y2="735" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="501.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="609.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">Kernel entry</text><line x1="609.0" y1="97" x2="609.0" y2="735" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="743.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="851.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">Kernel Main / services</text><line x1="851.0" y1="97" x2="851.0" y2="735" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="985.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="1093.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">L2 core / HAL</text><line x1="1093.0" y1="97" x2="1093.0" y2="735" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<rect x="1227.0" y="59" width="216" height="38" rx="5" fill="#edf5fc" stroke="#537895"/><text x="1335.0" y="83" font-family="DejaVu Sans,sans-serif" font-size="15" text-anchor="middle" fill="#18364e">User program</text><line x1="1335.0" y1="97" x2="1335.0" y2="735" stroke="#9fb4c4" stroke-dasharray="5 5"/>
+<line x1="125.0" y1="140" x2="367.0" y2="140" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="246.0" y="133" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Load stage 2 (EDD)</text>
+<path d="M367.0 179 h36 v14 h-36" fill="none" stroke="#36536c" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="408.0" y="175" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="start" fill="#233f55">Read E820; validate ranges</text>
+<path d="M367.0 224 h36 v14 h-36" fill="none" stroke="#36536c" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="408.0" y="220" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="start" fill="#233f55">Read kernel in bounded chunks; enable A20</text>
+<line x1="367.0" y1="275" x2="609.0" y2="275" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="488.0" y="268" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">GDT / protected mode / handoff</text>
+<path d="M609.0 314 h36 v14 h-36" fill="none" stroke="#36536c" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="650.0" y="310" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="start" fill="#233f55">Zero BSS; establish kernel ESP</text>
+<line x1="609.0" y1="365" x2="851.0" y2="365" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="730.0" y="358" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">kernel_main()</text>
+<line x1="851.0" y1="410" x2="1093.0" y2="410" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="972.0" y="403" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Init GDT/TSS, IDT / DF path</text>
+<line x1="851.0" y1="455" x2="1093.0" y2="455" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="972.0" y="448" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Init PD/PT; enable PG and WP</text>
+<line x1="1093.0" y1="500" x2="851.0" y2="500" stroke="#36536c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<text x="972.0" y="493" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">OK, or diagnose and halt</text>
+<line x1="851.0" y1="545" x2="1093.0" y2="545" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="972.0" y="538" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Heap / pools, PIC/PIT, IRQ enable</text>
+<line x1="851.0" y1="590" x2="1093.0" y2="590" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="972.0" y="583" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Mount FS; load user image</text>
+<line x1="851.0" y1="635" x2="1093.0" y2="635" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="972.0" y="628" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">Build synthetic user frame / READY</text>
+<line x1="1093.0" y1="680" x2="1335.0" y2="680" stroke="#36536c" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1214.0" y="673" font-family="DejaVu Sans,sans-serif" font-size="13" text-anchor="middle" fill="#233f55" stroke="white" stroke-width="3.5" paint-order="stroke">CR3 + ESP0; iret to Ring 3</text>
+<rect x="20" y="749" width="1420" height="42" rx="6" fill="#fff6e8" stroke="#d5a75e"/><text x="730.0" y="775" font-family="DejaVu Sans,sans-serif" font-size="14" text-anchor="middle" fill="#68481d">Any read, memory validation or mandatory initialization failure → diagnostic / safe halt.</text></svg>

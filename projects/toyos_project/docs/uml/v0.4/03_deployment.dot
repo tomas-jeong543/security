@@ -1,0 +1,13 @@
+digraph Deployment {
+graph [rankdir=TB,bgcolor=white,pad=.3,nodesep=.45,ranksep=.55,fontname="DejaVu Sans",labelloc=t,label="ToyOS v0.4 — Deployment",fontsize=23];
+node [shape=box3d,style=filled,fillcolor="#eff6fc",color="#537895",fontname="DejaVu Sans",fontsize=11,margin=".16,.1"]; edge [fontname="DejaVu Sans",fontsize=10,color="#526b81"];
+subgraph cluster_host {label="«device» Developer workstation";style=rounded;color="#6c879e";
+subgraph cluster_wsl {label="«executionEnvironment» WSL / Linux";style=rounded;color="#8ba6bd"; tool [label="GCC i386 · NASM · ld\nMake · Python · Graphviz"]; src [shape=folder,label="Source / SRS / AD / UML"]; tests [label="Host unit tests / CI"]; src -> tool; tool -> tests [label="make test"];}
+}
+boot [shape=note,label="«artifact»\nos12.img\nboot + kernel"]; fs [shape=note,label="«artifact»\nFS image 64 MiB\nInodes / files / user binaries"]; user [shape=note,label="«artifact»\nUser flat binary + header"];
+tool -> {boot user}; user -> fs [label="image population"];
+subgraph cluster_qemu {label="«executionEnvironment» QEMU — 1 CPU, 32 MiB RAM";style=rounded;color="#5a8a75";
+bios [label="BIOS / EDD / E820"]; cpu [label="i386 execution\nRing 0 kernel · Ring 3 programs"]; disk [label="Virtual ATA/IDE disk(s)"]; io [label="PIC/PIT / Keyboard / VGA / Serial"]; bios -> cpu [label="boot handoff"]; cpu -> {disk io}; {rank=same;disk;io}
+}
+boot -> bios [label="boot drive"]; fs -> disk [label="separate data drive"]; tests -> cpu [style=dashed,label="QEMU tests"]; io -> console [label="keyboard / output"]; console [shape=plaintext,label="«actor» User / developer"];
+}

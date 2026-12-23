@@ -1,0 +1,13 @@
+digraph Classes {
+graph [rankdir=TB,bgcolor=white,pad=.25,nodesep=.3,ranksep=.55,fontname="DejaVu Sans",labelloc=t,label="ToyOS v0.4 — Class model: storage and IPC",fontsize=22, newrank=true];
+node [shape=record,style=filled,fillcolor="#f4f8fc",color="#54738e",fontname="DejaVu Sans",fontsize=10,margin=".1,.06"]; edge [fontname="DejaVu Sans",fontsize=9,color="#526b81",arrowhead=vee];
+subgraph cluster_fs {label="Storage";color="#a0b8d0";style=rounded;
+fs [label="{FileSystemService|mount_state, superblock\l|open(), read(), write(), mkdir()\lcheck_mount()\l}"];
+fd [label="{OpenFile / FD entry|inode_id, offset, flags\l}"]; inode [label="{Inode|id, type, size, root_block\l}"]; dir [label="{DirectoryEntry|name[31B], inode_id\l}"]; tree [label="{BPlusTree|root_block\l|search(), insert(), delete()\l}"]; tree_node [label="{TreeNode|kind, count, keys[]\lchildren[] OR block_values[]\lnext_leaf\l}"]; blk [label="{BlockManager|block/inode bitmap\lwrite-through cache\l|alloc(), free(), read(), write()\l}"]; ata [label="{ATA HAL|device, LBA\l|read_sectors(), write_sectors()\lflush()\l}"];
+fs -> {fd inode dir tree}; fd -> inode [label="references"]; dir -> inode [label="names"]; inode -> tree [label="root"]; tree -> tree_node [arrowtail=diamond,dir=both]; tree -> blk; fs -> blk; blk -> ata;
+}
+subgraph cluster_ipc {label="IPC";color="#83bdac";style=rounded;
+ipc [label="{IPCObjectManager|queue slots[16]\lSHM descriptors (default 16)\lID generation\l|create(), destroy(), release()\l}"]; mq [label="{MessageQueue|id, owner, ref_count\lFIFO[16], waiter lists\l|send(), receive()\l}"]; msg [label="{Message|length, payload[256B]\l}"]; shm [label="{SharedMemory|id, owner, pending_destroy\lframe list, attach_count\l|attach(), detach()\l}"]; frame [label="{SharedFramePool|64 × 4KiB\lbitmap\l|allocate(), free()\l}"]; p [label="{Paging facade|map(), unmap()\l}"]; ipc -> mq [arrowtail=diamond,dir=both]; ipc -> shm [arrowtail=diamond,dir=both]; mq -> msg [arrowtail=diamond,dir=both,headlabel="0..16"]; shm -> frame [label="owns frames"]; shm -> p [label="per-AS attachment"];
+}
+{rank=same; fs;ipc}
+}

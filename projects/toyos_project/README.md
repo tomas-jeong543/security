@@ -1,69 +1,54 @@
 # ToyOS — A minimal 32-bit x86 operating system
 
-ToyOS is a personal learning project that starts with a BIOS boot sector and progresses to a freestanding C kernel. The goal is to understand the boot process, hardware interrupts, memory protection and privilege separation by implementing and testing them directly.
+ToyOS is a personal learning project that starts with a BIOS boot sector and progresses through a freestanding C kernel, paging, protected user programs, scheduling, storage and IPC.
 
-**Status:** In progress. Bootloader, kernel entry, text output, keyboard handling and a basic shell are present in the repository. Paging, user-mode execution, system calls and other later features are planned, not completed.
+**Status (2026-12-23):** Bootloader, kernel entry, VGA text output, IRQ1, keyboard queue and kernel shell are present in the repository; the v0.3 layer refactor is the current code baseline. The v0.4 documents describe the next implementation target, not completed features.
 
-## Current implementation
+## Current design (v0.4)
 
-- Incremental NASM bootloader experiments (`boot.asm`, `boot2.asm` through `boot12.asm`), including loading additional sectors and entering protected mode.
-- A 32-bit kernel linked at `0x10000`, with assembly entry code and freestanding C.
-- VGA text output, keyboard interrupt handling and a scan-code queue processed by the kernel main loop.
-- A command-table-based shell with `help`, `clear`, `version` and `echo`.
-- GNU Make build that links ELF objects, produces a flat kernel binary and builds a bootable raw disk image. It fails instead of silently truncating an oversized kernel.
+- [Software Requirements Specification (Korean)](docs/SRS_v0.4.md): scope, functional and nonfunctional requirements, use cases and acceptance criteria.
+- [Architecture & Design Specification (Korean)](docs/AD_v0.4.md): five-layer subsystem architecture, memory map, scheduler, synchronization, syscall ABI, file system, IPC, and verification plan.
+- [Design decision trace (Korean)](docs/DECISIONS_v0.4.md): approved KD, SD and C&C decisions; superseded v0.3 policies and implementation defaults.
+- [Documentation validation](docs/VALIDATION_v0.4.md): design checks, rendered diagrams, and tests not run.
+- [UML index](docs/uml/v0.4/README.md): rendered SVG diagrams and editable sources.
 
-## Architecture
+![Architecture v0.4](docs/uml/v0.4/02_component.svg)
 
-Five-level layered modular monolithic design; L4/L5 and several L2 mechanisms are future work. Current source organization:
+The target supports single-CPU QEMU (32 MiB baseline RAM), 8 user processes, isolated address spaces, priority/RR/aging, a separate ATA file-system image, an inode/B+ tree file system, message passing/shared memory and a basic user shell. Full scope and exclusions are in the SRS.
 
-| Layer | Source |
-| --- | --- |
-| Boot / entry | [boot12.asm](boot12.asm), [src/boot](src/boot), [linker.ld](linker.ld) |
-| L3 Kernel Services | [src/l3_services](src/l3_services) |
-| L2 Kernel Core | [src/l2_core](src/l2_core) |
-| L1 HAL | [src/l1_hal](src/l1_hal) |
+## Current implementation and build
 
-IRQ1 → Interrupt Stub → Dispatcher → Keyboard Queue. Kernel Main polls input events and dispatches them to Shell; Console calls VGA HAL. See the [full design](docs/ToyOS_설계서_v0.3.md) for the target Paging architecture and boundaries.
+- NASM bootloader experiments, protected mode and a 32-bit kernel linked at 0x10000.
+- VGA text output, keyboard interrupt/scan-code queue and help/clear/version/echo shell.
+- Five-layer refactor of the HAL, core and kernel services. L4/L5 and additional core mechanisms remain future implementation.
+- GNU Make produces ELF, flat kernel binary and raw boot image; it rejects oversized kernels.
 
-## Build and run
-
-Use a Linux/WSL development environment with GNU Make, GCC capable of producing 32-bit freestanding objects, GNU binutils, NASM and QEMU. From this directory:
-
-On Ubuntu/WSL, install the tools with `sudo apt install gcc binutils make nasm qemu-system-x86 python3`.
+Use Linux/WSL, GNU Make, GCC with 32-bit freestanding support, NASM, binutils and QEMU. On Ubuntu/WSL install `gcc binutils make nasm qemu-system-x86 python3`.
 
 ```sh
 make rebuild
 qemu-system-x86_64 -drive format=raw,file=os12.img
 ```
 
-The build contract is a 32 KiB bootloader and an 80-sector (40 KiB) kernel, resulting in a 72 KiB image. This branch reconstructs the reported WSL changes from verified GitHub main; the actual WSL source has not been compared byte-for-byte. Always rebuild before using QEMU. Historical images are not current test evidence. See the [validation record](docs/REFACTOR_VALIDATION.md) for the actual status.
+**Current code contract:** 32KiB bootloader + 80-sector (40KiB) kernel = 72KiB boot image. v0.4 specifies a larger chunked loader and separate FS disk as future changes; do not interpret that target as the current build contract. Always rebuild before QEMU. The actual WSL tree was not compared byte-for-byte.
 
-After a clean build, check the disk image and optionally verify startup in headless QEMU:
+Existing image/boot checks:
 
 ```sh
 python3 tests/check_image.py
 python3 tests/check_image.py --boot
 ```
 
-The boot smoke check is limited to visible startup messages; it does not validate keyboard input or privilege separation. Earlier experimental binaries and images are retained as historical artifacts, not proof that the current source was tested.
+Startup smoke testing covers limited boot messages only. See [v0.3 refactor validation](docs/REFACTOR_VALIDATION.md) for actual historical checks; v0.4 is a documentation update, not a new kernel runtime test.
 
-## Next milestones
+## Design and learning history
 
-- Selective identity mapping, 4 KiB paging, supervisor-only kernel pages and page-fault handling.
-- One Ring 3 program, system calls and privilege-boundary tests; eventually move the shell to user mode.
-- PIT timer, task switching/scheduling and basic file operations.
-- Optional dynamic allocation and ATA storage access, depending on scope and available time.
-
-The exact memory layout, scheduling policy and filesystem design remain open.
-
-## Documentation
-
-- [Consolidated design v0.3 (Korean)](docs/ToyOS_설계서_v0.3.md)
-- [Development notes and design roadmap (English)](docs/DESIGN_AND_VALIDATION_EN.md)
+- [Consolidated design v0.3 (historical, Korean)](docs/ToyOS_설계서_v0.3.md)
+- [Historical design and validation notes (English)](docs/DESIGN_AND_VALIDATION_EN.md)
 - [OS learning notes (English)](docs/OS_LEARNING_NOTES_EN.md)
-- [Original requirements and design workbook (Korean)](<docs/toy_os소프트웨어_요구사항및명세서.docx>)
+- [Original requirements/design workbook (Korean)](<docs/toy_os소프트웨어_요구사항및명세서.docx>)
 - [Original learning notes (Korean)](docs/newOsknowledge.docx)
 - [Original QEMU command notes (Korean)](<QEMU_내용.txt>)
 - [Portfolio overview](../../README.md)
 
-AI explanations and scaffolding were used as learning aids. Source review, testing and any future contribution must be independently understood and validated; the project is not presented as entirely unaided work.
+AI explanations and scaffolding were used as learning aids. Source review, testing and future contributions must be independently understood and validated.

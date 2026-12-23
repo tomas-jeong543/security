@@ -1,0 +1,15 @@
+digraph Components {
+graph [bgcolor=white, pad=.25, nodesep=.28, ranksep=.77, fontname="DejaVu Sans", labelloc=t, label="ToyOS v0.4 — Five layers and subsystem components", fontsize=22, splines=polyline, newrank=true];
+node [shape=box,style="rounded,filled", fillcolor="white", color="#54738e",fontname="DejaVu Sans",fontsize=11, margin=".13,.10"];
+edge [color="#526b81",fontsize=9,fontname="DejaVu Sans",arrowhead=vee];
+subgraph cluster_5 {label="L5  User space (Ring 3)"; labeljust=l;fontsize=12;style="rounded,filled";fillcolor="#eef0ff";color="#8590d4"; user [label="«component»  User Shell / Programs\nUser runtime and wrappers"];}
+subgraph cluster_4 {label="L4  Syscall interface";labeljust=l;fontsize=12;style="rounded,filled";fillcolor="#f4efff";color="#a489d5";sys [label="«component»  Entry / Dispatcher / Return"];}
+subgraph cluster_3 {label="L3  Services";labeljust=l;fontsize=12;style="rounded,filled";fillcolor="#edf5ff";color="#7badcf";{rank=same; main [label="Kernel Main /\nKernel Shell"]; ps [label="Process Service\nLoader / Reaper"]; ua [label="Memory Access /\nConsole Service"]; fs [label="File System\nService"]; ips [label="IPC Service"];}}
+subgraph cluster_2 {label="L2  Kernel core"; labeljust=l;fontsize=12;style="rounded,filled";fillcolor="#eaf8f5";color="#61a89c";
+{rank=same; intr [label="Interrupt / Console\nIRQ / Exception / Timer"]; pcb [label="Process\nPCB / Scheduler / Wait Queue"]; pg [label="Memory\nPaging / PTM / Heap"]; tree [label="Storage\nInode / Dir / B+ Tree"]; ipc [label="IPC\nObject Manager / Msg / SHM"];}
+{rank=same; lock [label="Synchronization\nLock Manager"]; block [label="Block Manager\nBitmap / Cache"];}
+tree -> block; pg -> lock; ipc -> lock; lock -> pcb [constraint=false,label="block/wake"]; ipc -> pg [constraint=false,label="map",style=dashed];}
+subgraph cluster_1 {label="L1  HAL";labeljust=l;fontsize=12;style="rounded,filled";fillcolor="#f3f5f7";color="#9aa9b6"; {rank=same; pic [label="PIC / PIT / Port I/O"]; cpu [label="CPU / GDT / TSS\nAtomic / IRQ"]; con [label="VGA / Serial"]; ata [label="ATA PIO"];}}
+user -> sys; sys -> {ps ua fs ips}; main -> intr; ps -> pcb; ua -> pg; fs -> tree; ips -> ipc;
+pcb -> cpu; pg -> cpu; lock -> cpu; intr -> {pic con}; block -> ata;
+}
