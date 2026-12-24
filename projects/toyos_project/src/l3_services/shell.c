@@ -14,21 +14,20 @@ typedef struct {
 } Command;
 
 //명령어 처리 관련 핸들러 함수
-void cmd_help(const char* args);
-void cmd_clear(const char* args);
-void cmd_version(const char* args);
-void cmd_echo(const char* args);
+static void cmd_help(const char* args);
+static void cmd_clear(const char* args);
+static void cmd_version(const char* args);
+static void cmd_echo(const char* args);
 
 
-static int strings_equal(const char* a, const char* b);
 static int command_equal(const char* a, const char* b);
-void shell_handle_char(char ascii);
 static void shell_print_prompt(void);
-void shell_init(void);
 
 //버퍼 관련된 전역 변수
 static char input_buffer[INPUT_SIZE];
-static int input_index = 0;
+/* Cursor is an insertion index; length excludes the NUL terminator. */
+static int input_length;
+static int input_cursor;
 
 static const Command command_table[] = {
     {"help", cmd_help, "Show available commands"},
@@ -38,22 +37,6 @@ static const Command command_table[] = {
 };
 
 
-
-//문자열 비교 함수
-static int strings_equal(const char* a, const char* b)
-{
-    int idx = 0;
-    
-    while (!(a[idx] == b[idx] && a[idx] == '\0')) {
-        if (a[idx] != b[idx]) {
-            return 0;
-        }
-        else {
-            idx++;
-        }
-    }
-    return 1;
-}
 
 static int command_equal(const char* input, const char* command)
 {
@@ -75,7 +58,7 @@ void shell_execute(const char* command)
 {
     int idx;
    
-    for (int i = 0; i < COMMAND_COUNT; i++) {
+    for (unsigned i = 0; i < COMMAND_COUNT; i++) {
       
         idx = command_equal(command, command_table[i].name);
 
@@ -98,30 +81,30 @@ void shell_execute(const char* command)
     print_string("Unknown command\n");
 }
 
-void cmd_help(const char* args) {
+static void cmd_help(const char* args) {
     
     (void)args;  // 사용하지 않는 인수
 
-    for (int i = 0; i < COMMAND_COUNT; i++) {
+    for (unsigned i = 0; i < COMMAND_COUNT; i++) {
         print_string(command_table[i].name);
         print_string(": ");
         print_string(command_table[i].description);
         put_char('\n');
     }
 }
-void cmd_clear(const char* args) {
+static void cmd_clear(const char* args) {
 
     (void)args;  // 사용하지 않는 인수
     clear_screen();
 }
 
-void cmd_version(const char* args)
+static void cmd_version(const char* args)
 {
     (void)args;  // 사용하지 않는 인수
     print_string("ToyOS Version 0.1\n");
 }
 
-void cmd_echo(const char* args)
+static void cmd_echo(const char* args)
 {
     print_string(args);
     put_char('\n');
@@ -129,40 +112,61 @@ void cmd_echo(const char* args)
 
 }
 
+void shell_move_cursor_left(void)
+{
+    if (input_cursor > 0) {
+        --input_cursor;
+        console_move_cursor(-1);
+    }
+}
+
+void shell_move_cursor_right(void)
+{
+    if (input_cursor < input_length) {
+        ++input_cursor;
+        console_move_cursor(1);
+    }
+}
+
 void shell_handle_char(char ascii)
 {
-    // Backspace 입력의 경우
     if (ascii == '\b') {
-        if (input_index > 0) {
-            input_index--;
-            input_buffer[input_index] = '\0';
-            put_char('\b');
-        }
+        if (input_cursor == 0)
+            return;
+        --input_cursor;
+        console_move_cursor(-1);
+        for (int i = input_cursor; i < input_length - 1; ++i)
+            input_buffer[i] = input_buffer[i + 1];
+        input_buffer[--input_length] = '\0';
+
+        /* Redraw the suffix and erase the stale last character. */
+        print_string(input_buffer + input_cursor);
+        put_char(' ');
+        console_move_cursor(-(input_length - input_cursor + 1));
         return;
     }
-    
-    // Enter 입력의 경우
+
     if (ascii == '\n') {
-        input_buffer[input_index] = '\0';
+        /* Enter always submits the complete line, even from its middle. */
+        console_move_cursor(input_length - input_cursor);
         put_char('\n');
-        if (input_index > 0) {
-          
+        if (input_length > 0)
             shell_execute(input_buffer);
-        }
-        input_index = 0;
+        input_length = input_cursor = 0;
+        input_buffer[0] = '\0';
         shell_print_prompt();
         return;
     }
 
-    // 출력 가능한 일반 문자일 경우
-    if (ascii >= 32 && ascii <= 126) {
-        if (input_index < INPUT_SIZE - 1) {
-            input_buffer[input_index++] = ascii;
-            put_char(ascii);
-        }
+    if (ascii >= 32 && ascii <= 126 && input_length < INPUT_SIZE - 1) {
+        for (int i = input_length; i > input_cursor; --i)
+            input_buffer[i] = input_buffer[i - 1];
+        input_buffer[input_cursor++] = ascii;
+        input_buffer[++input_length] = '\0';
+
+        print_string(input_buffer + input_cursor - 1);
+        console_move_cursor(-(input_length - input_cursor));
     }
-
-
 }
 
 static void shell_print_prompt(void)
@@ -172,6 +176,8 @@ static void shell_print_prompt(void)
 
 void shell_init(void)
 {
+    input_length = input_cursor = 0;
+    input_buffer[0] = '\0';
     shell_print_prompt();
 }
 

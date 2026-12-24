@@ -18,8 +18,8 @@ void kernel_main(void)
             continue;
         switch (event.kind) {
         case KEY_CHAR: shell_handle_char(event.ch); break;
-        case KEY_LEFT: move_cursor_left(); break;
-        case KEY_RIGHT: move_cursor_right(); break;
+        case KEY_LEFT: shell_move_cursor_left(); break;
+        case KEY_RIGHT: shell_move_cursor_right(); break;
         }
     }
 }

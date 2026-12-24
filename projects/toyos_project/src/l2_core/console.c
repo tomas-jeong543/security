@@ -20,8 +20,8 @@ void put_char(char c)
 
     // Backspace
     if (c == '\b') {
-        if (col > 0) {
-            col--;
+        if (row > 0 || col > 0) {
+            console_move_cursor(-1);
             index = row * MAX_COL + col;
             vga_hw_write(index, (0x07 << 8) | ' ');
         }
@@ -104,21 +104,17 @@ void clear_screen(void)
     update_cursor();
 }
 
-void move_cursor_left(void)
+/* Move by character cells, including across wrapped rows. */
+void console_move_cursor(int delta)
 {
-    if (col > 0) {
-        col -= 1;
-    }
+    int position = row * MAX_COL + col;
+    if (delta < -position)
+        position = 0;
+    else if (delta >= MAX_ROW * MAX_COL - position)
+        position = MAX_ROW * MAX_COL - 1;
+    else
+        position += delta;
+    row = position / MAX_COL;
+    col = position % MAX_COL;
     update_cursor();
-    return;
-}
-
-
-void move_cursor_right(void)
-{
-    if (col < MAX_COL - 1) {
-        col += 1;
-    }
-    update_cursor();
-    return;
 }
