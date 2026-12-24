@@ -20,3 +20,9 @@
 - AD는 전체 구성과 책임, 선택 이유, 정상 동작 사례 및 세부 구현 계약을 분리해 설명. B+ Tree 상세 절 위치 변경에 맞춰 KD-08 절 참조 갱신. 승인 정책과 구현 기본값의 구분 유지.
 - 전체 아키텍처 구조도(00) 및 수정 Use Case(01): Graphviz SVG 생성·PNG 렌더링 후 시각 확인. 총 11개 SVG XML 파싱, v0.4 상대 경로, FR/NFR/TC 식별자 검사 PASS.
 - 실행 중 실제 OS의 동작이 아님. 커널 소스·빌드 계약·구현 순서·검증 계획의 기능 범위 변경 없음. Build/boot/runtime 시험 NOT RUN.
+
+## 2026-12-24 — Deployment Diagram의 CI 경계 수정
+
+- 로컬 WSL/개발용 QEMU와 GitHub Actions의 별도 Ubuntu 24.04 runner 및 headless QEMU를 독립된 실행 환경으로 표시했다. Git push/PR/수동 실행, checkout, clean build, 이미지 검증, 부팅 smoke test 및 결과 반환을 표현했다.
+- 현재 `.github/workflows/portfolio-checks.yml`의 ToyOS job은 `make rebuild` 및 `python3 tests/check_image.py --boot`를 실행한다. [이전 CI 실행](https://github.com/tomas-jeong543/security/actions/runs/51333739488)은 commit `45e59831`에 대하여 성공했음을 별도로 확인했다. `make test` 및 v0.4 모듈별 단위/회귀 테스트는 계획 단계이며 이 결과는 신규 기능 검증이 아니다.
+- 수정된 DOT의 Graphviz 렌더링, SVG XML 파싱 및 시각 확인: PASS. 커널과 workflow 자체는 변경하지 않았다.

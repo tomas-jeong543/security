@@ -1,13 +1,72 @@
 digraph Deployment {
-graph [rankdir=TB,bgcolor=white,pad=.3,nodesep=.45,ranksep=.55,fontname="DejaVu Sans",labelloc=t,label="ToyOS v0.4 — Deployment",fontsize=23];
-node [shape=box3d,style=filled,fillcolor="#eff6fc",color="#537895",fontname="DejaVu Sans",fontsize=11,margin=".16,.1"]; edge [fontname="DejaVu Sans",fontsize=10,color="#526b81"];
-subgraph cluster_host {label="«device» Developer workstation";style=rounded;color="#6c879e";
-subgraph cluster_wsl {label="«executionEnvironment» WSL / Linux";style=rounded;color="#8ba6bd"; tool [label="GCC i386 · NASM · ld\nMake · Python · Graphviz"]; src [shape=folder,label="Source / SRS / AD / UML"]; tests [label="Host unit tests / CI"]; src -> tool; tool -> tests [label="make test"];}
-}
-boot [shape=note,label="«artifact»\nos12.img\nboot + kernel"]; fs [shape=note,label="«artifact»\nFS image 64 MiB\nInodes / files / user binaries"]; user [shape=note,label="«artifact»\nUser flat binary + header"];
-tool -> {boot user}; user -> fs [label="image population"];
-subgraph cluster_qemu {label="«executionEnvironment» QEMU — 1 CPU, 32 MiB RAM";style=rounded;color="#5a8a75";
-bios [label="BIOS / EDD / E820"]; cpu [label="i386 execution\nRing 0 kernel · Ring 3 programs"]; disk [label="Virtual ATA/IDE disk(s)"]; io [label="PIC/PIT / Keyboard / VGA / Serial"]; bios -> cpu [label="boot handoff"]; cpu -> {disk io}; {rank=same;disk;io}
-}
-boot -> bios [label="boot drive"]; fs -> disk [label="separate data drive"]; tests -> cpu [style=dashed,label="QEMU tests"]; io -> console [label="keyboard / output"]; console [shape=plaintext,label="«actor» User / developer"];
+  graph [rankdir=TB, bgcolor=white, pad=.28, nodesep=.28, ranksep=.48,
+    fontname="DejaVu Sans", labelloc=t, label="ToyOS v0.4 — Deployment and CI", fontsize=20, splines=polyline, compound=true, newrank=true];
+  node [shape=box3d, style=filled, fillcolor="#eff6fc", color="#537895", fontname="DejaVu Sans", fontsize=11, margin=".15,.10"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#526b81", arrowsize=.75];
+
+  subgraph cluster_host {
+    label="«device» Developer workstation"; fontsize=16; style=rounded; color="#6c879e"; margin=16;
+    subgraph cluster_wsl {
+      label="«executionEnvironment» WSL / Linux"; fontsize=13; style=rounded; color="#8ba6bd"; margin=12;
+      src [shape=folder,label="Source / SRS / AD / UML"];
+      tool [label="GCC i386 · NASM · ld\nMake · Python · Graphviz"];
+      localtest [label="Local tests\nmake check (current)\ncheck_image.py --boot (optional)\nmake test (planned)"];
+      boot [shape=note,label="«artifact»\nos12.img\nBootloader + kernel"];
+      user [shape=note,fillcolor="#fcf4df",label="«artifact» (target)\nUser flat binary + header"];
+      fs [shape=note,fillcolor="#fcf4df",label="«artifact» (target)\n64 MiB FS image\nInodes / files / user binaries"];
+      src -> tool;
+      tool -> localtest [label="local checks"];
+      tool -> boot;
+      tool -> user [style=dashed];
+      user -> fs [style=dashed,label="image population"];
+      {rank=same; localtest; boot; user;}
+    }
+    subgraph cluster_qemu {
+      label="«executionEnvironment» Local QEMU\n1 CPU, 32 MiB RAM (target)"; fontsize=13;
+      style=rounded; color="#5a8a75"; margin=12;
+      bios [label="BIOS / EDD / E820"];
+      cpu [label="i386 execution\nRing 0 kernel · Ring 3 programs"];
+      disk [label="Virtual ATA/IDE disks"];
+      io [label="PIC/PIT / Keyboard / VGA / Serial"];
+      bios -> cpu [label="boot handoff"];
+      cpu -> {disk io};
+      {rank=same;disk;io}
+    }
+    boot -> bios [label="boot drive"];
+    fs -> disk [style=dashed,label="separate data drive"];
+    localtest -> bios [style=dashed,label="local boot checks",constraint=false];
+  }
+
+  subgraph cluster_github {
+    label="«device» GitHub infrastructure"; fontsize=16; style=rounded; color="#8879ab"; margin=16;
+    repo [shape=folder,fillcolor="#f2eef9",color="#8879ab",label="«artifact» Git repository\nSource + workflow YAML"];
+    workflow [shape=component,fillcolor="#f2eef9",color="#8879ab",label="GitHub Actions\nPortfolio checks / ToyOS job"];
+    repo -> workflow [label="push / PR / manual"];
+    subgraph cluster_runner {
+      label="«executionEnvironment»\nHosted Ubuntu 24.04 runner"; fontsize=13;
+      style=rounded; color="#8879ab"; margin=12;
+      checkout [label="Checkout + install toolchain"];
+      build [label="make rebuild"];
+      ciimg [shape=note,label="«artifact»\nFresh os12.img"];
+      check [label="Python image validation\ncheck_image.py --boot"];
+      subgraph cluster_ci_qemu {
+        label="«executionEnvironment» CI QEMU"; fontsize=13; style=rounded; color="#5a8a75"; margin=10;
+        smoke [label="Headless boot (TCG, 32 MiB RAM)\nCheck VGA kernel / IRQ / shell markers"];
+      }
+      future [fillcolor="#fcf4df",label="Planned: make test\nModule unit / regression tests"];
+      result [shape=note,fillcolor="#edf5eb",label="Job result / test log"];
+      checkout -> build -> ciimg -> check -> smoke -> result;
+      build -> future [style=dashed];
+      {rank=same; ciimg; future;}
+      future -> result [style=dashed];
+    }
+    workflow -> checkout [label="start job"];
+  }
+  src -> repo [label="git push",color="#8879ab",constraint=false];
+  {rank=same; src; repo;}
+  console [shape=plaintext,label="«actor» User / developer"];
+  io -> console [label="keyboard / output"];
+  legend [shape=plaintext,fontsize=10,label="Solid: existing development / CI path   ·   Dashed or pale gold: target or optional path"];
+  console -> legend [style=invis];
+  result -> legend [style=invis];
 }
