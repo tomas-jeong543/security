@@ -7,14 +7,16 @@ ToyOS is a personal learning project that starts with a BIOS boot sector and pro
 ## Current design (v0.4)
 
 - [Software Requirements Specification (Korean)](docs/SRS_v0.4.md): scope, functional and nonfunctional requirements, use cases and acceptance criteria.
-- [Architecture & Design Specification (Korean)](docs/AD_v0.4.md): five-layer subsystem architecture, memory map, scheduler, synchronization, syscall ABI, file system, IPC, and verification plan.
+- [Architecture & Design Specification (Korean)](docs/AD_v0.4.md): five-layer subsystem architecture, memory map, scheduler, synchronization, syscall ABI, file system and IPC, including cross-subsystem collaboration.
+- [Test Plan (Korean)](docs/TEST_PLAN_v0.4.md): verification cases (TC-01–30), acceptance tracking, and planned implementation gates.
+- [Glossary (Korean)](docs/GLOSSARY_v0.4.md): terminology, acronyms and their meaning in ToyOS.
 - [Design decision trace (Korean)](docs/DECISIONS_v0.4.md): approved KD, SD and C&C decisions; superseded v0.3 policies and implementation defaults.
 - [Documentation validation](docs/VALIDATION_v0.4.md): design checks, rendered diagrams, and tests not run.
 - [UML index](docs/uml/v0.4/README.md): rendered SVG diagrams and editable sources.
 
-![Architecture overview v0.4](docs/uml/v0.4/00_architecture_overview.svg)
+![Integrated architecture v0.4](docs/uml/v0.4/11_integrated_architecture.svg)
 
-[Detailed component dependencies](docs/uml/v0.4/02_component.svg) · [User-goal use cases](docs/uml/v0.4/01_use_case.svg)
+[Simplified architecture overview](docs/uml/v0.4/00_architecture_overview.svg) · [Detailed component dependencies](docs/uml/v0.4/02_component.svg) · [User-goal use cases](docs/uml/v0.4/01_use_case.svg)
 
 The target supports single-CPU QEMU (32 MiB baseline RAM), 8 user processes, isolated address spaces, priority/RR/aging, a separate ATA file-system image, an inode/B+ tree file system, message passing/shared memory and a basic user shell. Full scope and exclusions are in the SRS.
 

@@ -26,3 +26,10 @@
 - 로컬 WSL/개발용 QEMU와 GitHub Actions의 별도 Ubuntu 24.04 runner 및 headless QEMU를 독립된 실행 환경으로 표시했다. Git push/PR/수동 실행, checkout, clean build, 이미지 검증, 부팅 smoke test 및 결과 반환을 표현했다.
 - 현재 `.github/workflows/portfolio-checks.yml`의 ToyOS job은 `make rebuild` 및 `python3 tests/check_image.py --boot`를 실행한다. [이전 CI 실행](https://github.com/tomas-jeong543/security/actions/runs/51333739488)은 commit `45e59831`에 대하여 성공했음을 별도로 확인했다. `make test` 및 v0.4 모듈별 단위/회귀 테스트는 계획 단계이며 이 결과는 신규 기능 검증이 아니다.
 - 수정된 DOT의 Graphviz 렌더링, SVG XML 파싱 및 시각 확인: PASS. 커널과 workflow 자체는 변경하지 않았다.
+
+## 2026-12-24 — 통합 아키텍처 및 문서 책임 분리
+
+- 통합 구조도(11): 5계층, 부팅/하드웨어 진입, 주요 서비스→코어 및 서브시스템 간 협력 관계를 명시. 전체 개요(00)와 Component Diagram(02)은 보존한다. Python 원본으로 SVG 재생성 및 시각 검토.
+- AD의 테스트 목록(TC-01~30), 단계별 완료 기준, 내부 설계 시나리오와 검증 연결을 별도 Test Plan으로 이동. SRS의 FR/NFR/UC 본문 및 수용 기준, 기존 TC ID·기대 결과·검증 방식은 유지. SRS 검증 링크만 변경. 구현 정책과 실제 CI는 변경하지 않았다.
+- 약어의 원어, 한국어 뜻과 ToyOS 맥락을 설명하는 용어집 및 상호 링크 추가. AD 주요 약어를 풀어 설명하고 통합 구조도의 대표 흐름을 해설했다.
+- SVG XML/재생성, 내부 링크/TC 및 IS 추적, SRS 요구사항 표의 동일성 등 정적 문서 검사 수행. 커널 소스·workflow는 변경하지 않았고 신규 OS 기능의 runtime 시험은 미실행.

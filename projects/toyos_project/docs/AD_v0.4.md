@@ -1,12 +1,46 @@
 # ToyOS 아키텍처 및 설계 명세서 (AD) v0.4
 
-2026-12-23 | 32-bit x86, BIOS/QEMU, C/NASM | [SRS v0.4](SRS_v0.4.md) · [결정 이력](DECISIONS_v0.4.md) · [UML 목록](uml/v0.4/README.md)
+2026-12-24 | 32-bit x86, BIOS/QEMU, C/NASM | [SRS v0.4](SRS_v0.4.md) · [결정 이력](DECISIONS_v0.4.md) · [UML 목록](uml/v0.4/README.md) · [용어집](GLOSSARY_v0.4.md) · [Test Plan](TEST_PLAN_v0.4.md)
 
 이 문서는 목표 아키텍처와 구현 계약이다. KD/SD/CV로 승인된 정책은 규범이며, 아래 **기본값/제안**으로 표시한 구체 주소·ABI 번호·구조체 배치 등은 구현 검증에 따라 조정할 수 있다. 수치 변경이 기존 합의의 범위를 바꾸면 별도 리뷰한다. v0.3 코드/시험은 그대로 보존; 이 커밋은 문서만 갱신한다.
 
-## 0. 전체 구조와 읽는 방법
+## 0. 전체 시스템 아키텍처와 읽는 방법
 
-![전체 아키텍처 구조도](uml/v0.4/00_architecture_overview.svg)
+### 0.1 통합 아키텍처 구조도
+
+![전체 서브시스템의 통합 아키텍처](uml/v0.4/11_integrated_architecture.svg)
+
+[통합 구조도 원본 SVG](uml/v0.4/11_integrated_architecture.svg) · [간략한 5계층 Overview](uml/v0.4/00_architecture_overview.svg) · [상세 Component Diagram](uml/v0.4/02_component.svg)
+
+통합 구조도는 서브시스템을 단순히 계층에 배치하는 데 그치지 않고 **요청이 어디로 전달되는지, 자원이 어디에 의존하는지, 인터럽트와 스케줄러가 어떻게 연결되는지** 한 화면에서 설명한다. 청색은 요청/공개 API, 녹색은 자원·동기화 의존, 주황색은 인터럽트 처리 흐름(점선은 하드웨어 또는 boot 진입)이다. 번호가 붙은 연결의 의미는 아래 표에 있다. 교차하는 선에 접점이 없다면 서로 연결된 것이 아니다. 선은 대표적인 논리적 협력 관계를 나타내며 모든 함수 호출이나 동작 순서를 표현한 것은 아니다.
+
+| 연결 | 협력 관계 | 의미 |
+|---|---|---|
+| 1 | Process Service의 Loader → File System Service | 디스크에 저장된 실행 파일을 읽어 사용자 프로그램을 적재한다. |
+| 2 | File System Service → Process Core | 열린 파일에 접근하기 위해 해당 프로세스의 FD(파일 디스크립터)·자원 정보를 조회한다. |
+| 3 | Process Service → Memory Core | 프로세스 생성 시 주소 공간과 private arena를 준비하고 종료 시 회수한다. |
+| 4 | Process Service의 Reaper → IPC Core | 종료된 프로세스가 사용하던 통신 객체의 참조를 해제한다. |
+| 5 | IPC Core → Memory Core | Shared Memory(공유 메모리, SHM)의 물리 프레임을 여러 프로세스 주소 공간에 연결하거나 해제한다. |
+| 6 | Interrupt / Exception → Process Core | 타이머 tick을 전달하고 사용자 오류 시 종료 상태를 기록한 뒤 스케줄링한다. IRQ는 Blocking Lock을 획득하지 않는다. |
+| 7 | Storage / Memory / IPC → Synchronization | 각 모듈의 자원 및 메타데이터를 공통 Lock Manager의 규약으로 보호한다. |
+| 8 | Lock Manager → Scheduler | 락을 획득하지 못하면 프로세스를 대기시키고 락 해제 시 깨우며 직접 우선순위 상속을 적용한다. Scheduler는 Lock Manager를 역호출하지 않는다. |
+| 9 | IPC Core의 Message Queue → Scheduler | Queue가 비거나 가득 찬 조건 때문에 대기한 프로세스를 깨운다. 락 자체의 획득 대기(8)와 메시지 조건 대기(9)는 구분하며 §6.1의 원자적 대기 등록 규약을 따른다. |
+
+**예시 흐름(프로그램 실행):** User Shell에서 실행 명령을 내리면 L4 System Call이 L3 Process Service에 요청을 전달한다. Loader는 파일 시스템을 통해 프로그램 바이트를 읽고 Memory Core에 주소 공간과 스택을 준비한 뒤 Process Core에 READY 상태로 공개한다. 이후 Scheduler가 CPU를 배정한다. 실행과 종료의 정확한 순서는 §3~4의 규약과 시퀀스 다이어그램을 따른다.
+
+### 0.2 주요 용어와 문서 읽는 방법
+
+처음 읽을 때는 [ToyOS 용어집](GLOSSARY_v0.4.md)을 함께 참고하면 된다. 이 문서는 약어의 원어와 한국어 뜻, 그리고 ToyOS에서 쓰이는 맥락을 정리했다. 아래는 구조도를 읽기 위한 핵심 용어다.
+
+| 약어 | 원어 / 뜻 |
+|---|---|
+| HAL | Hardware Abstraction Layer — 하드웨어 추상화 계층 |
+| API / ABI | Application Programming Interface / Application Binary Interface — 코드 호출 계약 / 바이너리 수준 호출 계약 |
+| PCB / PID | Process Control Block / Process ID — 프로세스 제어 블록 / 식별 번호 |
+| PD / PT / PTM | Page Directory / Page Table / Page Table Manager — 페이지 디렉터리 / 테이블 / 관리자 |
+| IPC / SHM | Inter-Process Communication / Shared Memory — 프로세스 간 통신 / 공유 메모리 |
+| IRQ / PIT | Interrupt Request / Programmable Interval Timer — 하드웨어 인터럽트 요청 / 주기적 타이머 |
+| FS / FD | File System / File Descriptor — 파일 시스템 / 열린 파일과 콘솔의 프로세스별 식별자 |
 
 기존 ToyOS는 하나의 커널에서 키보드 입력을 받아 화면에 출력하고 Shell 명령을 처리한다. v0.4의 핵심 변화는 **독립적인 주소 공간에서 여러 사용자 프로그램을 실행하고, 그런 프로그램들이 커널의 자원을 안전하게 이용하도록 만든다는 것**이다.
 
@@ -23,7 +57,8 @@
 | 사용자 프로그램은 어떻게 커널을 사용하는가? | §4 |
 | 디스크에 파일을 어떻게 저장하고 찾아오는가? | §5 |
 | 프로세스끼리 어떻게 메시지와 메모리를 공유하는가? | §6 |
-| 오류 처리는 어떻게 하는가? 어떻게 시험하는가? | §7~10 |
+| 오류를 어떻게 처리하는가? | §7 |
+| 어떻게 시험하는가? | [별도 Test Plan](TEST_PLAN_v0.4.md) |
 
 각 절은 설계가 필요한 문제, 선택 이유, 동작 예시 및 구현 계약을 구분한다. 예시 주소와 아직 확정하지 않은 수치는 실제 구현 기본값 제안으로 표시한다.
 
@@ -33,7 +68,7 @@
 
 파일 시스템, Paging, Scheduler가 하나의 보호된 커널 주소 공간에서 일반 함수 호출로 협력하는 모듈형 모놀리식 구조를 사용한다. Microkernel처럼 핵심 서비스를 독립 프로세스로 분리하면 서비스 간 IPC 자체가 먼저 필요해지고, 기존 C/NASM 커널 확장 부담이 커진다. 반면 모든 로직을 kernel.c에 넣으면 변경의 영향 범위가 넓어진다. 계층과 모듈별 API를 경계로 두면 기존 커널을 유지하면서 의존성을 통제할 수 있다.
 
-여기서 계층 번호는 CPU Ring 번호가 아니다. L1~L4는 Ring 0의 역할 구분이고 L5는 Ring 3 사용자 실행 환경이다. L2의 Memory, Storage, IPC 등 기능 그룹은 별도의 계층이 아니라 관련 모듈의 집합이다.
+여기서 계층 번호는 CPU 권한 단계인 Ring 번호가 아니다. L1~L4는 Ring 0의 역할 구분이고 L5는 Ring 3 사용자 실행 환경이다. L2의 Memory, Storage, IPC 등 기능 그룹은 별도의 계층이 아니라 관련 모듈의 집합이다.
 
 ### 1.2 각 계층이 맡는 책임
 
@@ -98,7 +133,7 @@
 | 6 | Heap/Pool, IRQ/PIT, 초기 Kernel Shell | 불완전한 자원에 인터럽트가 접근하지 않도록 초기화 |
 | 7 | FS mount → User Launcher | 디스크의 독립 사용자 프로그램 적재 및 실행 |
 
-Ring 3 이전에 TSS ESP0/SS0와 DPL3 syscall gate를 준비하고 IF/IOPL/세그먼트 설정을 확인한다. Double Fault 전용 TSS + Task Gate + 비상 stack은 별도 진단 경로이며 일반 Hardware Task Switching 용도로 사용하지 않는다.
+Ring 3 이전에 TSS(Task State Segment)의 ESP0/SS0와 DPL3(Descriptor Privilege Level 3) syscall gate를 준비하고 IF/IOPL/세그먼트 설정을 확인한다. Double Fault 전용 TSS + Task Gate + 비상 stack은 별도 진단 경로이며 일반 Hardware Task Switching 용도로 사용하지 않는다.
 
 ### 2.2 물리 메모리 배치 (기본값 제안; E820 및 linker로 검증)
 
@@ -139,7 +174,7 @@ Context Switch에서 CR3를 변경하면 프로그램이 사용하는 주소 값
 
 #### Page Directory 및 Table 예산
 
-non-PAE 4KiB page, PD/PT 각각 1024 entry×4B. VA[31:22]는 PDE index, [21:12]는 PTE index, [11:0]는 offset이다.
+non-PAE(Physical Address Extension 미사용) 4KiB page, PD/PT 각각 1024 entry×4B. VA[31:22]는 PDE(Page Directory Entry) index, [21:12]는 PTE(Page Table Entry) index, [11:0]는 offset이다.
 
 | 자료구조 | 수량 | 용도 |
 |---|---:|---|
@@ -184,9 +219,9 @@ Paging Facade는 다른 모듈이 사용하는 공개 인터페이스이고, Pag
 
 전역 락 하나로 처리하면 서로 다른 Table의 변경도 대기한다. 반대로 Table Lock만 이용하면 PDE 연결이나 신규 Pool 슬롯 예약을 안전하게 관리하기 어렵다. 따라서 다음 세 종류가 각기 다른 데이터의 일관성을 보호한다.
 
-- Global Pool Lock 1개: Pool 할당/회수, 공유 PDE 갱신.
-- Directory별 Region Lock 9×8개: 한 PD의 PDE 128개 단위 구간(Region=PDE/128).
-- Table Lock 32개: 개별 PT의 PTE 및 Metadata.
+- Global Pool Lock(G) 1개: Pool 할당/회수, 공유 PDE 갱신.
+- Directory별 Region Lock(R) 9×8개: 한 PD의 PDE 128개 단위 구간(Region=PDE/128).
+- Table Lock(T) 32개: 개별 PT의 PTE 및 Metadata.
 
 | 변경 종류 | 락 흐름 및 이유 |
 |---|---|
@@ -206,7 +241,7 @@ Paging Facade는 다른 모듈이 사용하는 공개 인터페이스이고, Pag
 
 프로그램은 디스크에 저장된 코드이고, 프로세스는 그 프로그램이 실행되는 동안의 주소 공간, 레지스터 상태, 파일 및 IPC 자원을 포함한다. CPU는 한 개지만 여러 프로세스가 번갈아 실행되므로 CPU에서 내려온 프로세스의 정보가 필요하다. 그 정보를 저장하는 자료구조가 PCB다.
 
-**선택 이유(KD-02):** 최대 8개로 제한된 상황에서는 정적 PCB Pool을 이용하면 할당에 필요한 메모리와 주소가 안정적이다. Free List로 빈 슬롯을 관리하되 PID는 슬롯 번호와 분리한다. 예를 들어 slot 2의 PID 11이 종료되고 slot 2에 PID 15를 생성해도 PID 11에 대한 참조로 새 프로세스를 조작하지 못해야 한다. PID는 순차 증가하며 rollover 시 live PID 및 종료 기록 충돌을 검사한다.
+**선택 이유(KD-02):** 최대 8개로 제한된 상황에서는 정적 PCB Pool을 이용하면 할당에 필요한 메모리와 주소가 안정적이다. Free List로 빈 슬롯을 관리하되 PID는 슬롯 번호와 분리한다. 예를 들어 slot 2의 PID 11이 종료되고 slot 2에 PID 15를 생성해도 PID 11에 대한 참조로 새 프로세스를 조작하지 못해야 한다. PID(Process ID)는 순차 증가하며 rollover 시 live PID 및 종료 기록 충돌을 검사한다.
 
 | PCB 정보 | 무엇에 쓰이는가 |
 |---|---|
@@ -216,7 +251,7 @@ Paging Facade는 다른 모듈이 사용하는 공개 인터페이스이고, Pag
 | FD[16], IPC refs | 프로세스가 이용 중인 외부 자원 관리 |
 | wait reason | 어떤 조건 때문에 BLOCKED인지 기록 |
 
-최대 8개 사용자 프로세스에는 User Shell도 포함한다. Idle과 초기 Kernel Shell은 별도 kernel context다. User Shell 준비 이후 foreground 소유권을 넘기며 Kernel Shell과 입력 경쟁하지 않는다. PCB는 자원을 직접 모두 보유하기보다 각 관리자의 자원 ID/참조를 보관한다.
+최대 8개 사용자 프로세스에는 User Shell도 포함한다. Idle과 초기 Kernel Shell은 별도 kernel context다. User Shell 준비 이후 foreground 소유권을 넘기며 Kernel Shell과 입력 경쟁하지 않는다. PCB(Process Control Block)는 자원을 직접 모두 보유하기보다 각 관리자의 자원 ID/참조를 보관한다.
 
 ![프로세스 상태 전이](uml/v0.4/10_state_process.svg)
 
@@ -247,7 +282,7 @@ Paging Facade는 다른 모듈이 사용하는 공개 인터페이스이고, Pag
 
 ### 3.3 Context Switch — 실행 상태가 어떻게 복원되는가?
 
-기존 IRQ 핸들러는 pushad/popad/iretd와 비슷한 저장·복원 경로를 사용했다. Software Context Switch는 그 경로를 활용하여 다른 프로세스가 저장해 둔 프레임으로 복귀한다. 별도의 Hardware Task Switching을 사용하지 않아 스케줄러가 실행 정책을 직접 제어할 수 있다.
+기존 IRQ 핸들러는 pushad/popad/iretd와 비슷한 저장·복원 경로를 사용했다. Software Context Switch(소프트웨어 문맥 교환)는 그 경로를 활용하여 다른 프로세스가 저장해 둔 프레임으로 복귀한다. 별도의 Hardware Task Switching을 사용하지 않아 스케줄러가 실행 정책을 직접 제어할 수 있다.
 
 ![Context Switch와 System Call 시퀀스](uml/v0.4/06_sequence_schedule_syscall.svg)
 
@@ -270,9 +305,9 @@ Kernel blocking 또는 cond_resched는 kernel frame/continuation 규약에 맞�
 
 Blocking Lock은 락을 획득하지 못한 프로세스를 Wait Queue에 등록하고 BLOCKED로 전환하여 CPU를 다른 프로그램에 양보한다. 락 해제 시 대기자를 깨운다. Spin/Hybrid Lock은 도입하지 않는다. pre-scheduler 시에는 IRQ-save/restore 기반 임시 동기화를 사용하며, 스케줄러 도입 후 Blocking Lock 완성. IRQ/예외/panic 및 blocking 금지 구간에서는 lock wait 금지.
 
-**Lost wakeup 방지:** 조건을 확인하고 Wait Queue에 등록하기 전에 락이 풀리면 영원히 대기할 수 있다. 따라서 등록·block과 wakeup을 Scheduler/HAL IRQ-save primitive 아래 원자적으로 연결하고 wake 후 조건을 재확인한다. Scheduler는 공통 Blocking Lock을 역으로 호출하지 않는다. 파일/IPC 객체 역시 같은 atomic handshake 규약을 사용한다.
+**Lost wakeup(깨우기 누락) 방지:** 조건을 확인하고 Wait Queue에 등록하기 전에 락이 풀리면 영원히 대기할 수 있다. 따라서 등록·block과 wakeup을 Scheduler/HAL IRQ-save primitive 아래 원자적으로 연결하고 wake 후 조건을 재확인한다. Scheduler는 공통 Blocking Lock을 역으로 호출하지 않는다. 파일/IPC 객체 역시 같은 atomic handshake 규약을 사용한다.
 
-**Priority Inheritance(CV-06):** 낮은 우선순위 L이 락을 잡고 높은 우선순위 H가 기다릴 때, 중간 우선순위 M이 L을 계속 밀어내면 H도 실행되지 못한다. L에게 H의 우선순위를 직접 빌려주면 락 해제를 위한 L의 실행이 가능해진다. owner가 여러 락을 보유하면 직접 donation 최댓값을 사용하고 release/대기자 변경 시 재계산한다. Aging을 초기화해도 donation은 해제 조건까지 유지된다. 연쇄 상속/일반 deadlock 검출은 제외하고 락 획득 순서와 짧은 보호 범위를 유지한다.
+**Priority Inheritance(우선순위 상속, CV-06):** 낮은 우선순위 L이 락을 잡고 높은 우선순위 H가 기다릴 때, 중간 우선순위 M이 L을 계속 밀어내면 H도 실행되지 못한다. L에게 H의 우선순위를 직접 빌려주면 락 해제를 위한 L의 실행이 가능해진다. owner가 여러 락을 보유하면 직접 donation 최댓값을 사용하고 release/대기자 변경 시 재계산한다. Aging을 초기화해도 donation은 해제 조건까지 유지된다. 연쇄 상속/일반 deadlock 검출은 제외하고 락 획득 순서와 짧은 보호 범위를 유지한다.
 
 ### 3.5 Heap Allocator — 물리 프레임 할당과 무엇이 다른가?
 
@@ -304,9 +339,9 @@ Paging은 가상 주소를 물리 페이지에 연결하지만, 20바이트의 �
 4. L4 Dispatcher가 번호/ABI를 해석하고 L3 Memory Access/FS Service를 호출한다. 구조체는 커널 버퍼로 copy-in 후 FD 및 범위를 검증한다.
 5. 실제 파일 접근은 L3 FS Service와 L2 Block Manager/B+ Tree를 통한다. 파일 읽기 결과를 사용자 출력 버퍼에 검증 후 copy-out하고, 결과 또는 음수 오류를 EAX에 담아 iret한다.
 
-공통 ABI 계약: int 0x80 DPL3 interrupt gate, EAX 번호/결과, EBX 구조체 주소(인수 없으면 0). C fixed-width 타입(32bit pointer/address), versioned struct size 및 byte bounds를 검증한다. 내부 enum은 공통 음수 syscall error로 변환, 성공값은 nonnegative 또는 명세값이다. sysno 및 구조체를 공통 uapi header에 정의하며 실제 번호와 wire layout은 구현 시 리뷰한다.
+공통 ABI 계약: int 0x80 DPL3 interrupt gate, EAX 번호/결과, EBX 구조체 주소(인수 없으면 0). C fixed-width 타입(32bit pointer/address), versioned struct size 및 byte bounds를 검증한다. 내부 enum은 공통 음수 syscall error로 변환, 성공값은 nonnegative 또는 명세값이다. sysno 및 구조체를 공통 사용자 API 헤더(uapi)에 정의하며 실제 번호와 바이너리 데이터 배치(wire layout)는 구현 시 리뷰한다.
 
-L3 Memory Access Service가 Paging Facade로 전체 user page 범위/권한/overflow/length/읽기·쓰기 권한을 검사한다. 문자열/구조체는 bounded kernel buffer로 복사하고 blocking 전에 입력을 snapshot한다. Shared Memory에 있는 인수는 다른 프로세스가 바꿀 수 있으므로 검증한 커널 사본만 사용한다. 출력 copy-out 시 재검증한다. FD/PID/IPC ID 권한/유효성 검사, kernel pointer 노출 금지, IRQ/exception path에서는 user-copy lock wait 금지.
+L3 Memory Access Service가 Paging Facade(페이지 매핑 공개 인터페이스)로 전체 user page 범위/권한/overflow/length/읽기·쓰기 권한을 검사한다. 문자열/구조체는 bounded kernel buffer로 복사하고 blocking 전에 입력을 snapshot한다. Shared Memory에 있는 인수는 다른 프로세스가 바꿀 수 있으므로 검증한 커널 사본만 사용한다. 출력 copy-out 시 재검증한다. FD/PID/IPC ID 권한/유효성 검사, kernel pointer 노출 금지, IRQ/exception path에서는 user-copy lock wait 금지.
 
 ### 4.2 제공할 System Call
 
@@ -397,9 +432,9 @@ Inode가 Tree Root를 가리키며 내부 노드 separator는 오른쪽 child su
 
 ### 5.4 ATA, Cache와 동시 파일 접근
 
-Polling PIO는 ATA 상태를 확인하며 CPU가 전송을 수행하는 방식이라 DMA/IRQ driver보다 구현이 간단하다. device·LBA range 및 status/BSY/DRQ/ERR/DF, timeout/flush 실패를 구분해야 한다. 다중 프로세스가 서로 다른 파일에 쓰더라도 같은 ATA 장치에 명령을 동시에 제출하지 않도록 전송 락으로 직렬화한다.
+Polling PIO(Programmed I/O)는 CPU가 ATA 상태를 확인하며 I/O 포트로 직접 전송하는 방식이라 DMA/IRQ driver보다 구현이 간단하다. device·LBA range 및 status/BSY/DRQ/ERR/DF, timeout/flush 실패를 구분해야 한다. 다중 프로세스가 서로 다른 파일에 쓰더라도 같은 ATA 장치에 명령을 동시에 제출하지 않도록 전송 락으로 직렬화한다.
 
-작은 Write-through Cache(기본값 제안 8 blocks, LRU/clock 정책은 추후 확정)는 반복되는 Tree/메타데이터 읽기를 줄이고 쓰기 지연 없이 디스크로 즉시 반영한다. Cache slot을 보호하고 디스크 실패 시 캐시 항목을 무효화한다. Write-back처럼 나중에 쓰는 방식은 이번 범위에서 제외한다.
+작은 Write-through Cache(쓰기 즉시 하위 장치에 반영; 기본값 제안 8 blocks, LRU/clock 정책은 추후 확정)는 반복되는 Tree/메타데이터 읽기를 줄이고 쓰기 지연 없이 디스크로 즉시 반영한다. Cache slot을 보호하고 디스크 실패 시 캐시 항목을 무효화한다. Write-back처럼 나중에 쓰는 방식은 이번 범위에서 제외한다.
 
 **파일별 Lock을 쓰는 이유:** 파일 A와 B가 관련 없는 데이터를 다루면 전체 File System을 함께 잠글 필요가 없다. 반면 새 블록을 할당할 때는 공용 Bitmap 및 metadata 보호가 필요하다.
 
@@ -481,19 +516,22 @@ kernel_panic(reason, frame)은 IRQ disable 후 안전한 최소 VGA/Serial 출�
 
 ### 7.3 내부 설계 시나리오 (SRS Use Case와 구분)
 
-다음은 사용자 목표 자체가 아니라 OS 내부의 기술 메커니즘이다. SRS의 기능 요구사항은 그대로 유지하며, 구체적인 동작 및 검증은 AD에서 추적한다.
+다음은 사용자 목표 자체가 아니라 OS 내부의 기술 메커니즘이다. SRS의 기능 요구사항은 그대로 유지한다. AD에서는 설계 메커니즘을 설명하고, 검증 추적은 Test Plan에서 관리한다.
 
-| 내부 시나리오 | 설계의 목적 | 설계/검증 |
+| 내부 시나리오 | 설계의 목적 | 관련 설계 절 |
 |---|---|---|
-| IS-01: Page mapping / release | 프로세스 또는 IPC 요청에 필요한 매핑 생성 및 안전한 회수 | §2.3~2.4 / TC-03~08, TC-13 |
-| IS-02: Syscall entry / protection fault | 검증된 사용자 요청 전달 및 권한 위반 처리 | §4.1, §7.1 / TC-09~10, TC-20 |
-| IS-03: Heap allocate / free | 사전 확보된 영역 내 작은 블록의 재사용 및 고갈 처리 | §3.5 / TC-17 |
-| IS-04: Context Switch / Lock wait | 실행 문맥 저장, 대기 및 Wakeup, 안전 지점 선점 | §3.2~3.4 / TC-18~19 |
-| IS-05: B+ Tree / Block IO | 파일 논리 블록의 물리 주소 탐색 및 metadata 일관성 | §5 / TC-21~25 |
+| IS-01: Page mapping / release | 프로세스 또는 IPC 요청에 필요한 매핑 생성 및 안전한 회수 | §2.3~2.4 |
+| IS-02: Syscall entry / protection fault | 검증된 사용자 요청 전달 및 권한 위반 처리 | §4.1, §7.1 |
+| IS-03: Heap allocate / free | 사전 확보된 영역 내 작은 블록의 재사용 및 고갈 처리 | §3.5 |
+| IS-04: Context Switch / Lock wait | 실행 문맥 저장, 대기 및 Wakeup, 안전 지점 선점 | §3.2~3.4 |
+| IS-05: B+ Tree / Block IO | 파일 논리 블록의 물리 주소 탐색 및 metadata 일관성 | §5 |
+
+검증 시나리오 및 테스트 식별자는 [Test Plan의 내부 설계 시나리오 추적표](TEST_PLAN_v0.4.md#3-내부-설계-시나리오-추적)로 분리한다.
 
 ## 8. UML 인덱스
 
-- [전체 아키텍처 구조도](uml/v0.4/00_architecture_overview.svg): 시스템·계층·하드웨어 경계의 개요
+- [통합 아키텍처 구조도](uml/v0.4/11_integrated_architecture.svg): 전체 계층과 핵심 서브시스템의 협력 관계
+- [간략 Architecture Overview](uml/v0.4/00_architecture_overview.svg): 시스템·계층·하드웨어 경계의 개요
 - [Use case](uml/v0.4/01_use_case.svg), [Component](uml/v0.4/02_component.svg), [Deployment](uml/v0.4/03_deployment.svg)
 - [Class — Memory/Process](uml/v0.4/04_class_memory_process.svg), [Class — Storage/IPC](uml/v0.4/07_class_storage_ipc.svg)
 - [Sequence — Boot](uml/v0.4/05_sequence_boot.svg), [Sequence — Scheduling/Syscall](uml/v0.4/06_sequence_schedule_syscall.svg), [Sequence — File IO](uml/v0.4/08_sequence_file.svg), [Sequence — IPC](uml/v0.4/09_sequence_ipc.svg)
@@ -501,52 +539,8 @@ kernel_panic(reason, frame)은 IRQ disable 후 안전한 최소 VGA/Serial 출�
 
 ## 9. C&C 추적
 
-[SRS FR/NFR 및 UC](SRS_v0.4.md)에서 기능/완전성 정의; 이 AD §2~7이 설계 책임을 연결. [결정 이력](DECISIONS_v0.4.md)에 KD/SD/CV 및 superseded 항목 명시. 신규 기본값은 최종 수치와 별도 표시했다. CV-03 권한 보호는 §2.3 및 TC-10에서 검증한다. PT 예산은 특정 제안 배치를 기준으로 계산했으며 런타임 실제 사용 검증이 필요. CV-06 단순 상속은 연쇄 blocking 해결을 보장하지 않는다. CV-09 crash atomicity는 제외. 문서 내 그래프 및 표는 목표 설계이며 기존 코드와 구별한다.
+[SRS FR/NFR 및 UC](SRS_v0.4.md)에서 기능/완전성 정의; 이 AD §2~7이 설계 책임을 연결. [결정 이력](DECISIONS_v0.4.md)에 KD/SD/CV 및 superseded 항목 명시. 신규 기본값은 최종 수치와 별도 표시했다. CV-03 권한 보호의 설계 계약은 §2.3, 시험 항목은 별도 Test Plan에서 관리한다. PT 예산은 특정 제안 배치를 기준으로 계산했으며 런타임 실제 사용 검증이 필요. CV-06 단순 상속은 연쇄 blocking 해결을 보장하지 않는다. CV-09 crash atomicity는 제외. 문서 내 그래프 및 표는 목표 설계이며 기존 코드와 구별한다.
 
-## 10. 구현 순서 및 검증
+## 10. 검증 문서와의 연결
 
-| 단계 | 구현 | 완료 조건 |
-|---|---|---|
-| 0 | WSL/remote 최신본 대조, 기존 회귀, boot EDD/E820 계약 확장 | TC-01/02/03/14, 기존 기능 유지 |
-| 1 | 예외, PD/PT/metadata/lock 준비, paging 및 보호, DF | TC-03~13/15, 단일 주소 공간→다중 주소 공간 단계별 |
-| 2 | Heap/PCB/loader/PIT/scheduler/context/Blocking Lock | TC-16~19, 초기 테스트 binary (FS 전 임시 테스트 payload; 제품 목표는 disk binary) |
-| 3 | Syscall 및 사용자 runtime, ATA, FS/B+ Tree, 캐시/복구 | TC-20~25, disk 프로그램 적재 |
-| 4 | Ring3 Shell, IPC, foreground, 로그/통합 | TC-26~30, 정상/오류/동시성 회귀 |
-| 5 | 선택 기능은 core 전부 통과 후 | 별도 요구사항/테스트 승인 |
-
-검증 계획 (계획 상태; 기존 v0.3 Test ID 유지). **직접**은 QEMU에서 개발자가 별도로 확인할 후보. 실제 결과/명령/빌드 commit 기록은 tests 결과 문서에 남긴다.
-
-| Test | 대상 / 기대 결과 | 방식 |
-|---|---|---|
-| TC-01 | rebuild/BIOS→Kernel Shell, 적재 실패 안전 정지 | 자동 + 직접 |
-| TC-02 | 키보드/큐 63 effective slots, shell/help/clear/echo/version/unknown/scroll | 자동 + 직접 |
-| TC-03 | linker/readelf/nm, PD/PT alignment, memory/guard/gap/NOLOAD/image contract | 자동 |
-| TC-04 | A20, PG, CR3, shell/IRQ 정상 | QEMU 직접 |
-| TC-05 | map duplicate/remap 및 present_count/ref | unit + QEMU |
-| TC-06 | 32 PT/9 PD 소진 및 추가 요청 거절, 상태 보존 | 자동 |
-| TC-07 | invalid/alignment/not_mapped, no partial update | 자동 |
-| TC-08 | nonempty release 거절, empty cleanup | 자동 |
-| TC-09 | PF/guard/DF panic 경로, CR2/error/frame | QEMU 직접 |
-| TC-10 | Ring3 supervisor/RO 및 타 private 접근 차단 | QEMU 자동/직접 |
-| TC-11 | 락 순서, IRQ no blocking, IF 복원 및 error unwind | unit + QEMU |
-| TC-12 | include/call layer DAG, boot composition 예외 감사 | CI/자동 |
-| TC-13 | multi-PD map/reuse, kernel PDE propagate/ref, CR3 flush | QEMU 자동 |
-| TC-14 | 32MiB 정상 E820, 부족/예약/겹침 거절, boot/FS 이미지 분리 | 자동 + QEMU |
-| TC-15 | Ring3 entry, TSS esp0, address isolation, user fault만 종료 | QEMU 직접 |
-| TC-16 | 8 PCB/9번째 실패, loader malformed, exit/reap/record/ID, stack·argv | 자동 + QEMU |
-| TC-17 | heap 16B, size classes, split/merge, overflow/double-free/alloc fail | host unit + QEMU |
-| TC-18 | PIT tick, 8 queues/RR20/aging60, ps 관측 | QEMU 직접 + 자동 |
-| TC-19 | resched safe point, lost wakeup, donation/restore, irq depth, idle | QEMU 동시성 |
-| TC-20 | syscall bad pointer/nested fields/length/overflow, output copy, invalid fd/sysno | unit + QEMU |
-| TC-21 | 4KiB↔8 sectors, ATA timeout/bounds 오류, distinct disk safety | mock/자동 + 직접 |
-| TC-22 | FS create/open/read/write/delete/seek/append/stat, directory, capacity/full, FD | unit + QEMU 직접 |
-| TC-23 | B+ tree split/search/delete/empty subtree/root shrink/relink, no merge, node validation | host unit + QEMU |
-| TC-24 | concurrent same/different file, metadata/cache/ATA lock order | QEMU 기본 stress |
-| TC-25 | reboot persistence, cache flush/error, dirty mount/leak vs ambiguous corrupt | test image + QEMU 직접 |
-| TC-26 | tokenizer quotes/args/semicolon/conditions/foreground/background/input ownership | unit + QEMU 직접 |
-| TC-27 | queue full/empty/block/wakeup/destroy/generation/error, exit cleanup | QEMU 동시성 |
-| TC-28 | shared PA aliases, ref/destroy pending/final detach, pool full/rollback | QEMU 직접 + 자동 |
-| TC-29 | log levels/serial/panic and nonblocking emergency path | QEMU 자동 |
-| TC-30 | make test, CI build/unit, regression; 결과 log + commit/hash 보존 | 자동 + 사용자 선택 직접 시험 |
-
-결과 문서에는 PASS/FAIL/NOT RUN을 구분한다. 현 커밋은 문서/다이어그램만 변경하므로 OS 신규 기능 시험을 통과했다고 보고하지 않는다.
+AD는 시스템 구조, 구현 계약, 모듈 책임과 설계 시나리오를 정의한다. 시험 계획(기대 결과, 방식, 단계별 완료 기준)은 [Test Plan v0.4](TEST_PLAN_v0.4.md)에서 관리한다. 설계 설명 중의 권한 검사, 불변조건, 실패 처리 등은 제품의 동작을 정의하므로 이 문서에 남긴다. 실제 실행 결과는 검증 기록과 구분한다.
