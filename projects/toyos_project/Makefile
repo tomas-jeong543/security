@@ -8,12 +8,17 @@ BOOT_BYTES := 32768
 KERNEL_BYTES := 40960
 IMAGE := os12.img
 
-C_SRCS := $(sort $(wildcard src/l1_hal/*.c src/l2_core/*.c src/l3_services/*.c))
-ASM_SRCS := $(sort $(wildcard src/l1_hal/*.asm src/l2_core/*.asm))
+# Kernel layers only; L5 user programs need a separate build.
+KERNEL_DIRS := $(wildcard src/l[1-4]_*)
+C_SRCS := $(sort $(shell find $(KERNEL_DIRS) -type f -name '*.c'))
+ASM_SRCS := $(sort $(shell find $(KERNEL_DIRS) -type f -name '*.asm'))
 OBJS := build/boot/kernel_entry.o $(patsubst src/%.c,build/%.o,$(C_SRCS)) $(patsubst src/%.asm,build/%.o,$(ASM_SRCS))
 DEPFILES := $(patsubst src/%.c,build/%.d,$(C_SRCS))
 .DEFAULT_GOAL := all
-.PHONY: all clean rebuild check
+HOST_TEST := build/host/test_core
+HOST_SRCS := tests/test_core.c src/l2_core/keyboard.c src/l2_core/console.c src/l3_services/shell.c
+HOST_HEADERS := $(shell find $(KERNEL_DIRS) -type f -name '*.h')
+.PHONY: all clean rebuild check test test-host
 all: $(IMAGE)
 
 build/%.o: src/%.c
@@ -37,6 +42,13 @@ $(IMAGE): boot12.bin kernel_padded.bin
 	cat $^ > $@
 check: $(IMAGE)
 	python3 tests/check_image.py
+$(HOST_TEST): $(HOST_SRCS) $(HOST_HEADERS) Makefile
+	@mkdir -p $(dir $@)
+	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc $(HOST_SRCS) -o $@
+test-host: $(HOST_TEST)
+	./$(HOST_TEST)
+test: check test-host
+	python3 tests/check_layers.py
 clean:
 	rm -rf build kernel.elf kernel.bin kernel_padded.bin boot12.bin $(IMAGE)
 rebuild:

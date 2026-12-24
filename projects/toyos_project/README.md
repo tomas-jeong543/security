@@ -36,14 +36,15 @@ qemu-system-x86_64 -drive format=raw,file=os12.img
 
 **Current code contract:** 32KiB bootloader + 80-sector (40KiB) kernel = 72KiB boot image. v0.4 specifies a larger chunked loader and separate FS disk as future changes; do not interpret that target as the current build contract. Always rebuild before QEMU. The actual WSL tree was not compared byte-for-byte.
 
-Existing image/boot checks:
+Baseline refactoring (before v0.4 detailed design): the bootloader no longer contains the superseded assembly console/shell/IRQ implementation; the 32KiB/80-sector disk contract is unchanged. The kernel shell owns both the input buffer and editing cursor. The keyboard queue still retains 63 unread bytes and drops new bytes when full; the next accepted byte resets transient Shift/extended-prefix state after a gap (lost events cannot be reconstructed, and the known Caps Lock toggle is retained).
 
 ```sh
-python3 tests/check_image.py
-python3 tests/check_image.py --boot
+make test-host                  # HAL-mocked C regression tests (no NASM/QEMU)
+make test                       # build, image layout, host tests and dependency checks
+python3 tests/check_image.py --boot   # QEMU startup smoke
 ```
 
-Startup smoke testing covers limited boot messages only. See [v0.3 refactor validation](docs/REFACTOR_VALIDATION.md) for actual historical checks; v0.4 is a documentation update, not a new kernel runtime test.
+Startup smoke testing covers limited boot messages only. For manual regression in QEMU, type `echo ab`, press Left, type `c`, press Enter (expect `acb`); also check Backspace across a wrapped line and Left/Right at the prompt boundary. The host tests cover queue overflow and extended-key cases; they are not a replacement for actual hardware/emulator input validation. See [v0.3 refactor validation](docs/REFACTOR_VALIDATION.md) for actual historical checks; v0.4 is a documentation update, not a new kernel runtime test.
 
 ## Design and learning history
 

@@ -7,7 +7,13 @@ static int keyboard_process_scancode(unsigned char scancode, struct keyboard_eve
 
 //큐와 관련된 변수들 선언
 #define SCANCODE_QUEUE_SIZE 64
-static unsigned char scancode_queue[SCANCODE_QUEUE_SIZE];
+struct scancode_entry {
+    unsigned char scancode;
+    unsigned char resync;
+};
+static struct scancode_entry scancode_queue[SCANCODE_QUEUE_SIZE];
+/* Written exclusively by the IRQ producer. */
+static unsigned char resync_pending;
 //데이터를 쓸 위치
 static unsigned int queue_head = 0;
 //데이터를 읽을 위치
@@ -86,18 +92,22 @@ static void queue_push(unsigned char scancode)
 {
     unsigned int head = atomic_load_relaxed(&queue_head);
     unsigned int next = (head + 1) % SCANCODE_QUEUE_SIZE;
-    if (next == atomic_load_acquire(&queue_tail))
+    if (next == atomic_load_acquire(&queue_tail)) {
+        resync_pending = 1;
         return;
-    scancode_queue[head] = scancode;
+    }
+    /* Keep already queued bytes. Mark the first byte after a gap. */
+    scancode_queue[head] = (struct scancode_entry){scancode, resync_pending};
+    resync_pending = 0;
     atomic_store_release(&queue_head, next);
 }
 
-static int queue_pop(unsigned char *scancode)
+static int queue_pop(struct scancode_entry *entry)
 {
     unsigned int tail = atomic_load_relaxed(&queue_tail);
     if (tail == atomic_load_acquire(&queue_head))
         return 0;
-    *scancode = scancode_queue[tail];
+    *entry = scancode_queue[tail];
     atomic_store_release(&queue_tail, (tail + 1) % SCANCODE_QUEUE_SIZE);
     return 1;
 }
@@ -126,9 +136,14 @@ static void check_shiftlock(unsigned char scancode)
 
 int keyboard_poll(struct keyboard_event *event)
 {
-    unsigned char scancode;
-    while (queue_pop(&scancode)) {
-        if (keyboard_process_scancode(scancode, event))
+    struct scancode_entry entry;
+    while (queue_pop(&entry)) {
+        if (entry.resync) {
+            /* A lost release/prefix must not leave a stuck modifier.
+             * Keep the known Caps Lock toggle; lost events cannot be recovered. */
+            left_shift = right_shift = extended = 0;
+        }
+        if (keyboard_process_scancode(entry.scancode, event))
             return 1;
     }
     return 0;
@@ -136,8 +151,6 @@ int keyboard_poll(struct keyboard_event *event)
 
 static int keyboard_process_scancode(unsigned char scancode, struct keyboard_event *event)
 {
-    check_shiftlock(scancode);
-    int uppercase = (left_shift || right_shift) ^ caps_lock;
     if (scancode == 0xE0) {
         extended = 1;
         return 0;
@@ -151,6 +164,9 @@ static int keyboard_process_scancode(unsigned char scancode, struct keyboard_eve
         }
         return 0;
     }
+    /* Extended fake Shift bytes (e.g. Print Screen) are not modifiers. */
+    check_shiftlock(scancode);
+    int uppercase = (left_shift || right_shift) ^ caps_lock;
     if (scancode & 0x80)
         return 0;
     char ascii = scancode_table[scancode];

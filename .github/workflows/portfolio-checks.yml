@@ -35,6 +35,7 @@ jobs:
         working-directory: projects/toyos_project
         run: |
           make rebuild
+          make test
           python3 tests/check_image.py --boot
   rvp4:
     name: RVP4 Python regression checks
