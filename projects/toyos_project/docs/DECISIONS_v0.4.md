@@ -126,3 +126,7 @@ SD-28~39는 사용자가 추천안 일괄 채택. 200Hz/300ms/64MiB는 원 선�
 | I-02 | 확장 | Kernel Main/boot composition 초기화, 새 서비스 순서 추가 |
 
 구현 세부 기본값(256KiB 상한, 구체 주소, heap size-class, inode record stride, cache 8 blocks, SHM object descriptor 16, exit record 16, syscall numbering/wire fields)은 AD에 표시함. 신규 사용자 선택으로 오인하지 않으며 코드 작성 전 해당 모듈에서 검증/확정한다. 현재 계획 문서의 검토/시각화는 수행했지만 kernel 구현/부팅 검증은 별도 작업이다.
+
+## 공통 상세 설계 규약 (2026-12-24)
+
+[DD v0.4 §7](DD_v0.4.md#7-설계-결정-추적-및-정합성-검토)에 DD-C01~C24의 결정 상태와 근거를 정리했다. 공통 규약 21개는 확정했고, 객체 상태 전이(C18), C/NASM 세부 호출 규약(C23), System Call 번호·wire layout(C24)은 기존 AD의 결정을 유지하면서 개별 컴포넌트 DD에서 구체화한다. SRS 및 AD의 기존 승인 사항은 변경하지 않았다.

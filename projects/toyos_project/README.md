@@ -2,12 +2,13 @@
 
 ToyOS is a personal learning project that starts with a BIOS boot sector and progresses through a freestanding C kernel, paging, protected user programs, scheduling, storage and IPC.
 
-**Status (2026-12-23):** Bootloader, kernel entry, VGA text output, IRQ1, keyboard queue and kernel shell are present in the repository; the v0.3 layer refactor is the current code baseline. The v0.4 documents describe the next implementation target, not completed features.
+**Status (2026-12-24):** Bootloader, kernel entry, VGA text output, IRQ1, keyboard queue and kernel shell are present in the repository; the validated pre-v0.4 baseline refactoring (PR #3) is merged into main. The v0.4 documents describe the next implementation target, not completed features. Common detailed-design contracts are approved; component DD remains planned.
 
 ## Current design (v0.4)
 
 - [Software Requirements Specification (Korean)](docs/SRS_v0.4.md): scope, functional and nonfunctional requirements, use cases and acceptance criteria.
 - [Architecture & Design Specification (Korean)](docs/AD_v0.4.md): five-layer subsystem architecture, memory map, scheduler, synchronization, syscall ABI, file system and IPC, including cross-subsystem collaboration.
+- [Detailed Design (Korean, draft)](docs/DD_v0.4.md): approved common interface contracts and the component design roadmap.
 - [Test Plan (Korean)](docs/TEST_PLAN_v0.4.md): verification cases (TC-01–30), acceptance tracking, and planned implementation gates.
 - [Glossary (Korean)](docs/GLOSSARY_v0.4.md): terminology, acronyms and their meaning in ToyOS.
 - [Design decision trace (Korean)](docs/DECISIONS_v0.4.md): approved KD, SD and C&C decisions; superseded v0.3 policies and implementation defaults.
