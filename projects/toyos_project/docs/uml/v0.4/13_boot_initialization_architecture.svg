@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2050" height="1150" viewBox="0 0 2050 1150" role="img" aria-labelledby="title desc">
+<title id="title">ToyOS v0.4 — Boot and initialization architecture</title><desc id="desc">BIOS, stage 1, stage 2, kernel entry and phased Kernel Main initialization; protected mode, memory map/loaded image and initialization dependencies.</desc>
+<defs>
+<marker id="api" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#246aab"/></marker>
+<marker id="owns" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#17765c"/></marker>
+<marker id="event" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ad570b"/></marker>
+<marker id="boot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7950a0"/></marker>
+<marker id="ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#61738b"/></marker>
+</defs><g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="2050" height="1150" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="42" y="44" font-size="34" font-weight="700" text-anchor="start" fill="#182d40">ToyOS v0.4 — Boot and initialization architecture</text>
+<text x="42" y="76" font-size="20" font-weight="400" text-anchor="start" fill="#51677a">One-time control transfer is separate from the runtime layer DAG. Existing approved boot targets; exact address/entry contracts remain for DD.</text>
+<path d="M 48 108 L 92 108" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<text x="104" y="113" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Control handoff / CPU boundary</text>
+<path d="M 523 108 L 567 108" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="579" y="113" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Public initialization operation</text>
+<path d="M 993 108 L 1037 108" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="1049" y="113" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Boot data / dependency</text>
+<rect x="30" y="145" width="1990" height="200" rx="13" fill="#f8f3fc" stroke="#b9a2d3" stroke-width="1.7"/>
+<text x="46" y="172" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">BOOTSTRAP · outside the five runtime layers</text>
+<text x="2004" y="172" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">Real Mode → Protected Mode</text>
+<rect x="46" y="230" width="260" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="176.0" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">BIOS</text>
+<text x="176.0" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">first boot sector</text>
+<rect x="351" y="230" width="260" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="481.0" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">Stage 1</text>
+<text x="481.0" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">load Stage 2</text>
+<rect x="656" y="230" width="400" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="856.0" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">Stage 2</text>
+<text x="856.0" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">E820 · EDD · A20 · GDT</text>
+<rect x="1101" y="230" width="370" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="1286.0" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Entry</text>
+<text x="1286.0" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">stack / BSS / boot info</text>
+<rect x="1516" y="230" width="485" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="1758.5" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Main (L3)</text>
+<text x="1758.5" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">coordinates initialization</text>
+<path d="M 306 270 L 351 270" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<path d="M 611 270 L 656 270" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<path d="M 1056 270 L 1101 270" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<path d="M 1471 270 L 1516 270" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<text x="1078" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#7950a0">PM</text>
+<rect x="656" y="178" width="400" height="35" rx="5" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="856" y="201" font-size="16" font-weight="600" text-anchor="middle" fill="#7950a0">fixed kernel area; split BIOS reads</text>
+<rect x="1101" y="178" width="370" height="35" rx="5" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="1286" y="201" font-size="15" font-weight="600" text-anchor="middle" fill="#7950a0">boot data preserved across BSS zero</text>
+<rect x="30" y="380" width="1990" height="148" rx="13" fill="#f0f4f8" stroke="#aebfcd" stroke-width="1.7"/>
+<text x="46" y="407" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">HANDOFF DATA</text>
+<text x="2004" y="407" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">wire layout finalized in DD</text>
+<rect x="50" y="430" width="620" height="78" rx="8" fill="#ffffff" stroke="#a7bacb" stroke-width="1.5"/>
+<text x="360.0" y="452.0" font-size="20" font-weight="700" text-anchor="middle" fill="#182d40">Boot information</text>
+<text x="360.0" y="475.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">E820 usable/reserved map · boot disk identity</text>
+<text x="360.0" y="498.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">validated handoff; final wire layout in Boot DD</text>
+<rect x="715" y="430" width="620" height="78" rx="8" fill="#ffffff" stroke="#a7bacb" stroke-width="1.5"/>
+<text x="1025.0" y="452.0" font-size="20" font-weight="700" text-anchor="middle" fill="#182d40">Loaded kernel / memory layout</text>
+<text x="1025.0" y="475.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">LBA 64 · load at 0x10000 (existing contract)</text>
+<text x="1025.0" y="498.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">expanded ceiling / map bounds verified before activation</text>
+<rect x="1380" y="430" width="620" height="78" rx="8" fill="#ffffff" stroke="#a7bacb" stroke-width="1.5"/>
+<text x="1690.0" y="452.0" font-size="20" font-weight="700" text-anchor="middle" fill="#182d40">Entry postconditions</text>
+<text x="1690.0" y="475.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">protected mode · valid stack · cleared BSS</text>
+<text x="1690.0" y="498.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">interrupts not enabled into unready services</text>
+<path d="M 856 311 L 856 369 L 360 369 L 360 430" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<path d="M 856 369 L 1025 369 L 1025 430" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<circle cx="856" cy="369" r="4.5" fill="#61738b"/>
+<path d="M 1286 311 L 1286 358 L 1690 358 L 1690 430" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<path d="M 2001 270 L 2032 270 L 2032 590 L 2020 590" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<rect x="30" y="563" width="1990" height="470" rx="13" fill="#edf5fc" stroke="#a1c1df" stroke-width="1.7"/>
+<text x="46" y="590" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">PHASED EXPLICIT INITIALIZATION · coordinated by Kernel Main</text>
+<text x="2004" y="590" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">phase-level dependencies, NOT exact execution or function signatures</text>
+<rect x="47" y="630" width="464" height="260" rx="11" fill="#ffffff" stroke="#8eafd0" stroke-width="1.6"/>
+<text x="279" y="661" font-size="22" font-weight="700" text-anchor="middle" fill="#182d40">1 · Foundation</text>
+<rect x="64" y="682" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="279.0" y="710.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">CPU/GDT/TSS + minimum diagnostics</text>
+<rect x="64" y="736" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="279.0" y="764.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">IDT / exception gates</text>
+<rect x="64" y="790" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="279.0" y="818.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">E820 / memory constraints</text>
+<text x="279" y="856" font-size="15" font-weight="600" text-anchor="middle" fill="#51677a">Exception handling and safe diagnostics</text>
+<path d="M 511 760 L 543 760" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="543" y="630" width="464" height="260" rx="11" fill="#ffffff" stroke="#8eafd0" stroke-width="1.6"/>
+<text x="775" y="661" font-size="22" font-weight="700" text-anchor="middle" fill="#182d40">2 · Memory &amp; protection</text>
+<rect x="560" y="682" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="775.0" y="710.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Paging / PTM + kernel mappings</text>
+<rect x="560" y="736" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="775.0" y="764.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">guard / CR0.WP</text>
+<rect x="560" y="790" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="775.0" y="818.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Heap and reserved pools</text>
+<text x="775" y="856" font-size="15" font-weight="600" text-anchor="middle" fill="#51677a">Required memory and protection</text>
+<path d="M 1007 760 L 1039 760" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="1039" y="630" width="464" height="260" rx="11" fill="#ffffff" stroke="#8eafd0" stroke-width="1.6"/>
+<text x="1271" y="661" font-size="22" font-weight="700" text-anchor="middle" fill="#182d40">3 · Execution</text>
+<rect x="1056" y="682" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="1271.0" y="710.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">PCB / Kernel stacks / TSS state</text>
+<rect x="1056" y="736" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="1271.0" y="764.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Scheduler / Wait Queue / Locks</text>
+<rect x="1056" y="790" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="1271.0" y="818.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">IRQ / PIT setup and safe enable</text>
+<text x="1271" y="856" font-size="15" font-weight="600" text-anchor="middle" fill="#51677a">Runnable contexts and safe synchronization</text>
+<path d="M 1503 760 L 1535 760" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="1535" y="630" width="464" height="260" rx="11" fill="#ffffff" stroke="#8eafd0" stroke-width="1.6"/>
+<text x="1767" y="661" font-size="22" font-weight="700" text-anchor="middle" fill="#182d40">4 · Services</text>
+<rect x="1552" y="682" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="1767.0" y="710.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">ATA / File System / IPC</text>
+<rect x="1552" y="736" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="1767.0" y="764.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Syscall gate / dispatcher wiring</text>
+<rect x="1552" y="790" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
+<text x="1767.0" y="818.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">User Shell / foreground handoff</text>
+<text x="1767" y="856" font-size="15" font-weight="600" text-anchor="middle" fill="#51677a">Ready services and validated user entry</text>
+<rect x="47" y="922" width="1948" height="83" rx="8" fill="#fff7ea" stroke="#dfb76c" stroke-width="1.5"/>
+<text x="62" y="950" font-size="20" font-weight="700" text-anchor="start" fill="#8a4a12">Failure/activation gates</text>
+<text x="62" y="978" font-size="17" font-weight="400" text-anchor="start" fill="#182d40">Required initialization fails → diagnose safely and stop. FS damage → existing read-only/refuse-mount policy. Enable each IRQ / user entry only after prerequisites.</text>
+<text x="45" y="1069" font-size="18" font-weight="600" text-anchor="start" fill="#7950a0">Boot composition supplies L4 syscall entry to L2 IDT setup; it is not permission for ordinary L2 → L4 calls.</text>
+<text x="45" y="1102" font-size="17" font-weight="400" text-anchor="start" fill="#51677a">Boot image and separate FS disk remain distinct. BootLoader DD will finalize EDD chunking, E820 buffer placement, error paths, and load-size/Linker contracts.</text>
+</g></svg>

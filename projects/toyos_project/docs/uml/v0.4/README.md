@@ -1,6 +1,6 @@
 # UML — ToyOS v0.4
 
-These are editable design diagrams, not evidence of implemented features. The diagrams use UML-style component/actor/association/state notation; the sequence diagrams have explicit participant lifelines and call/return arrows. Scope and invariants are described in [SRS](../../SRS_v0.4.md) and [AD](../../AD_v0.4.md). For technical abbreviations see the [Glossary](../../GLOSSARY_v0.4.md). Diagram 11 summarizes selected subsystem collaborations; detailed interface dependencies and ordering remain in the component and sequence diagrams.
+These are editable design diagrams, not evidence of implemented features. The diagrams use UML-style component/actor/association/state notation; the sequence diagrams have explicit participant lifelines and call/return arrows. Scope and invariants are described in [SRS](../../SRS_v0.4.md) and [AD](../../AD_v0.4.md). For technical abbreviations see the [Glossary](../../GLOSSARY_v0.4.md). Diagram 11 separates the five-layer component structure from selected cross-subsystem routes. Companion diagrams 12 and 13 expand resource ownership and boot/initialization respectively. Repeated names in route lanes denote the same components, not additional instances. Exact interface dependencies and call ordering remain in the AD, DD, component and sequence diagrams.
 
 | Diagram | SVG | Editable source |
 |---|---|---|
@@ -16,6 +16,8 @@ These are editable design diagrams, not evidence of implemented features. The di
 | Sequence / message and SHM | [09](09_sequence_ipc.svg) | [Python specification](render_sequences.py) |
 | State machine / PCB lifecycle | [10](10_state_process.svg) | [DOT](10_state_process.dot) |
 | Integrated system architecture / cross-subsystem collaboration | [11](11_integrated_architecture.svg) | [Python specification](render_integrated.py) |
+| Resource ownership / reference relationships | [12](12_resource_ownership.svg) | [Python specification](render_integrated.py) |
+| Boot / initialization dependencies | [13](13_boot_initialization_architecture.svg) | [Python specification](render_integrated.py) |
 
 Render on WSL with Graphviz + Python 3:
 
@@ -25,5 +27,7 @@ for f in *.dot; do dot -Tsvg "$f" -o "${f%.dot}.svg"; done
 python3 render_sequences.py
 python3 render_integrated.py
 ```
+
+The integrated-architecture generator writes all three standalone SVG views (11–13) without third-party Python dependencies. Use the original SVGs to zoom into component-level labels.
 
 The conceptual class diagrams denote C structs and function/interface responsibilities, not C++ classes or concrete ABI layout. Data/composition relationships are conceptual; AD states exact ownership/lock rules. Some sequences combine alternative paths (e.g. read/write; message/SHM) and show the ordering contract, not implementation code.

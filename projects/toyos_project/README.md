@@ -17,6 +17,8 @@ ToyOS is a personal learning project that starts with a BIOS boot sector and pro
 
 ![Integrated architecture v0.4](docs/uml/v0.4/11_integrated_architecture.svg)
 
+[Resource ownership and references](docs/uml/v0.4/12_resource_ownership.svg) · [Boot and initialization architecture](docs/uml/v0.4/13_boot_initialization_architecture.svg)
+
 [Simplified architecture overview](docs/uml/v0.4/00_architecture_overview.svg) · [Detailed component dependencies](docs/uml/v0.4/02_component.svg) · [User-goal use cases](docs/uml/v0.4/01_use_case.svg)
 
 The target supports single-CPU QEMU (32 MiB baseline RAM), 8 user processes, isolated address spaces, priority/RR/aging, a separate ATA file-system image, an inode/B+ tree file system, message passing/shared memory and a basic user shell. Full scope and exclusions are in the SRS.

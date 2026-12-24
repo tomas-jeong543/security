@@ -10,23 +10,55 @@
 
 ![전체 서브시스템의 통합 아키텍처](uml/v0.4/11_integrated_architecture.svg)
 
-[통합 구조도 원본 SVG](uml/v0.4/11_integrated_architecture.svg) · [간략한 5계층 Overview](uml/v0.4/00_architecture_overview.svg) · [상세 Component Diagram](uml/v0.4/02_component.svg)
+[통합 구조도 원본 SVG (확대 가능)](uml/v0.4/11_integrated_architecture.svg) · [간략한 5계층 Overview](uml/v0.4/00_architecture_overview.svg) · [Component Diagram](uml/v0.4/02_component.svg)
 
-통합 구조도는 서브시스템을 단순히 계층에 배치하는 데 그치지 않고 **요청이 어디로 전달되는지, 자원이 어디에 의존하는지, 인터럽트와 스케줄러가 어떻게 연결되는지** 한 화면에서 설명한다. 청색은 요청/공개 API, 녹색은 자원·동기화 의존, 주황색은 인터럽트 처리 흐름(점선은 하드웨어 또는 boot 진입)이다. 번호가 붙은 연결의 의미는 아래 표에 있다. 교차하는 선에 접점이 없다면 서로 연결된 것이 아니다. 선은 대표적인 논리적 협력 관계를 나타내며 모든 함수 호출이나 동작 순서를 표현한 것은 아니다.
+이 그림은 **실행 중 요청이 어느 컴포넌트의 공개 인터페이스를 거치고, 어떤 컴포넌트가 자원을 관리하며, 외부 사건이 어떻게 처리되는지** 설명한다. 다섯 층은 그대로 유지한다. L2 내부의 Storage, Process, Memory, IPC, Interrupt/Console, Synchronization은 기능별 그룹이지 새로운 계층이 아니다.
 
-| 연결 | 협력 관계 | 의미 |
-|---|---|---|
-| 1 | Process Service의 Loader → File System Service | 디스크에 저장된 실행 파일을 읽어 사용자 프로그램을 적재한다. |
-| 2 | File System Service → Process Core | 열린 파일에 접근하기 위해 해당 프로세스의 FD(파일 디스크립터)·자원 정보를 조회한다. |
-| 3 | Process Service → Memory Core | 프로세스 생성 시 주소 공간과 private arena를 준비하고 종료 시 회수한다. |
-| 4 | Process Service의 Reaper → IPC Core | 종료된 프로세스가 사용하던 통신 객체의 참조를 해제한다. |
-| 5 | IPC Core → Memory Core | Shared Memory(공유 메모리, SHM)의 물리 프레임을 여러 프로세스 주소 공간에 연결하거나 해제한다. |
-| 6 | Interrupt / Exception → Process Core | 타이머 tick을 전달하고 사용자 오류 시 종료 상태를 기록한 뒤 스케줄링한다. IRQ는 Blocking Lock을 획득하지 않는다. |
-| 7 | Storage / Memory / IPC → Synchronization | 각 모듈의 자원 및 메타데이터를 공통 Lock Manager의 규약으로 보호한다. |
-| 8 | Lock Manager → Scheduler | 락을 획득하지 못하면 프로세스를 대기시키고 락 해제 시 깨우며 직접 우선순위 상속을 적용한다. Scheduler는 Lock Manager를 역호출하지 않는다. |
-| 9 | IPC Core의 Message Queue → Scheduler | Queue가 비거나 가득 찬 조건 때문에 대기한 프로세스를 깨운다. 락 자체의 획득 대기(8)와 메시지 조건 대기(9)는 구분하며 §6.1의 원자적 대기 등록 규약을 따른다. |
+**그림 읽는 순서**
 
-**예시 흐름(프로그램 실행):** User Shell에서 실행 명령을 내리면 L4 System Call이 L3 Process Service에 요청을 전달한다. Loader는 파일 시스템을 통해 프로그램 바이트를 읽고 Memory Core에 주소 공간과 스택을 준비한 뒤 Process Core에 READY 상태로 공개한다. 이후 Scheduler가 CPU를 배정한다. 실행과 종료의 정확한 순서는 §3~4의 규약과 시퀀스 다이어그램을 따른다.
+1. 상단에서 User Shell/Program이 사용자 라이브러리와 System Call을 통해 Ring 3에서 Ring 0으로 진입하는 경로를 읽는다.
+2. L3의 Service에서 L2의 관리 컴포넌트로 내려가는 공개 요청을 따라간다. 각 그룹 안에는 내부 관계와 관리 자원을 표시했다.
+3. L1 HAL은 CPU, 디스크, PIC/PIT, VGA 등 실제 하드웨어에 접근한다. HAL에서 서비스 정책을 결정하지 않는다.
+4. 하단의 Cross-subsystem collaboration은 수평·장거리 협력 관계를 이름이 붙은 별도 연결로 표현한다. 위쪽 컴포넌트 명칭을 반복하므로 별도 인스턴스나 새 모듈이 아니다. Service → Core 그룹 선은 대표 인터페이스 경계를 뜻하며 그룹 내부 모든 컴포넌트를 직접 호출한다는 뜻이 아니다.
+
+| 선의 종류 | 의미 |
+|---|---|
+| 파란색 실선 화살표 | 공개 API 호출 및 그룹 내부의 대표 연산. 호출자에서 제공자로 향한다. |
+| 녹색 실선 화살표 | 관리자가 소유·관리하는 상태나 자원으로 향한다. 호출 관계 또는 락 자체를 의미하지 않는다. |
+| 주황색 실선 화살표 | 타이머 tick, IRQ, 예외 등의 사건 전달 방향. 일반 동기 함수 호출 의존과 구별한다. |
+| 보라색 점선 화살표 | 부팅 시 제어 인계, CPU 권한 전환, IDT entry 등록 등 특수 경계. 상위 계층을 역호출할 권한을 뜻하지 않는다. |
+| 회색 점선 | 관리 자원에 대한 ID/참조, 또는 논리적 협력 관계. 방향 없는 선은 정확한 호출 방향을 확정한 것이 아니다. |
+
+선이 교차해도 접점(점)이 없으면 연결되지 않는다. 호출 및 사건 선은 대표 관계를 설명하며 완전한 함수 호출 그래프나 시퀀스가 아니다. 각 인터페이스의 실제 계약과 실행 문맥은 [DD](DD_v0.4.md)에서 구체화한다.
+
+**주요 서브시스템 협력**
+
+| 경로 | 목적과 방향의 이유 |
+|---|---|
+| Process Service → File System Service; FS Service → PCB Manager | Loader가 실행 파일을 읽고 Reaper가 파일 참조를 정리한다. FS Service는 L2의 FD 조회 API를 사용하므로 Process Service를 역호출하지 않는다. |
+| Process Service → Memory Core; SHM → Paging Facade | 독립 주소 공간 생성/정리와 공유 메모리의 map/unmap은 메모리 관리자가 수행한다. PD/PT 내부에 다른 모듈이 직접 접근하지 않는다. |
+| L3 Reaper → IPC Object Manager; Process Service — Console Service | 프로세스 종료 후 참조를 정리하고 foreground 입력 소유권을 돌려준다. 소유권 협력의 구체 호출 방향은 개별 DD에서 확정한다(동일 계층 순환 의존 금지). |
+| CPU/PIC → Interrupt/Exception Entry → Timer/Scheduler 또는 Exception Handler | 하드웨어가 IDT entry에 제어를 전달한다. 사용자 예외는 L2에서 종료 상태·fault 기록을 남기고 전환한 뒤 L3 Reaper가 정상 문맥에 자원을 회수한다. 커널 예외는 안전한 진단/중단 경로를 사용한다. |
+| Storage/Memory/IPC → Lock Manager → Scheduler/Wait Queue | 자원 소유자가 동기화 API를 사용한다. 획득 대기와 깨우기, 우선순위 상속을 조정하되 Scheduler는 Lock Manager를 역호출하지 않는다. |
+| Message Queue → Scheduler/Wait Queue; Keyboard IRQ/Queue → IRQ-safe notification | 메시지 조건 대기와 락 획득 대기를 구분한다. 키보드 IRQ는 안전한 사건 통지만 하고 Console Service가 공개 큐 연산으로 입력을 소비한다. Blocking Lock은 IRQ에서 금지한다. 정확한 wake API는 DD에서 정의한다. |
+
+**예시 흐름 — 사용자 프로그램 실행:** User Shell → L4 Syscall → L3 Process Service. Loader는 FS Service로 파일을 읽고 Memory Core가 주소 공간/스택을 준비하도록 요청한다. 준비가 완료되면 PCB를 READY로 공개하고 Scheduler가 CPU를 배정한다. 종료 시 Reaper가 다른 안전한 실행 문맥에서 각 자원 관리자를 통해 참조와 매핑을 회수한다(§3~4).
+
+#### 자원 소유권과 참조 구조도
+
+![자원 소유권과 참조 관계](uml/v0.4/12_resource_ownership.svg)
+
+[자원 소유권 구조도 원본 SVG](uml/v0.4/12_resource_ownership.svg)
+
+PCB, PTM, Kernel Heap Allocator, Block Manager, IPC Object Manager, Lock Manager가 관리하는 데이터를 분리했다. 녹색은 관리자 소유 상태, 회색은 ID나 유효한 참조를 통해 관리자를 이용하는 관계다. 참조를 얻어도 관리 대상 내부 필드를 직접 변경할 수 없다. 공유 자원에 필요한 참조 수와 수명 관리 규약(DD-C18 등)은 개별 객체의 DD에서 정한다. 사용자 Heap은 L5 User Runtime의 프로세스별 독립 영역에서 관리되며 L2 Kernel Heap에 직접 접근하지 않는다.
+
+#### 부팅·초기화 구조도
+
+![부팅 및 초기화 구조도](uml/v0.4/13_boot_initialization_architecture.svg)
+
+[부팅 및 초기화 구조도 원본 SVG](uml/v0.4/13_boot_initialization_architecture.svg)
+
+BIOS → Stage 1 → Stage 2 → Kernel Entry가 일회성 부팅 경로다. Kernel Main(L3)은 필수 기반, Memory 및 보호, 실행 기반, 서비스 준비를 명시적으로 조정한다. 각 단계는 초기화 전제 조건의 대표적 구분이지 확정된 함수 호출 순서가 아니다. L4 syscall entry 주소를 L2 IDT 초기화에 제공하는 부팅 연결 설정은 런타임 역방향 호출을 의미하지 않는다. E820/EDD 세부 처리, 메모리 배치, 정확한 초기화 및 실패 계약은 Bootloader/Kernel Main DD에서 구체화한다(AD §2, DD-C17).
 
 ### 0.2 주요 용어와 문서 읽는 방법
 
@@ -47,7 +79,7 @@
 전체 동작은 두 경로로 구분된다.
 
 - **사용자 요청:** User Program → System Call(L4) → Kernel Service(L3) → Kernel Core(L2) → HAL(L1). 예를 들어 사용자 프로그램이 파일을 읽을 때 사용한다.
-- **하드웨어 사건:** PIT/키보드 IRQ 또는 CPU 예외 → Interrupt/Exception(L2). 프로그램의 요청과 무관하게 발생하며 스케줄링이나 입력 처리, 오류 대응으로 이어진다. 그림에서 점선은 하드웨어 진입 및 부팅 제어 인계이며 상향 모듈 API가 아니다.
+- **하드웨어 사건:** PIT/키보드 IRQ 또는 CPU 예외 → Interrupt/Exception(L2). 프로그램의 요청과 무관하게 발생하며 스케줄링이나 입력 처리, 오류 대응으로 이어진다. 보라색 점선은 하드웨어 진입 및 부팅 제어 인계이며 상향 모듈 API가 아니다. 회색 점선은 자원 참조 또는 논리적 협력이다.
 
 | 알고 싶은 내용 | 읽을 부분 |
 |---|---|
@@ -530,7 +562,9 @@ kernel_panic(reason, frame)은 IRQ disable 후 안전한 최소 VGA/Serial 출�
 
 ## 8. UML 인덱스
 
-- [통합 아키텍처 구조도](uml/v0.4/11_integrated_architecture.svg): 전체 계층과 핵심 서브시스템의 협력 관계
+- [통합 아키텍처 구조도](uml/v0.4/11_integrated_architecture.svg): 전체 계층, 컴포넌트와 주요 요청/이벤트/협력 관계
+- [자원 소유권](uml/v0.4/12_resource_ownership.svg): 관리자와 내부 상태, 유효한 참조 및 회수 관계
+- [부팅 및 초기화](uml/v0.4/13_boot_initialization_architecture.svg): 일회성 제어 인계, 전달 데이터, 초기화 의존 관계
 - [간략 Architecture Overview](uml/v0.4/00_architecture_overview.svg): 시스템·계층·하드웨어 경계의 개요
 - [Use case](uml/v0.4/01_use_case.svg), [Component](uml/v0.4/02_component.svg), [Deployment](uml/v0.4/03_deployment.svg)
 - [Class — Memory/Process](uml/v0.4/04_class_memory_process.svg), [Class — Storage/IPC](uml/v0.4/07_class_storage_ipc.svg)

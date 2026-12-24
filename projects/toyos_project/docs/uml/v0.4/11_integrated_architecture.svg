@@ -1,218 +1,434 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1750" height="1490" viewBox="0 0 1750 1490" role="img" aria-labelledby="title desc">
-<title id="title">ToyOS v0.4 — Integrated system architecture</title><desc id="desc">Five layers, bootstrap and virtual hardware, plus the core service and resource collaboration paths. Numbered arrows are explained in the key below.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2370" viewBox="0 0 2400 2370" role="img" aria-labelledby="title desc">
+<title id="title">ToyOS v0.4 — Integrated component architecture</title><desc id="desc">Five-layer component view with boot entry, core subcomponents, hardware boundaries, and named cross-subsystem collaboration lanes.</desc>
 <defs>
-<marker id="api" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#286b9c"/></marker>
-<marker id="resource" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#25816a"/></marker>
-<marker id="event" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#aa6a1f"/></marker>
-<marker id="init" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#aa6a1f"/></marker>
+<marker id="api" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#246aab"/></marker>
+<marker id="owns" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#17765c"/></marker>
+<marker id="event" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ad570b"/></marker>
+<marker id="boot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7950a0"/></marker>
+<marker id="ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#61738b"/></marker>
 </defs><g font-family="DejaVu Sans, Arial, sans-serif">
-<rect x="0" y="0" width="1750" height="1490" rx="0" fill="white" stroke="none" stroke-width="1.5"/>
-<text x="875" y="34" fill="#203748" font-size="28" font-weight="700" text-anchor="middle">ToyOS v0.4 — Integrated system architecture</text>
-<text x="875" y="61" fill="#526879" font-size="16" font-weight="400" text-anchor="middle">Target design · selected cross-subsystem interactions, not an exhaustive call graph</text>
-<rect x="35" y="80" width="1655" height="110" rx="16" fill="#f0f2fc" stroke="#8b9ad2" stroke-width="1.6"/>
-<text x="60" y="110" fill="#203748" font-size="18" font-weight="700" text-anchor="start">L5  USER SPACE · Ring 3</text>
-<rect x="35" y="215" width="1360" height="110" rx="16" fill="#f5f0fc" stroke="#b39bd3" stroke-width="1.6"/>
-<text x="60" y="245" fill="#203748" font-size="18" font-weight="700" text-anchor="start">L4  SYSTEM CALL · Ring 3 → Ring 0</text>
-<rect x="35" y="350" width="1655" height="165" rx="16" fill="#edf5fc" stroke="#86aaca" stroke-width="1.6"/>
-<text x="60" y="380" fill="#203748" font-size="18" font-weight="700" text-anchor="start">L3  KERNEL SERVICES · policy and lifecycle</text>
-<rect x="35" y="650" width="1655" height="300" rx="16" fill="#eef8f5" stroke="#81b8aa" stroke-width="1.6"/>
-<text x="1445" y="680" fill="#203748" font-size="18" font-weight="700" text-anchor="start">L2 KERNEL CORE</text>
-<rect x="35" y="986" width="1655" height="120" rx="16" fill="#f2f5f7" stroke="#a1b0ba" stroke-width="1.6"/>
-<text x="350" y="1016" fill="#203748" font-size="18" font-weight="700" text-anchor="start">L1 Hardware abstraction</text>
-<rect x="35" y="1145" width="1655" height="108" rx="16" fill="#f1f4f6" stroke="#a1b0ba" stroke-width="1.6"/>
-<text x="330" y="1175" fill="#203748" font-size="18" font-weight="700" text-anchor="start">QEMU hardware · 1 CPU / 32 MiB baseline</text>
-<path d="M 875 167 L 875 252" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<text x="1006" y="207" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">int 0x80 · return by iret</text>
-<path d="M 875 303 L 875 385 L 180 385" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 875 385 L 1290 385" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 180 385 L 180 408" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 455 385 L 455 408" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 730 385 L 730 408" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 1005 385 L 1005 408" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 1290 385 L 1290 408" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<circle cx="180" cy="385" r="3.8" fill="#286b9c"/>
-<circle cx="455" cy="385" r="3.8" fill="#286b9c"/>
-<circle cx="730" cy="385" r="3.8" fill="#286b9c"/>
-<circle cx="1005" cy="385" r="3.8" fill="#286b9c"/>
-<circle cx="1290" cy="385" r="3.8" fill="#286b9c"/>
-<circle cx="875" cy="385" r="3.8" fill="#286b9c"/>
-<text x="1025" y="373" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">dispatch by request type</text>
-<path d="M 180 489 L 180 689" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 455 489 L 455 689" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 730 489 L 730 689" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 1005 489 L 1005 689" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 1290 489 L 1290 689" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 1560 300 L 1560 408" fill="none" stroke="#aa6a1f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#init)" stroke-dasharray="8 6"/>
-<path d="M 1560 489 L 1560 539 L 1370 539 L 1370 689" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<text x="1495" y="531" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">init / debug</text>
-<path d="M 330 445 L 305 445" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<circle cx="317" cy="425" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="317" y="429.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">1</text>
-<path d="M 270 489 L 270 550 L 370 550 L 370 689" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<circle cx="319" cy="550" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="319" y="554.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">2</text>
-<path d="M 545 489 L 545 566 L 650 566 L 650 689" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<circle cx="595" cy="566" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="595" y="570.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">3</text>
-<path d="M 568 489 L 568 607 L 930 607 L 930 689" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<circle cx="804" cy="607" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="804" y="611.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">4</text>
-<path d="M 880 751 L 855 751" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<circle cx="868" cy="729" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="868" y="733.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">5</text>
-<path d="M 1340 814 L 1340 834 L 530 834 L 530 814" fill="none" stroke="#aa6a1f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#event)"/>
-<circle cx="1150" cy="834" r="12" fill="white" stroke="#aa6a1f" stroke-width="2"/>
-<text x="1150" y="838.5" fill="#aa6a1f" font-size="13" font-weight="700" text-anchor="middle">6</text>
-<path d="M 260 814 L 260 863 L 1525 863 L 1525 814" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<path d="M 700 814 L 700 863" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 965 814 L 965 863" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="700" cy="863" r="3.8" fill="#25816a"/>
-<circle cx="965" cy="863" r="3.8" fill="#25816a"/>
-<circle cx="1165" cy="863" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="1165" y="867.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">7</text>
-<path d="M 1085 814 L 1085 884 L 565 884 L 565 814" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<circle cx="880" cy="884" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="880" y="888.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">9</text>
-<path d="M 1635 814 L 1635 907 L 405 907 L 405 814" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<circle cx="1130" cy="907" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="1130" y="911.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">8</text>
-<path d="M 105 814 L 105 1015 L 175 1015 L 175 1031" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 345 814 L 345 945 L 620 945 L 620 1031" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 838 814 L 838 1031" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 1660 814 L 1660 965 L 900 965 L 900 1031" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<path d="M 1390 814 L 1390 1031" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<text x="185" y="975" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">sector I/O</text>
-<text x="500" y="937" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">CPU context</text>
-<text x="780" y="980" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">CR3 / TLB</text>
-<text x="1210" y="980" fill="#25816a" font-size="14" font-weight="500" text-anchor="middle">IRQ-save / atomic</text>
-<text x="1437" y="982" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">EOI / I/O</text>
-<path d="M 190 1084 L 190 1183" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 765 1084 L 765 1183" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 1305 1084 L 1305 1183" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<path d="M 765 1232 L 765 1240 L 1720 1240 L 1720 1210" fill="none" stroke="#aa6a1f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6"/>
-<path d="M 1595 1210 L 1720 1210" fill="none" stroke="#aa6a1f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6"/>
-<circle cx="1720" cy="1210" r="3.8" fill="#aa6a1f"/>
-<path d="M 1720 1210 L 1720 629 L 1380 629 L 1380 689" fill="none" stroke="#aa6a1f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#init)" stroke-dasharray="8 6"/>
-<text x="1595" y="621" fill="#aa6a1f" font-size="14" font-weight="500" text-anchor="middle">IRQ / CPU exception entry</text>
-<rect x="560" y="119" width="630" height="48" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="875.0" y="149.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">User Shell · User Programs · User Runtime</text>
-<rect x="560" y="252" width="630" height="51" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="875.0" y="273.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Entry / Dispatcher / Return</text>
-<text x="875.0" y="294.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">ABI: EAX syscall/result · EBX argument pointer</text>
-<rect x="1440" y="229" width="240" height="71" rx="10" fill="#fff4dd" stroke="#c69446" stroke-width="1.6"/>
-<text x="1560.0" y="249.5" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Boot boundary</text>
-<text x="1560.0" y="270.5" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">BIOS / stages 1–2</text>
-<text x="1560.0" y="291.5" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">E820 · A20 · EDD</text>
-<rect x="55" y="408" width="250" height="81" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="180.0" y="444.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">File System Service</text>
-<text x="180.0" y="465.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Paths / file ops / FD</text>
-<rect x="330" y="408" width="250" height="81" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="455.0" y="444.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Process Service</text>
-<text x="455.0" y="465.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Loader / Reaper</text>
-<rect x="605" y="408" width="250" height="81" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="730.0" y="444.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Memory Access</text>
-<text x="730.0" y="465.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">copy-in / copy-out</text>
-<rect x="880" y="408" width="250" height="81" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="1005.0" y="444.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">IPC Service</text>
-<text x="1005.0" y="465.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Handles / permissions</text>
-<rect x="1155" y="408" width="250" height="81" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="1280.0" y="444.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Console Service</text>
-<text x="1280.0" y="465.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Foreground / input</text>
-<rect x="1430" y="408" width="250" height="81" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="1555.0" y="444.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Kernel Main</text>
-<text x="1555.0" y="465.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Kernel Shell / init</text>
-<rect x="55" y="689" width="250" height="125" rx="10" fill="#ffffff" stroke="#69a291" stroke-width="1.6"/>
-<text x="180.0" y="726.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Storage Core</text>
-<text x="180.0" y="747.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Inode / Directory / B+ Tree</text>
-<text x="180.0" y="768.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Block Manager / Cache</text>
-<text x="180.0" y="789.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Bitmap / allocation</text>
-<rect x="330" y="689" width="250" height="125" rx="10" fill="#ffffff" stroke="#69a291" stroke-width="1.6"/>
-<text x="455.0" y="726.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Process Core</text>
-<text x="455.0" y="747.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">PCB / resource refs</text>
-<text x="455.0" y="768.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Scheduler / Wait Queue</text>
-<text x="455.0" y="789.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Context Switch</text>
-<rect x="605" y="689" width="250" height="125" rx="10" fill="#ffffff" stroke="#69a291" stroke-width="1.6"/>
-<text x="730.0" y="726.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Memory Core</text>
-<text x="730.0" y="747.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Paging Facade / PTM</text>
-<text x="730.0" y="768.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">PD / PT Pool</text>
-<text x="730.0" y="789.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Heap / arena</text>
-<rect x="880" y="689" width="250" height="125" rx="10" fill="#ffffff" stroke="#69a291" stroke-width="1.6"/>
-<text x="1005.0" y="726.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">IPC Core</text>
-<text x="1005.0" y="747.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">IPC Object Manager</text>
-<text x="1005.0" y="768.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Message Queue</text>
-<text x="1005.0" y="789.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Shared Memory (SHM)</text>
-<rect x="1155" y="689" width="250" height="125" rx="10" fill="#ffffff" stroke="#69a291" stroke-width="1.6"/>
-<text x="1280.0" y="726.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Interrupt / Console</text>
-<text x="1280.0" y="747.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">IDT / IRQ / fault / PIT</text>
-<text x="1280.0" y="768.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Keyboard Queue</text>
-<text x="1280.0" y="789.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Console / log / panic</text>
-<rect x="1430" y="689" width="250" height="125" rx="10" fill="#dff2e6" stroke="#69a291" stroke-width="1.6"/>
-<text x="1555.0" y="726.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">Synchronization</text>
-<text x="1555.0" y="747.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Lock Manager</text>
-<text x="1555.0" y="768.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Blocking locks</text>
-<text x="1555.0" y="789.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Priority inheritance</text>
-<rect x="90" y="506" width="180" height="27" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
-<text x="180" y="525" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">file / block operations</text>
-<rect x="365" y="506" width="180" height="27" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
-<text x="455" y="525" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">spawn / wait / reap</text>
-<rect x="640" y="506" width="180" height="27" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
-<text x="730" y="525" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">validate pages</text>
-<rect x="915" y="506" width="180" height="27" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
-<text x="1005" y="525" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">message / SHM</text>
-<rect x="1200" y="506" width="180" height="27" rx="4" fill="white" stroke="none" stroke-width="1.5"/>
-<text x="1290" y="525" fill="#286b9c" font-size="14" font-weight="500" text-anchor="middle">console / input</text>
-<rect x="70" y="1031" width="240" height="53" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="190.0" y="1053.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">ATA PIO</text>
-<text x="190.0" y="1074.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">read / write / flush</text>
-<rect x="575" y="1031" width="380" height="53" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="765.0" y="1053.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">CPU / TSS / GDT</text>
-<text x="765.0" y="1074.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">CRx / IRQ / atomics</text>
-<rect x="1155" y="1031" width="300" height="53" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="1305.0" y="1053.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">PIC / PIT / Port I/O</text>
-<text x="1305.0" y="1074.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">VGA / Serial</text>
-<rect x="70" y="1183" width="240" height="49" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="190.0" y="1203.0" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">ATA disks</text>
-<text x="190.0" y="1224.0" fill="#40596b" font-size="15" font-weight="400" text-anchor="middle">Boot + separate FS image</text>
-<rect x="575" y="1183" width="380" height="49" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="765.0" y="1213.5" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">x86 CPU / RAM</text>
-<rect x="1015" y="1183" width="580" height="49" rx="10" fill="white" stroke="#66879d" stroke-width="1.6"/>
-<text x="1305.0" y="1213.5" fill="#203748" font-size="18" font-weight="700" text-anchor="middle">PIC / PIT / keyboard · VGA / Serial</text>
-<rect x="35" y="1275" width="1655" height="195" rx="12" fill="#fbfcfd" stroke="#c8d5db" stroke-width="1.5"/>
-<text x="55" y="1302" fill="#203748" font-size="18" font-weight="700" text-anchor="start">How to read the arrows</text>
-<path d="M 58 1323 L 102 1323" fill="none" stroke="#286b9c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#api)"/>
-<text x="113" y="1328" fill="#203748" font-size="14" font-weight="500" text-anchor="start">Request / public API</text>
-<path d="M 440 1323 L 484 1323" fill="none" stroke="#25816a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#resource)"/>
-<text x="495" y="1328" fill="#203748" font-size="14" font-weight="500" text-anchor="start">Resource / synchronization</text>
-<path d="M 885 1323 L 929 1323" fill="none" stroke="#aa6a1f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#event)"/>
-<text x="940" y="1328" fill="#203748" font-size="14" font-weight="500" text-anchor="start">IRQ-handler control</text>
-<path d="M 1245 1323 L 1289 1323" fill="none" stroke="#aa6a1f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#init)" stroke-dasharray="8 6"/>
-<text x="1300" y="1328" fill="#203748" font-size="14" font-weight="500" text-anchor="start">Hardware / boot entry</text>
-<circle cx="70" cy="1358" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="70" y="1362.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">1</text>
-<text x="89" y="1362" fill="#203748" font-size="13" font-weight="500" text-anchor="start">Loader → FS: read program binary</text>
-<circle cx="477" cy="1358" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="477" y="1362.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">2</text>
-<text x="496" y="1362" fill="#203748" font-size="13" font-weight="500" text-anchor="start">FS → Process: FD lookup</text>
-<circle cx="884" cy="1358" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="884" y="1362.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">3</text>
-<text x="903" y="1362" fill="#203748" font-size="13" font-weight="500" text-anchor="start">Process → Memory: address space</text>
-<circle cx="1291" cy="1358" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="1291" y="1362.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">4</text>
-<text x="1310" y="1362" fill="#203748" font-size="13" font-weight="500" text-anchor="start">Reaper → IPC: release references</text>
-<circle cx="70" cy="1392" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="70" y="1396.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">5</text>
-<text x="89" y="1396" fill="#203748" font-size="13" font-weight="500" text-anchor="start">IPC → Memory: shared-page map</text>
-<circle cx="477" cy="1392" r="12" fill="white" stroke="#aa6a1f" stroke-width="2"/>
-<text x="477" y="1396.5" fill="#aa6a1f" font-size="13" font-weight="700" text-anchor="middle">6</text>
-<text x="496" y="1396" fill="#203748" font-size="13" font-weight="500" text-anchor="start">IRQ/fault → Scheduler: tick/terminate</text>
-<circle cx="884" cy="1392" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="884" y="1396.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">7</text>
-<text x="903" y="1396" fill="#203748" font-size="13" font-weight="500" text-anchor="start">Storage / Memory / IPC → locks</text>
-<circle cx="1291" cy="1392" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="1291" y="1396.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">8</text>
-<text x="1310" y="1396" fill="#203748" font-size="13" font-weight="500" text-anchor="start">Lock → Scheduler: sleep/wake/donation</text>
-<circle cx="70" cy="1426" r="12" fill="white" stroke="#25816a" stroke-width="2"/>
-<text x="70" y="1430.5" fill="#25816a" font-size="13" font-weight="700" text-anchor="middle">9</text>
-<text x="89" y="1430" fill="#203748" font-size="13" font-weight="500" text-anchor="start">Message Queue → Scheduler: condition wait / wakeup</text>
-<text x="55" y="1457" fill="#536a78" font-size="13" font-weight="400" text-anchor="start">Crossing lines without a filled junction are independent; arrows summarize logical cooperation, not fixed function signatures or an execution sequence.</text>
+<rect x="0" y="0" width="2400" height="2370" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="42" y="44" font-size="34" font-weight="700" text-anchor="start" fill="#182d40">ToyOS v0.4 — Integrated component architecture</text>
+<text x="42" y="76" font-size="20" font-weight="400" text-anchor="start" fill="#51677a">Target design • modular monolithic kernel • five layers • component APIs and ownership made explicit</text>
+<path d="M 48 109 L 92 109" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="104" y="114" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Public API / internal operation</text>
+<path d="M 513 109 L 557 109" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="569" y="114" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Owns / manages resource</text>
+<path d="M 920 109 L 964 109" fill="none" stroke="#ad570b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#event)"/>
+<text x="976" y="114" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">IRQ / event flow</text>
+<path d="M 1255 109 L 1299 109" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<text x="1311" y="114" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Boot / CPU boundary</text>
+<path d="M 1625 109 L 1669 109" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="1681" y="114" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Reference / coordination¹</text>
+<rect x="30" y="137" width="1720" height="115" rx="13" fill="#f2eefc" stroke="#b3a3d9" stroke-width="1.7"/>
+<text x="46" y="164" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">L5  USER SPACE · Ring 3</text>
+<text x="1734" y="164" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">independent user address spaces</text>
+<rect x="30" y="280" width="1720" height="120" rx="13" fill="#f5f1fa" stroke="#c6b5de" stroke-width="1.7"/>
+<text x="46" y="307" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">L4  ABI</text>
+<text x="1734" y="307" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">trust boundary: int 0x80 / iret</text>
+<rect x="30" y="442" width="2340" height="143" rx="13" fill="#edf5fc" stroke="#a1c1df" stroke-width="1.7"/>
+<text x="46" y="469" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">L3  SERVICES</text>
+<text x="1980" y="469" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">policy and lifecycle</text>
+<rect x="30" y="650" width="2340" height="535" rx="13" fill="#eaf5f1" stroke="#99c9b9" stroke-width="1.7"/>
+<text x="46" y="677" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">L2  CORE</text>
+<text x="2354" y="677" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">mechanisms / resource owners · groups are peers</text>
+<rect x="30" y="1240" width="2340" height="120" rx="13" fill="#f0f3f7" stroke="#b4c3d1" stroke-width="1.7"/>
+<text x="46" y="1267" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">L1  HAL</text>
+<text x="1980" y="1267" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">hardware operations only</text>
+<rect x="30" y="1410" width="2340" height="116" rx="13" fill="#f5f6f8" stroke="#c4ccd5" stroke-width="1.7"/>
+<text x="46" y="1437" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">QEMU DEVICES</text>
+<text x="2354" y="1437" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">single x86 CPU · 32 MiB baseline RAM</text>
+<rect x="85" y="177" width="610" height="58" rx="8" fill="#ffffff" stroke="#8b79b9" stroke-width="1.5"/>
+<text x="390.0" y="200.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">User Shell / User Programs</text>
+<text x="390.0" y="223.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">up to 8 user processes, Shell included</text>
+<rect x="970" y="177" width="710" height="58" rx="8" fill="#ffffff" stroke="#8b79b9" stroke-width="1.5"/>
+<text x="1325.0" y="200.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">User Runtime</text>
+<text x="1325.0" y="223.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">malloc/free · printf · syscall wrappers</text>
+<path d="M 695 206 L 970 206" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="833" y="195" font-size="15" font-weight="600" text-anchor="middle" fill="#246aab">library calls</text>
+<rect x="85" y="323" width="610" height="60" rx="8" fill="#ffffff" stroke="#9c86c5" stroke-width="1.5"/>
+<text x="390.0" y="347.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Syscall Entry / Return</text>
+<text x="390.0" y="370.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">interrupt gate · frame · EAX result</text>
+<rect x="970" y="323" width="710" height="60" rx="8" fill="#ffffff" stroke="#9c86c5" stroke-width="1.5"/>
+<text x="1325.0" y="347.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Syscall Dispatcher</text>
+<text x="1325.0" y="370.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">ABI validation · EAX number / EBX argument VA</text>
+<path d="M 695 353 L 970 353" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="833" y="342" font-size="15" font-weight="600" text-anchor="middle" fill="#246aab">dispatch</text>
+<path d="M 1005 235 L 1005 267 L 345 267 L 345 323" fill="none" stroke="#7950a0" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<text x="810" y="263" font-size="15" font-weight="600" text-anchor="middle" fill="#7950a0">int 0x80 · CPU enters Ring 0</text>
+<path d="M 180 323 L 180 252 L 180 235" fill="none" stroke="#7950a0" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<text x="149" y="272" font-size="15" font-weight="600" text-anchor="middle" fill="#7950a0">iret</text>
+<rect x="1770" y="137" width="600" height="263" rx="12" fill="#f8f3fc" stroke="#b9a2d3" stroke-width="1.7"/>
+<text x="1790" y="164" font-size="20" font-weight="700" text-anchor="start" fill="#7950a0">BOOT / INITIALIZATION BOUNDARY</text>
+<rect x="1792" y="178" width="174" height="58" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="1879.0" y="213.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">BIOS</text>
+<rect x="2010" y="178" width="337" height="58" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="2178.5" y="213.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Bootloader stages 1–2</text>
+<path d="M 1966 207 L 2010 207" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<rect x="1792" y="252" width="555" height="58" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="2069.5" y="275.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">E820 · EDD · A20 · GDT</text>
+<text x="2069.5" y="298.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">prepare memory map + load kernel</text>
+<path d="M 2178 236 L 2178 252" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<rect x="1792" y="326" width="555" height="58" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="2069.5" y="349.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Entry</text>
+<text x="2069.5" y="372.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">stack / BSS / boot info handoff</text>
+<path d="M 2070 310 L 2070 326" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<path d="M 1325 383 L 1325 420 L 230 420" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 1325 420 L 1790 420" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="230" cy="420" r="4.5" fill="#246aab"/>
+<path d="M 230 420 L 230 492" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<circle cx="620" cy="420" r="4.5" fill="#246aab"/>
+<path d="M 620 420 L 620 492" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<circle cx="1010" cy="420" r="4.5" fill="#246aab"/>
+<path d="M 1010 420 L 1010 492" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<circle cx="1400" cy="420" r="4.5" fill="#246aab"/>
+<path d="M 1400 420 L 1400 492" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<circle cx="1790" cy="420" r="4.5" fill="#246aab"/>
+<path d="M 1790 420 L 1790 492" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="1000" y="412" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">dispatch request by service</text>
+<rect x="50" y="492" width="360" height="66" rx="8" fill="#ffffff" stroke="#84a9ca" stroke-width="1.5"/>
+<text x="230.0" y="519.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">File System Service</text>
+<text x="230.0" y="542.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">path / FD / file operations</text>
+<rect x="440" y="492" width="360" height="66" rx="8" fill="#ffffff" stroke="#84a9ca" stroke-width="1.5"/>
+<text x="620.0" y="519.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Process Service</text>
+<text x="620.0" y="542.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">Loader · Reaper · spawn / wait</text>
+<rect x="830" y="492" width="360" height="66" rx="8" fill="#ffffff" stroke="#84a9ca" stroke-width="1.5"/>
+<text x="1010.0" y="519.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Memory Access Service</text>
+<text x="1010.0" y="542.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">validate · copy-in / copy-out</text>
+<rect x="1220" y="492" width="360" height="66" rx="8" fill="#ffffff" stroke="#84a9ca" stroke-width="1.5"/>
+<text x="1400.0" y="519.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">IPC Service</text>
+<text x="1400.0" y="542.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">handles / permissions</text>
+<rect x="1610" y="492" width="360" height="66" rx="8" fill="#ffffff" stroke="#84a9ca" stroke-width="1.5"/>
+<text x="1790.0" y="519.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Console Service</text>
+<text x="1790.0" y="542.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">foreground / input / output</text>
+<rect x="2000" y="492" width="360" height="66" rx="8" fill="#ffffff" stroke="#84a9ca" stroke-width="1.5"/>
+<text x="2180.0" y="519.5" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Main</text>
+<text x="2180.0" y="542.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">phased init · Kernel Shell</text>
+<path d="M 2070 384 L 2070 430 L 2180 430 L 2180 492" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<text x="2182" y="421" font-size="15" font-weight="600" text-anchor="middle" fill="#7950a0">one-time handoff</text>
+<path d="M 230 558 L 230 701" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="65" y="600" width="330" height="29" rx="4" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="230" y="620" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">file / block operations</text>
+<path d="M 620 558 L 620 701" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="455" y="600" width="330" height="29" rx="4" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="620" y="620" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">process lifecycle</text>
+<path d="M 1010 558 L 1010 701" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="845" y="600" width="330" height="29" rx="4" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="1010" y="620" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">user VA validation</text>
+<path d="M 1400 558 L 1400 701" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="1235" y="600" width="330" height="29" rx="4" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="1400" y="620" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">message / SHM</text>
+<path d="M 1790 558 L 1790 701" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="1625" y="600" width="330" height="29" rx="4" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="1790" y="620" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">console / keyboard</text>
+<path d="M 2180 558 L 2180 591" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<rect x="2000" y="592" width="360" height="48" rx="7" fill="#f8f3fc" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="2180" y="612" font-size="15" font-weight="600" text-anchor="middle" fill="#7950a0">Init / debug through public APIs</text>
+<text x="2180" y="630" font-size="13" font-weight="400" text-anchor="middle" fill="#51677a">see boot view; no direct L1 bypass</text>
+<rect x="50" y="701" width="360" height="466" rx="12" fill="#f9fdfb" stroke="#7ab4a3" stroke-width="1.7"/>
+<text x="64" y="728" font-size="22" font-weight="700" text-anchor="start" fill="#182d40">Storage</text>
+<text x="64" y="750" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">file metadata and physical blocks</text>
+<rect x="440" y="701" width="360" height="466" rx="12" fill="#f9fdfb" stroke="#7ab4a3" stroke-width="1.7"/>
+<text x="454" y="728" font-size="22" font-weight="700" text-anchor="start" fill="#182d40">Process</text>
+<text x="454" y="750" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">execution, state and CPU allocation</text>
+<rect x="830" y="701" width="360" height="466" rx="12" fill="#f9fdfb" stroke="#7ab4a3" stroke-width="1.7"/>
+<text x="844" y="728" font-size="22" font-weight="700" text-anchor="start" fill="#182d40">Memory</text>
+<text x="844" y="750" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">mappings and allocation</text>
+<rect x="1220" y="701" width="360" height="466" rx="12" fill="#f9fdfb" stroke="#7ab4a3" stroke-width="1.7"/>
+<text x="1234" y="728" font-size="22" font-weight="700" text-anchor="start" fill="#182d40">IPC</text>
+<text x="1234" y="750" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">shared communication objects</text>
+<rect x="1610" y="701" width="360" height="466" rx="12" fill="#f9fdfb" stroke="#7ab4a3" stroke-width="1.7"/>
+<text x="1624" y="728" font-size="22" font-weight="700" text-anchor="start" fill="#182d40">Interrupt / Console</text>
+<text x="1624" y="750" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">asynchronous entry and input/output</text>
+<rect x="2000" y="701" width="360" height="466" rx="12" fill="#f9fdfb" stroke="#7ab4a3" stroke-width="1.7"/>
+<text x="2014" y="728" font-size="22" font-weight="700" text-anchor="start" fill="#182d40">Synchronization</text>
+<text x="2014" y="750" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">common resource protection</text>
+<rect x="66" y="765" width="153" height="48" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="142.5" y="795.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Directory</text>
+<rect x="240" y="765" width="153" height="48" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="316.5" y="795.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Inode</text>
+<path d="M 219 789 L 240 789" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="70" y="849" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="230.0" y="872.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">B+ Tree</text>
+<text x="230.0" y="895.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">logical → physical block</text>
+<path d="M 316 813 L 316 830 L 230 830 L 230 849" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="70" y="944" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="230.0" y="967.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Block Manager</text>
+<text x="230.0" y="990.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">allocate / read / write</text>
+<path d="M 230 906 L 230 944" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="239" y="930.0" font-size="13" font-weight="600" text-anchor="start" fill="#246aab">block I/O</text>
+<rect x="66" y="1051" width="153" height="49" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="142.5" y="1081.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Bitmap</text>
+<rect x="240" y="1051" width="153" height="49" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="316.5" y="1081.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Cache</text>
+<path d="M 153 1001 L 153 1051" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<path d="M 307 1001 L 307 1051" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="230" y="1135" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">4 KiB blocks · write-through cache</text>
+<rect x="460" y="765" width="320" height="49" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="620.0" y="795.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Timer</text>
+<rect x="460" y="850" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="620.0" y="873.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Scheduler</text>
+<text x="620.0" y="896.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">priority / RR / aging</text>
+<path d="M 620 814 L 620 850" fill="none" stroke="#ad570b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#event)"/>
+<text x="629" y="837.0" font-size="13" font-weight="600" text-anchor="start" fill="#ad570b">tick</text>
+<rect x="456" y="951" width="153" height="49" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="532.5" y="981.5" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">PCB Manager</text>
+<rect x="630" y="951" width="153" height="49" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="706.5" y="981.5" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Wait Queue</text>
+<path d="M 536 907 L 536 951" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<path d="M 704 907 L 704 951" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="460" y="1052" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="620.0" y="1075.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Context Switch</text>
+<text x="620.0" y="1098.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">saved frame / stack</text>
+<path d="M 460 880 L 448 880 L 448 1126 L 620 1126 L 620 1109" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="456" y="1013" width="153" height="27" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="532.5" y="1032.5" font-size="12" font-weight="700" text-anchor="middle" fill="#182d40">Private PCB / FD refs</text>
+<path d="M 532 1000 L 532 1013" fill="none" stroke="#17765c" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="620" y="1153" font-size="13" font-weight="400" text-anchor="middle" fill="#51677a">safe-point switch; no reverse lock call</text>
+<rect x="850" y="765" width="320" height="49" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1010.0" y="795.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Paging Facade</text>
+<rect x="850" y="849" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1010.0" y="872.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Page Table Manager</text>
+<text x="1010.0" y="895.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">PTM · mapping / release</text>
+<path d="M 1010 814 L 1010 849" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="1019" y="836.5" font-size="13" font-weight="600" text-anchor="start" fill="#246aab">map</text>
+<rect x="846" y="948" width="153" height="48" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="922.5" y="978.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">PD / PT Pool</text>
+<rect x="1020" y="948" width="153" height="48" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="1096.5" y="978.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Metadata</text>
+<path d="M 930 906 L 930 948" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<path d="M 1090 906 L 1090 948" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<rect x="850" y="1052" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1010.0" y="1075.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Heap Allocator</text>
+<text x="1010.0" y="1098.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">bounded preallocated arena</text>
+<text x="1010" y="1153" font-size="13" font-weight="400" text-anchor="middle" fill="#51677a">separate from page mapping; no frame allocator</text>
+<rect x="1240" y="765" width="320" height="58" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1400.0" y="788.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">IPC Object Manager</text>
+<text x="1400.0" y="811.5" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">ID / refs / lifecycle</text>
+<rect x="1240" y="870" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1400.0" y="893.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Message Queue</text>
+<text x="1400.0" y="916.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">FIFO · send / receive</text>
+<rect x="1240" y="985" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1400.0" y="1008.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Shared Memory (SHM)</text>
+<text x="1400.0" y="1031.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">attach / detach</text>
+<path d="M 1400 823 L 1400 870" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<path d="M 1240 794 L 1228 794 L 1228 1014 L 1240 1014" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="1240" y="1081" width="320" height="45" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="1400.0" y="1109.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Queue / SHM pools</text>
+<path d="M 1560 794 L 1572 794 L 1572 1103 L 1560 1103" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="1400" y="1153" font-size="13" font-weight="400" text-anchor="middle" fill="#51677a">ref-counted shared objects; IDs validated</text>
+<rect x="1630" y="765" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1790.0" y="788.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Interrupt / Exception Entry</text>
+<text x="1790.0" y="811.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">IDT · IRQ / CPU exception</text>
+<rect x="1630" y="864" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1790.0" y="887.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Exception Handler</text>
+<text x="1790.0" y="910.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">user fault / kernel fault</text>
+<rect x="1630" y="965" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1790.0" y="988.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Keyboard Queue</text>
+<text x="1790.0" y="1011.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">IRQ producer / consumer</text>
+<rect x="1630" y="1070" width="320" height="57" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="1790.0" y="1093.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Console / Log / Panic</text>
+<text x="1790.0" y="1116.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">output and fatal diagnostics</text>
+<path d="M 1790 822 L 1790 864" fill="none" stroke="#ad570b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#event)"/>
+<text x="1800" y="849" font-size="13" font-weight="600" text-anchor="start" fill="#ad570b">fault entry</text>
+<path d="M 1630 794 L 1618 794 L 1618 994 L 1630 994" fill="none" stroke="#ad570b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#event)"/>
+<path d="M 1950 893 L 1962 893 L 1962 1098 L 1950 1098" fill="none" stroke="#ad570b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#event)"/>
+<text x="1790" y="1055" font-size="13" font-weight="600" text-anchor="middle" fill="#ad570b">kernel fault</text>
+<text x="1790" y="1153" font-size="13" font-weight="400" text-anchor="middle" fill="#51677a">IRQ: no blocking or complex work</text>
+<rect x="2020" y="765" width="320" height="68" rx="8" fill="#ffffff" stroke="#69a58f" stroke-width="1.5"/>
+<text x="2180.0" y="793.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Lock Manager</text>
+<text x="2180.0" y="816.5" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">acquire / try / release</text>
+<rect x="2020" y="899" width="320" height="65" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="2180.0" y="926.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Lock state / owners</text>
+<text x="2180.0" y="949.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">waiters · direct donation</text>
+<path d="M 2180 833 L 2180 899" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="2189" y="871.0" font-size="13" font-weight="600" text-anchor="start" fill="#17765c">owns</text>
+<rect x="2020" y="1030" width="320" height="65" rx="8" fill="#f5f8fb" stroke="#aab9c4" stroke-width="1.5"/>
+<text x="2180.0" y="1057.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Wait / donation mechanism</text>
+<text x="2180.0" y="1080.0" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">sleep / wake via Scheduler</text>
+<path d="M 2340 799 L 2352 799 L 2352 1062 L 2340 1062" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="2180" y="1129" font-size="15" font-weight="400" text-anchor="middle" fill="#51677a">Before Scheduler: IRQ-save / restore</text>
+<text x="2180" y="1153" font-size="13" font-weight="600" text-anchor="middle" fill="#51677a">No Scheduler → Lock Manager dependency</text>
+<path d="M 230 1167 L 230 1290" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="237" y="1217" font-size="15" font-weight="600" text-anchor="start" fill="#246aab">sector I/O</text>
+<path d="M 620 1167 L 620 1290" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="628" y="1217" font-size="15" font-weight="600" text-anchor="start" fill="#246aab">CR3 / TSS / frame</text>
+<path d="M 1010 1167 L 1010 1290" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="1018" y="1217" font-size="15" font-weight="600" text-anchor="start" fill="#246aab">CRx / TLB</text>
+<path d="M 1790 1167 L 1790 1204 L 1400 1204 L 1400 1290" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<path d="M 1790 1204 L 1790 1290" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<circle cx="1790" cy="1204" r="4.5" fill="#246aab"/>
+<text x="1410" y="1228" font-size="15" font-weight="600" text-anchor="start" fill="#246aab">EOI / timer / ports</text>
+<text x="1800" y="1228" font-size="15" font-weight="600" text-anchor="start" fill="#246aab">VGA / serial</text>
+<path d="M 2180 1167 L 2180 1290" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="2187" y="1217" font-size="15" font-weight="600" text-anchor="start" fill="#246aab">IRQ-save / atomic</text>
+<rect x="50" y="1290" width="360" height="55" rx="8" fill="#ffffff" stroke="#9badbd" stroke-width="1.5"/>
+<text x="230.0" y="1312.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">ATA PIO</text>
+<text x="230.0" y="1335.0" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">read / write / flush</text>
+<rect x="440" y="1290" width="360" height="55" rx="8" fill="#ffffff" stroke="#9badbd" stroke-width="1.5"/>
+<text x="620.0" y="1312.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">CPU / GDT / TSS</text>
+<text x="620.0" y="1335.0" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">context / segment state</text>
+<rect x="830" y="1290" width="360" height="55" rx="8" fill="#ffffff" stroke="#9badbd" stroke-width="1.5"/>
+<text x="1010.0" y="1312.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">CPU Control</text>
+<text x="1010.0" y="1335.0" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">CR0/2/3 · TLB</text>
+<rect x="1220" y="1290" width="360" height="55" rx="8" fill="#ffffff" stroke="#9badbd" stroke-width="1.5"/>
+<text x="1400.0" y="1312.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">PIC / PIT / Port I/O</text>
+<text x="1400.0" y="1335.0" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">interrupt / timer / in/out</text>
+<rect x="1610" y="1290" width="360" height="55" rx="8" fill="#ffffff" stroke="#9badbd" stroke-width="1.5"/>
+<text x="1790.0" y="1312.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">VGA / Serial</text>
+<text x="1790.0" y="1335.0" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">text / diagnostics</text>
+<rect x="2000" y="1290" width="360" height="55" rx="8" fill="#ffffff" stroke="#9badbd" stroke-width="1.5"/>
+<text x="2180.0" y="1312.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">IRQ / Atomics</text>
+<text x="2180.0" y="1335.0" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">IF save/restore · atomic ops</text>
+<path d="M 230 1345 L 230 1460" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<path d="M 1400 1345 L 1400 1460" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<path d="M 1790 1345 L 1790 1460" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<path d="M 620 1345 L 620 1380 L 1010 1380 L 1010 1460" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<path d="M 1010 1345 L 1010 1380" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2180 1345 L 2180 1390 L 1010 1390 L 1010 1460" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<circle cx="1010" cy="1380" r="4.5" fill="#246aab"/>
+<circle cx="1010" cy="1390" r="4.5" fill="#246aab"/>
+<rect x="50" y="1460" width="360" height="49" rx="8" fill="#ffffff" stroke="#a3afbe" stroke-width="1.5"/>
+<text x="230.0" y="1479.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">ATA disks</text>
+<text x="230.0" y="1502.0" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">boot disk ≠ 64 MiB FS disk</text>
+<rect x="440" y="1460" width="750" height="49" rx="8" fill="#ffffff" stroke="#a3afbe" stroke-width="1.5"/>
+<text x="815.0" y="1479.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">x86 CPU / RAM</text>
+<text x="815.0" y="1502.0" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">one CPU · 32 MiB baseline</text>
+<rect x="1220" y="1460" width="360" height="49" rx="8" fill="#ffffff" stroke="#a3afbe" stroke-width="1.5"/>
+<text x="1400.0" y="1490.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">PIC / PIT / Keyboard</text>
+<rect x="1610" y="1460" width="360" height="49" rx="8" fill="#ffffff" stroke="#a3afbe" stroke-width="1.5"/>
+<text x="1790.0" y="1490.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">VGA / Serial</text>
+<rect x="2000" y="1460" width="360" height="49" rx="8" fill="#faf6ff" stroke="#b9a2d3" stroke-width="1.5"/>
+<text x="2180" y="1479" font-size="16" font-weight="700" text-anchor="middle" fill="#7950a0">IRQ / CPU exception entry</text>
+<text x="2180" y="1497" font-size="14" font-weight="400" text-anchor="middle" fill="#51677a">see CPU handoff below</text>
+<rect x="30" y="1550" width="2340" height="790" rx="12" fill="#f7f9fc" stroke="#c3d2dd" stroke-width="1.5"/>
+<text x="50" y="1583" font-size="24" font-weight="700" text-anchor="start" fill="#182d40">Cross-subsystem collaboration</text>
+<text x="2350" y="1583" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">Same component names as above; lanes are selected relations, not extra instances or full call sequences.</text>
+<rect x="48" y="1600" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="423" y="1623" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">load executable / close file refs</text>
+<rect x="62" y="1639" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="219.5" y="1672.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Process Service</text>
+<rect x="469" y="1639" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="626.5" y="1672.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">File System Service</text>
+<path d="M 377 1666 L 469 1666" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="828" y="1600" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1203" y="1623" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">FD / resource reference lookup</text>
+<rect x="842" y="1639" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="999.5" y="1672.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">File System Service</text>
+<rect x="1249" y="1639" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1406.5" y="1672.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">PCB Manager</text>
+<path d="M 1157 1666 L 1249 1666" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="1608" y="1600" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1983" y="1623" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">address space / arena lifecycle</text>
+<rect x="1622" y="1639" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1779.5" y="1672.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Process Service</text>
+<rect x="2029" y="1639" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="2186.5" y="1672.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Memory Core</text>
+<path d="M 1937 1666 L 2029 1666" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="48" y="1720" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="423" y="1743" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">release IPC refs after switch</text>
+<rect x="62" y="1759" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="219.5" y="1792.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Reaper (Process Service)</text>
+<rect x="469" y="1759" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="626.5" y="1792.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">IPC Object Manager</text>
+<path d="M 377 1786 L 469 1786" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="828" y="1720" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1203" y="1743" font-size="16" font-weight="600" text-anchor="middle" fill="#61738b">foreground handoff / restore¹</text>
+<rect x="842" y="1759" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="999.5" y="1792.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Process Service</text>
+<rect x="1249" y="1759" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1406.5" y="1792.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Console Service</text>
+<path d="M 1157 1786 L 1249 1786" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<rect x="1608" y="1720" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1983" y="1743" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">map / unmap shared frames</text>
+<rect x="1622" y="1759" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1779.5" y="1792.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Shared Memory</text>
+<rect x="2029" y="1759" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="2186.5" y="1792.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Paging Facade</text>
+<path d="M 1937 1786 L 2029 1786" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="48" y="1840" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="423" y="1863" font-size="16" font-weight="600" text-anchor="middle" fill="#ad570b">tick / reschedule request</text>
+<rect x="62" y="1879" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="219.5" y="1912.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Interrupt / Exception Entry</text>
+<rect x="469" y="1879" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="626.5" y="1912.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Timer → Scheduler</text>
+<path d="M 377 1906 L 469 1906" fill="none" stroke="#ad570b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#event)"/>
+<rect x="828" y="1840" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1203" y="1863" font-size="16" font-weight="600" text-anchor="middle" fill="#ad570b">user fault → terminate / switch</text>
+<rect x="842" y="1879" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="999.5" y="1912.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Exception Handler</text>
+<rect x="1249" y="1879" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1406.5" y="1912.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Process Core</text>
+<path d="M 1157 1906 L 1249 1906" fill="none" stroke="#ad570b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#event)"/>
+<rect x="1608" y="1840" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1983" y="1863" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">protect manager-owned resources</text>
+<rect x="1622" y="1879" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1779.5" y="1912.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Storage / Memory / IPC</text>
+<rect x="2029" y="1879" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="2186.5" y="1912.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Lock Manager</text>
+<path d="M 1937 1906 L 2029 1906" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="48" y="1960" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="423" y="1983" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">lock wait / wake / donation</text>
+<rect x="62" y="1999" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="219.5" y="2032.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Lock Manager</text>
+<rect x="469" y="1999" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="626.5" y="2032.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Scheduler / Wait Queue</text>
+<path d="M 377 2026 L 469 2026" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="828" y="1960" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1203" y="1983" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">condition wait / wake; recheck</text>
+<rect x="842" y="1999" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="999.5" y="2032.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Message Queue</text>
+<rect x="1249" y="1999" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1406.5" y="2032.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Scheduler / Wait Queue</text>
+<path d="M 1157 2026 L 1249 2026" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="1608" y="1960" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1983" y="1983" font-size="16" font-weight="600" text-anchor="middle" fill="#ad570b">IRQ-safe notification / wake request¹</text>
+<rect x="1622" y="1999" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1779.5" y="2032.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Keyboard IRQ / Queue</text>
+<rect x="2029" y="1999" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="2186.5" y="2032.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Scheduler / Wait Queue</text>
+<path d="M 1937 2026 L 2029 2026" fill="none" stroke="#ad570b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#event)"/>
+<rect x="48" y="2080" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="423" y="2103" font-size="16" font-weight="600" text-anchor="middle" fill="#7950a0">IRQ or CPU exception enters IDT</text>
+<rect x="62" y="2119" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="219.5" y="2152.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">CPU / PIC</text>
+<rect x="469" y="2119" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="626.5" y="2152.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Interrupt / Exception Entry</text>
+<path d="M 377 2146 L 469 2146" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<rect x="828" y="2080" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1203" y="2103" font-size="16" font-weight="600" text-anchor="middle" fill="#7950a0">register L4 syscall entry address</text>
+<rect x="842" y="2119" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="999.5" y="2152.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Boot composition</text>
+<rect x="1249" y="2119" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1406.5" y="2152.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">IDT setup (L2)</text>
+<path d="M 1157 2146 L 1249 2146" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
+<rect x="1608" y="2080" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1983" y="2103" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">switch frame / CR3 / ESP0</text>
+<rect x="1622" y="2119" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1779.5" y="2152.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Scheduler / Context Switch</text>
+<rect x="2029" y="2119" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="2186.5" y="2152.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">CPU / GDT / TSS</text>
+<path d="M 1937 2146 L 2029 2146" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="48" y="2200" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="423" y="2223" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">read queue / output through public API</text>
+<rect x="62" y="2239" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="219.5" y="2272.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Console Service</text>
+<rect x="469" y="2239" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="626.5" y="2272.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Keyboard Queue / Console</text>
+<path d="M 377 2266 L 469 2266" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="828" y="2200" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1203" y="2223" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">validate user page mappings</text>
+<rect x="842" y="2239" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="999.5" y="2272.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Memory Access Service</text>
+<rect x="1249" y="2239" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1406.5" y="2272.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Paging Facade</text>
+<path d="M 1157 2266 L 1249 2266" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<rect x="1608" y="2200" width="750" height="111" rx="9" fill="#ffffff" stroke="#c7d4df" stroke-width="1.2"/>
+<text x="1983" y="2223" font-size="16" font-weight="600" text-anchor="middle" fill="#246aab">configure periodic timer</text>
+<rect x="1622" y="2239" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="1779.5" y="2272.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">Timer</text>
+<rect x="2029" y="2239" width="315" height="54" rx="8" fill="#ffffff" stroke="#b5c6d5" stroke-width="1.5"/>
+<text x="2186.5" y="2272.0" font-size="16" font-weight="700" text-anchor="middle" fill="#182d40">PIT / PIC HAL</text>
+<path d="M 1937 2266 L 2029 2266" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
+<text x="50" y="2325" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">¹ Logical coordination or selected event flow; precise call direction / wake interface belongs to DD. Crossings without dots are independent. See companion views.</text>
 </g></svg>

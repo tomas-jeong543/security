@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2050" height="1150" viewBox="0 0 2050 1150" role="img" aria-labelledby="title desc">
+<title id="title">ToyOS v0.4 — Resource ownership and references</title><desc id="desc">Manager ownership of PCB, mapping state, storage, IPC and synchronization resources; opaque references, shared lifetimes and reaping.</desc>
+<defs>
+<marker id="api" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#246aab"/></marker>
+<marker id="owns" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#17765c"/></marker>
+<marker id="event" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ad570b"/></marker>
+<marker id="boot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7950a0"/></marker>
+<marker id="ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#61738b"/></marker>
+</defs><g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="2050" height="1150" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="42" y="44" font-size="34" font-weight="700" text-anchor="start" fill="#182d40">ToyOS v0.4 — Resource ownership and references</text>
+<text x="42" y="76" font-size="20" font-weight="400" text-anchor="start" fill="#51677a">Managed state is private. A public API conveys operations; an ID or a valid reference never grants direct field access.</text>
+<path d="M 48 108 L 92 108" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="104" y="113" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Manager-owned state</text>
+<path d="M 453 108 L 497 108" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="509" y="113" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">ID / borrowed or retained ref</text>
+<text x="45" y="157" font-size="19" font-weight="700" text-anchor="start" fill="#51677a">MANAGING COMPONENT</text>
+<text x="580" y="157" font-size="19" font-weight="700" text-anchor="start" fill="#51677a">PRIVATE STATE / MANAGED RESOURCE</text>
+<text x="1265" y="157" font-size="19" font-weight="700" text-anchor="start" fill="#51677a">CALLERS / REFERENCE HOLDERS</text>
+<rect x="30" y="174" width="1990" height="127" rx="10" fill="#f7f9fc" stroke="#d3dce5" stroke-width="1.3"/>
+<rect x="45" y="187" width="405" height="66" rx="8" fill="#f1faf5" stroke="#82b5a1" stroke-width="1.5"/>
+<text x="247.5" y="226.0" font-size="21" font-weight="700" text-anchor="middle" fill="#182d40">PCB Manager</text>
+<rect x="580" y="187" width="560" height="66" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="860.0" y="226.0" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">PCB pool · FD slots · resource refs</text>
+<rect x="1265" y="187" width="735" height="66" rx="8" fill="#ffffff" stroke="#a3b2c2" stroke-width="1.5"/>
+<text x="1632.5" y="214.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Process Service / Scheduler</text>
+<text x="1632.5" y="237.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">PID or lifetime-protected opaque ref</text>
+<path d="M 450 220 L 580 220" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="515" y="208" font-size="15" font-weight="600" text-anchor="middle" fill="#17765c">owns</text>
+<path d="M 1632 253 L 1632 268 L 245 268 L 245 253" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="825" y="264" font-size="14" font-weight="600" text-anchor="middle" fill="#61738b">reference / operation via owner</text>
+<text x="48" y="293" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">PCB does not own every referenced resource.</text>
+<rect x="30" y="313" width="1990" height="127" rx="10" fill="#f7f9fc" stroke="#d3dce5" stroke-width="1.3"/>
+<rect x="45" y="326" width="405" height="66" rx="8" fill="#f1faf5" stroke="#82b5a1" stroke-width="1.5"/>
+<text x="247.5" y="365.0" font-size="21" font-weight="700" text-anchor="middle" fill="#182d40">Page Table Manager</text>
+<rect x="580" y="326" width="560" height="66" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="860.0" y="365.0" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">PD/PT pools · PDE/PTE metadata</text>
+<rect x="1265" y="326" width="735" height="66" rx="8" fill="#ffffff" stroke="#a3b2c2" stroke-width="1.5"/>
+<text x="1632.5" y="353.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Paging Facade / address-space holders</text>
+<text x="1632.5" y="376.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">shared PT: actual PDE references</text>
+<path d="M 450 359 L 580 359" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="515" y="347" font-size="15" font-weight="600" text-anchor="middle" fill="#17765c">owns</text>
+<path d="M 1632 392 L 1632 407 L 245 407 L 245 392" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="825" y="403" font-size="14" font-weight="600" text-anchor="middle" fill="#61738b">reference / operation via owner</text>
+<text x="48" y="432" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">PT release after mappings, references and TLB contract.</text>
+<rect x="30" y="452" width="1990" height="127" rx="10" fill="#f7f9fc" stroke="#d3dce5" stroke-width="1.3"/>
+<rect x="45" y="465" width="405" height="66" rx="8" fill="#f1faf5" stroke="#82b5a1" stroke-width="1.5"/>
+<text x="247.5" y="504.0" font-size="21" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Heap Allocator</text>
+<rect x="580" y="465" width="560" height="66" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="860.0" y="504.0" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Free lists · allocation metadata</text>
+<rect x="1265" y="465" width="735" height="66" rx="8" fill="#ffffff" stroke="#a3b2c2" stroke-width="1.5"/>
+<text x="1632.5" y="492.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Kernel components via permitted APIs</text>
+<text x="1632.5" y="515.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">bounded kernel arena; no direct field access</text>
+<path d="M 450 498 L 580 498" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="515" y="486" font-size="15" font-weight="600" text-anchor="middle" fill="#17765c">owns</text>
+<path d="M 1632 531 L 1632 546 L 245 546 L 245 531" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="825" y="542" font-size="14" font-weight="600" text-anchor="middle" fill="#61738b">reference / operation via owner</text>
+<text x="48" y="571" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">User Runtime allocates its own heap within its private user arena; no direct L5 → L2 call.</text>
+<rect x="30" y="591" width="1990" height="127" rx="10" fill="#f7f9fc" stroke="#d3dce5" stroke-width="1.3"/>
+<rect x="45" y="604" width="405" height="66" rx="8" fill="#f1faf5" stroke="#82b5a1" stroke-width="1.5"/>
+<text x="247.5" y="643.0" font-size="21" font-weight="700" text-anchor="middle" fill="#182d40">Block Manager</text>
+<rect x="580" y="604" width="560" height="66" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="860.0" y="643.0" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Block bitmap · cache · block allocation</text>
+<rect x="1265" y="604" width="735" height="66" rx="8" fill="#ffffff" stroke="#a3b2c2" stroke-width="1.5"/>
+<text x="1632.5" y="631.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">B+ Tree / file-system operations</text>
+<text x="1632.5" y="654.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">block ID; I/O through public API</text>
+<path d="M 450 637 L 580 637" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="515" y="625" font-size="15" font-weight="600" text-anchor="middle" fill="#17765c">owns</text>
+<path d="M 1632 670 L 1632 685 L 245 685 L 245 670" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="825" y="681" font-size="14" font-weight="600" text-anchor="middle" fill="#61738b">reference / operation via owner</text>
+<text x="48" y="710" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">FS metadata and file locks protect file-level consistency.</text>
+<rect x="30" y="730" width="1990" height="127" rx="10" fill="#f7f9fc" stroke="#d3dce5" stroke-width="1.3"/>
+<rect x="45" y="743" width="405" height="66" rx="8" fill="#f1faf5" stroke="#82b5a1" stroke-width="1.5"/>
+<text x="247.5" y="782.0" font-size="21" font-weight="700" text-anchor="middle" fill="#182d40">IPC Object Manager</text>
+<rect x="580" y="743" width="560" height="66" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="860.0" y="782.0" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Message queue / SHM descriptors · pools</text>
+<rect x="1265" y="743" width="735" height="66" rx="8" fill="#ffffff" stroke="#a3b2c2" stroke-width="1.5"/>
+<text x="1632.5" y="770.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">IPC Service / Reaper</text>
+<text x="1632.5" y="793.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">authorized ID + generation; retained refs where needed</text>
+<path d="M 450 776 L 580 776" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="515" y="764" font-size="15" font-weight="600" text-anchor="middle" fill="#17765c">owns</text>
+<path d="M 1632 809 L 1632 824 L 245 824 L 245 809" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="825" y="820" font-size="14" font-weight="600" text-anchor="middle" fill="#61738b">reference / operation via owner</text>
+<text x="48" y="849" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">Destroy pending + final reference / unmap before reclaim.</text>
+<rect x="30" y="869" width="1990" height="127" rx="10" fill="#f7f9fc" stroke="#d3dce5" stroke-width="1.3"/>
+<rect x="45" y="882" width="405" height="66" rx="8" fill="#f1faf5" stroke="#82b5a1" stroke-width="1.5"/>
+<text x="247.5" y="921.0" font-size="21" font-weight="700" text-anchor="middle" fill="#182d40">Lock Manager</text>
+<rect x="580" y="882" width="560" height="66" rx="8" fill="#e6f4ec" stroke="#17765c" stroke-width="1.5"/>
+<text x="860.0" y="921.0" font-size="19" font-weight="700" text-anchor="middle" fill="#182d40">Lock owners · waiters · donation state</text>
+<rect x="1265" y="882" width="735" height="66" rx="8" fill="#ffffff" stroke="#a3b2c2" stroke-width="1.5"/>
+<text x="1632.5" y="909.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Storage / Memory / IPC</text>
+<text x="1632.5" y="932.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">opaque lock operations, no direct field mutation</text>
+<path d="M 450 915 L 580 915" fill="none" stroke="#17765c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#owns)"/>
+<text x="515" y="903" font-size="15" font-weight="600" text-anchor="middle" fill="#17765c">owns</text>
+<path d="M 1632 948 L 1632 963 L 245 963 L 245 948" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
+<text x="825" y="959" font-size="14" font-weight="600" text-anchor="middle" fill="#61738b">reference / operation via owner</text>
+<text x="48" y="988" font-size="15" font-weight="400" text-anchor="start" fill="#51677a">Scheduler owns scheduling state; no reverse lock dependency.</text>
+<rect x="30" y="1020" width="1990" height="101" rx="10" fill="#f0f6ff" stroke="#9fbada" stroke-width="1.5"/>
+<text x="49" y="1047" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">Process termination coordination (L3 Reaper)</text>
+<text x="49" y="1075" font-size="17" font-weight="400" text-anchor="start" fill="#182d40">Mark terminated → switch off the old stack / CR3 → release FD and IPC refs → destroy private mappings / arena / stack → release PCB.</text>
+<text x="49" y="1103" font-size="16" font-weight="400" text-anchor="start" fill="#51677a">Exit record survives execution-resource release; shared resources follow their own reference and destruction conditions. Exact per-object states are deferred to DD-C18.</text>
+</g></svg>
