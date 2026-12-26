@@ -1,0 +1,581 @@
+[
+  {
+    "header": "src/l1_hal/cpu_control.h",
+    "source": "src/l1_hal/cpu_control.skeleton.c",
+    "functions": [
+      "cpu_load_gdt",
+      "cpu_load_tr",
+      "cpu_load_segments",
+      "cpu_read_cr0",
+      "cpu_read_cr3",
+      "cpu_set_cr3",
+      "cpu_enable_paging_wp",
+      "cpu_invlpg",
+      "cpu_irq_disable",
+      "cpu_idle_wait",
+      "cpu_halt_forever",
+      "cpu_set_tss_esp0"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l1_hal/port_io_ext.h",
+    "source": "src/l1_hal/port_io_ext.skeleton.c",
+    "functions": [
+      "inw",
+      "outw"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l1_hal/pic_control.h",
+    "source": "src/l1_hal/pic_control.skeleton.c",
+    "functions": [
+      "pic_init_masked",
+      "pic_mask_irq",
+      "pic_unmask_irq",
+      "pic_read_mask"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l1_hal/pit.h",
+    "source": "src/l1_hal/pit.skeleton.c",
+    "functions": [
+      "pit_configure"
+    ],
+    "result": "PitResult"
+  },
+  {
+    "header": "src/l1_hal/serial.h",
+    "source": "src/l1_hal/serial.skeleton.c",
+    "functions": [
+      "serial_init",
+      "serial_try_write"
+    ],
+    "result": "SerialResult"
+  },
+  {
+    "header": "src/l1_hal/ata.h",
+    "source": "src/l1_hal/ata.skeleton.c",
+    "functions": [
+      "ata_probe",
+      "ata_read",
+      "ata_write",
+      "ata_flush"
+    ],
+    "result": "AtaResult"
+  },
+  {
+    "header": "src/l2_core/memory/physical_layout.h",
+    "source": "src/l2_core/memory/physical_layout.skeleton.c",
+    "functions": [
+      "physical_layout_init",
+      "physical_user_arena_acquire",
+      "physical_user_arena_release",
+      "physical_kernel_stack_acquire",
+      "physical_kernel_stack_release",
+      "physical_boot_release"
+    ],
+    "result": "LayoutResult"
+  },
+  {
+    "header": "src/l2_core/memory/ptm.h",
+    "source": "src/l2_core/memory/ptm.skeleton.c",
+    "functions": [
+      "ptm_init",
+      "ptm_space_create",
+      "ptm_space_destroy",
+      "ptm_map",
+      "ptm_unmap",
+      "ptm_remap",
+      "ptm_release_empty",
+      "ptm_lookup",
+      "ptm_root",
+      "ptm_kernel_space"
+    ],
+    "result": "PtmResult"
+  },
+  {
+    "header": "src/l2_core/memory/paging.h",
+    "source": "src/l2_core/memory/paging.skeleton.c",
+    "functions": [
+      "paging_init",
+      "paging_activate",
+      "paging_as_create",
+      "paging_as_destroy",
+      "paging_kernel_space",
+      "paging_map",
+      "paging_unmap",
+      "paging_remap",
+      "paging_release_empty",
+      "paging_lookup",
+      "paging_validate_user",
+      "paging_copy_from_user",
+      "paging_copy_to_user",
+      "paging_directory_pa"
+    ],
+    "result": "PagingResult"
+  },
+  {
+    "header": "src/l2_core/memory/heap.h",
+    "source": "src/l2_core/memory/heap.skeleton.c",
+    "functions": [
+      "heap_init",
+      "kmalloc",
+      "kfree"
+    ],
+    "result": "HeapResult"
+  },
+  {
+    "header": "src/l2_core/process/pcb.h",
+    "source": "src/l2_core/process/pcb.skeleton.c",
+    "functions": [
+      "pcb_init",
+      "pcb_alloc",
+      "pcb_find",
+      "pcb_put",
+      "pcb_bind_execution",
+      "pcb_execution",
+      "pcb_snapshot",
+      "pcb_make_ready",
+      "pcb_start_running",
+      "pcb_suspend",
+      "pcb_mark_terminated",
+      "pcb_exit_code",
+      "pcb_account",
+      "pcb_release"
+    ],
+    "result": "PcbResult"
+  },
+  {
+    "header": "src/l2_core/process/context_switch.h",
+    "source": "src/l2_core/process/context_switch.skeleton.c",
+    "functions": [
+      "context_build_user",
+      "context_switch_kernel",
+      "context_enter_first"
+    ],
+    "result": "ContextResult"
+  },
+  {
+    "header": "src/l2_core/process/scheduler.h",
+    "source": "src/l2_core/process/scheduler.skeleton.c",
+    "functions": [
+      "scheduler_init",
+      "scheduler_publish",
+      "scheduler_current",
+      "scheduler_current_execution",
+      "scheduler_tick",
+      "scheduler_irq_return",
+      "scheduler_yield",
+      "scheduler_sleep",
+      "scheduler_cond_resched",
+      "scheduler_preempt_disable",
+      "scheduler_preempt_enable",
+      "scheduler_block_current",
+      "scheduler_wake_one",
+      "scheduler_wake_all",
+      "scheduler_donation_set",
+      "scheduler_donation_clear",
+      "scheduler_terminate_current",
+      "scheduler_take_terminated",
+      "scheduler_snapshot"
+    ],
+    "result": "SchedResult"
+  },
+  {
+    "header": "src/l2_core/process/wait_queue.h",
+    "source": "src/l2_core/process/wait_queue.skeleton.c",
+    "functions": [
+      "wait_queue_init",
+      "wait_queue_create",
+      "wait_queue_destroy"
+    ],
+    "result": "WaitResult"
+  },
+  {
+    "header": "src/l2_core/process/exit_record.h",
+    "source": "src/l2_core/process/exit_record.skeleton.c",
+    "functions": [
+      "exit_record_init",
+      "exit_record_reserve",
+      "exit_record_cancel",
+      "exit_record_complete",
+      "exit_record_wait",
+      "exit_record_try_wait",
+      "exit_record_orphan"
+    ],
+    "result": "ExitRecordResult"
+  },
+  {
+    "header": "src/l2_core/sync/lock.h",
+    "source": "src/l2_core/sync/lock.skeleton.c",
+    "functions": [
+      "lock_init",
+      "lock_create",
+      "lock_destroy",
+      "lock_acquire",
+      "lock_try_acquire",
+      "lock_release",
+      "lock_enable_blocking"
+    ],
+    "result": "LockResult"
+  },
+  {
+    "header": "src/l2_core/interrupt/interrupt_control.h",
+    "source": "src/l2_core/interrupt/interrupt_control.skeleton.c",
+    "functions": [
+      "interrupts_init_early",
+      "interrupts_register_syscall",
+      "interrupts_init_devices",
+      "interrupts_start",
+      "interrupt_dispatch"
+    ],
+    "result": "InterruptResult"
+  },
+  {
+    "header": "src/l2_core/interrupt/descriptors.h",
+    "source": "src/l2_core/interrupt/descriptors.skeleton.c",
+    "functions": [
+      "descriptors_init",
+      "descriptors_bind_df_directory"
+    ],
+    "result": "DescriptorResult"
+  },
+  {
+    "header": "src/l2_core/interrupt/fault.h",
+    "source": "src/l2_core/interrupt/fault.skeleton.c",
+    "functions": [
+      "fault_dispatch",
+      "fault_double_fault"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l2_core/interrupt/timer.h",
+    "source": "src/l2_core/interrupt/timer.skeleton.c",
+    "functions": [
+      "timer_init",
+      "timer_irq",
+      "timer_get_ticks"
+    ],
+    "result": "TimerResult"
+  },
+  {
+    "header": "src/l2_core/console/log.h",
+    "source": "src/l2_core/console/log.skeleton.c",
+    "functions": [
+      "log_init",
+      "log_write",
+      "log_emergency",
+      "kernel_panic"
+    ],
+    "result": "LogResult"
+  },
+  {
+    "header": "src/l2_core/console/console_io.h",
+    "source": "src/l2_core/console/console_io.skeleton.c",
+    "functions": [
+      "console_io_init",
+      "console_read_bytes",
+      "console_try_read_bytes",
+      "console_write_bytes",
+      "console_notify_input_irq"
+    ],
+    "result": "ConsoleResult"
+  },
+  {
+    "header": "src/l2_core/storage/block.h",
+    "source": "src/l2_core/storage/block.skeleton.c",
+    "functions": [
+      "block_init",
+      "block_alloc",
+      "block_free",
+      "block_read",
+      "block_write",
+      "block_flush",
+      "block_rebuild_bitmap"
+    ],
+    "result": "BlockResult"
+  },
+  {
+    "header": "src/l2_core/storage/btree.h",
+    "source": "src/l2_core/storage/btree.skeleton.c",
+    "functions": [
+      "tree_search",
+      "tree_insert",
+      "tree_delete",
+      "tree_validate",
+      "tree_remove_all"
+    ],
+    "result": "BtreeResult"
+  },
+  {
+    "header": "src/l2_core/storage/inode.h",
+    "source": "src/l2_core/storage/inode.skeleton.c",
+    "functions": [
+      "inode_init",
+      "inode_reserve",
+      "inode_snapshot",
+      "inode_publish",
+      "inode_reclaim"
+    ],
+    "result": "InodeResult"
+  },
+  {
+    "header": "src/l2_core/storage/directory.h",
+    "source": "src/l2_core/storage/directory.skeleton.c",
+    "functions": [
+      "dir_lookup",
+      "dir_insert",
+      "dir_remove",
+      "dir_list",
+      "dir_is_empty"
+    ],
+    "result": "DirResult"
+  },
+  {
+    "header": "src/l2_core/storage/fs_core.h",
+    "source": "src/l2_core/storage/fs_core.skeleton.c",
+    "functions": [
+      "fs_core_mount",
+      "fs_core_lookup",
+      "fs_core_create",
+      "fs_core_delete",
+      "fs_core_open_ref",
+      "fs_core_close_ref",
+      "fs_core_read",
+      "fs_core_write",
+      "fs_core_stat",
+      "fs_core_list"
+    ],
+    "result": "FsCoreResult"
+  },
+  {
+    "header": "src/l2_core/storage/fd.h",
+    "source": "src/l2_core/storage/fd.skeleton.c",
+    "functions": [
+      "fd_table_create",
+      "fd_table_destroy",
+      "fd_open",
+      "fd_close",
+      "fd_kind",
+      "fd_read",
+      "fd_write",
+      "fd_seek",
+      "fd_stat"
+    ],
+    "result": "FdResult"
+  },
+  {
+    "header": "src/l2_core/ipc/ipc_objects.h",
+    "source": "src/l2_core/ipc/ipc_objects.skeleton.c",
+    "functions": [
+      "ipc_objects_init",
+      "ipc_object_reserve",
+      "ipc_object_publish",
+      "ipc_object_cancel",
+      "ipc_object_acquire",
+      "ipc_object_request_destroy",
+      "ipc_object_put",
+      "ipc_object_retire"
+    ],
+    "result": "IpcObjectResult"
+  },
+  {
+    "header": "src/l2_core/ipc/message_queue.h",
+    "source": "src/l2_core/ipc/message_queue.skeleton.c",
+    "functions": [
+      "msg_create",
+      "msg_send",
+      "msg_try_send",
+      "msg_receive",
+      "msg_try_receive",
+      "msg_destroy",
+      "msg_cleanup_process"
+    ],
+    "result": "MsgResult"
+  },
+  {
+    "header": "src/l2_core/ipc/shared_memory.h",
+    "source": "src/l2_core/ipc/shared_memory.skeleton.c",
+    "functions": [
+      "shm_init",
+      "shm_create",
+      "shm_attach",
+      "shm_detach",
+      "shm_destroy",
+      "shm_cleanup_process"
+    ],
+    "result": "ShmResult"
+  },
+  {
+    "header": "src/l3_services/memory_access.h",
+    "source": "src/l3_services/memory_access.skeleton.c",
+    "functions": [
+      "memory_check_user",
+      "memory_copy_in",
+      "memory_copy_out",
+      "memory_copy_string"
+    ],
+    "result": "MemAccessResult"
+  },
+  {
+    "header": "src/l3_services/console_service.h",
+    "source": "src/l3_services/console_service.skeleton.c",
+    "functions": [
+      "console_service_init",
+      "console_service_set_foreground",
+      "console_service_restore",
+      "console_service_read",
+      "console_service_write",
+      "console_service_clear"
+    ],
+    "result": "ConsoleServiceResult"
+  },
+  {
+    "header": "src/l3_services/fs_service.h",
+    "source": "src/l3_services/fs_service.skeleton.c",
+    "functions": [
+      "fs_mount",
+      "fs_create",
+      "fs_mkdir",
+      "fs_delete",
+      "fs_open",
+      "fs_close",
+      "fs_read",
+      "fs_write",
+      "fs_seek",
+      "fs_stat",
+      "fs_listdir",
+      "fs_cleanup_process",
+      "fs_image_open",
+      "fs_image_read",
+      "fs_image_close"
+    ],
+    "result": "FsResult"
+  },
+  {
+    "header": "src/l3_services/process_loader.h",
+    "source": "src/l3_services/process_loader.skeleton.c",
+    "functions": [
+      "loader_prepare",
+      "loader_discard"
+    ],
+    "result": "LoaderResult"
+  },
+  {
+    "header": "src/l3_services/process_service.h",
+    "source": "src/l3_services/process_service.skeleton.c",
+    "functions": [
+      "process_service_init",
+      "process_current",
+      "process_spawn",
+      "process_exit",
+      "process_wait_pid",
+      "process_yield",
+      "process_sleep",
+      "process_get_ticks",
+      "process_ps"
+    ],
+    "result": "ProcessServiceResult"
+  },
+  {
+    "header": "src/l3_services/ipc_service.h",
+    "source": "src/l3_services/ipc_service.skeleton.c",
+    "functions": [
+      "ipc_msg_create",
+      "ipc_msg_send",
+      "ipc_msg_receive",
+      "ipc_msg_destroy",
+      "ipc_shm_create",
+      "ipc_shm_attach",
+      "ipc_shm_detach",
+      "ipc_shm_destroy",
+      "ipc_cleanup_process"
+    ],
+    "result": "IpcServiceResult"
+  },
+  {
+    "header": "src/l3_services/reaper.h",
+    "source": "src/l3_services/reaper.skeleton.c",
+    "functions": [
+      "reaper_init",
+      "reaper_run_one"
+    ],
+    "result": "ReaperResult"
+  },
+  {
+    "header": "src/l3_services/kernel_main_target.h",
+    "source": "src/l3_services/kernel_main_target.skeleton.c",
+    "functions": [
+      "bootinfo_import",
+      "kernel_main"
+    ],
+    "result": "BootImportResult"
+  },
+  {
+    "header": "src/l4_syscall/syscall.h",
+    "source": "src/l4_syscall/syscall.skeleton.c",
+    "functions": [
+      "syscall_dispatch"
+    ],
+    "result": null
+  },
+  {
+    "header": "user/include/toyos_syscall.h",
+    "source": "user/lib/toyos_syscall.skeleton.c",
+    "functions": [
+      "toy_getpid",
+      "toy_exit",
+      "toy_yield",
+      "toy_sleep",
+      "toy_get_ticks",
+      "toy_spawn",
+      "toy_wait_pid",
+      "toy_ps",
+      "toy_open",
+      "toy_close",
+      "toy_read",
+      "toy_write",
+      "toy_create",
+      "toy_delete",
+      "toy_mkdir",
+      "toy_listdir",
+      "toy_console_clear",
+      "toy_msg_create",
+      "toy_msg_send",
+      "toy_msg_receive",
+      "toy_msg_destroy",
+      "toy_shm_create",
+      "toy_shm_attach",
+      "toy_shm_detach",
+      "toy_shm_destroy"
+    ],
+    "result": null
+  },
+  {
+    "header": "user/include/toyos_runtime.h",
+    "source": "user/lib/toyos_runtime.skeleton.c",
+    "functions": [
+      "user_heap_init",
+      "malloc",
+      "free",
+      "strlen",
+      "memcpy",
+      "printf"
+    ],
+    "result": null
+  },
+  {
+    "header": "user/include/toyos_shell.h",
+    "source": "user/shell/toyos_shell.skeleton.c",
+    "functions": [
+      "user_shell_init",
+      "user_shell_execute",
+      "user_shell_run"
+    ],
+    "result": "UserShellResult"
+  }
+]

@@ -1,0 +1,247 @@
+{
+  "src/l1_hal/cpu_control.h": [],
+  "src/l1_hal/port_io_ext.h": [],
+  "src/l1_hal/pic_control.h": [
+    "src/l1_hal/port_io.h"
+  ],
+  "src/l1_hal/pit.h": [
+    "src/l1_hal/port_io.h"
+  ],
+  "src/l1_hal/serial.h": [
+    "src/l1_hal/port_io.h"
+  ],
+  "src/l1_hal/ata.h": [
+    "src/l1_hal/port_io.h",
+    "src/l1_hal/port_io_ext.h"
+  ],
+  "src/l2_core/memory/physical_layout.h": [],
+  "src/l2_core/memory/ptm.h": [
+    "src/l2_core/sync/lock.h",
+    "src/l1_hal/cpu_control.h",
+    "src/l1_hal/cpu.h"
+  ],
+  "src/l2_core/memory/paging.h": [
+    "src/l2_core/memory/ptm.h",
+    "src/l2_core/memory/physical_layout.h",
+    "src/l1_hal/cpu_control.h"
+  ],
+  "src/l2_core/memory/heap.h": [
+    "src/l2_core/sync/lock.h",
+    "src/l2_core/memory/physical_layout.h"
+  ],
+  "src/l2_core/process/pcb.h": [
+    "src/l1_hal/cpu.h",
+    "src/l1_hal/atomic.h"
+  ],
+  "src/l2_core/process/context_switch.h": [
+    "src/l2_core/process/pcb.h",
+    "src/l1_hal/cpu_control.h"
+  ],
+  "src/l2_core/process/scheduler.h": [
+    "src/l2_core/process/pcb.h",
+    "src/l2_core/process/context_switch.h",
+    "src/l2_core/process/wait_queue.h",
+    "src/l1_hal/cpu.h",
+    "src/l1_hal/cpu_control.h"
+  ],
+  "src/l2_core/process/wait_queue.h": [
+    "src/l1_hal/cpu.h"
+  ],
+  "src/l2_core/process/exit_record.h": [
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/process/wait_queue.h",
+    "src/l1_hal/cpu.h"
+  ],
+  "src/l2_core/sync/lock.h": [
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/process/wait_queue.h",
+    "src/l1_hal/cpu.h",
+    "src/l1_hal/atomic.h"
+  ],
+  "src/l2_core/interrupt/interrupt_control.h": [
+    "src/l1_hal/cpu_control.h",
+    "src/l1_hal/cpu.h",
+    "src/l1_hal/pic_control.h",
+    "src/l1_hal/pic.h",
+    "src/l2_core/interrupt/timer.h",
+    "src/l2_core/interrupt/fault.h",
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/keyboard.h",
+    "src/l2_core/console/console_io.h"
+  ],
+  "src/l2_core/interrupt/descriptors.h": [
+    "src/l1_hal/cpu_control.h"
+  ],
+  "src/l2_core/interrupt/fault.h": [
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/console/log.h",
+    "src/l1_hal/cpu.h"
+  ],
+  "src/l2_core/interrupt/timer.h": [
+    "src/l1_hal/pit.h",
+    "src/l2_core/process/scheduler.h",
+    "src/l1_hal/cpu.h"
+  ],
+  "src/l2_core/console/log.h": [
+    "src/l2_core/console.h",
+    "src/l1_hal/vga_hw.h",
+    "src/l1_hal/serial.h",
+    "src/l1_hal/cpu_control.h"
+  ],
+  "src/l2_core/console/console_io.h": [
+    "src/l2_core/console.h",
+    "src/l2_core/keyboard.h",
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/process/wait_queue.h"
+  ],
+  "src/l2_core/storage/block.h": [
+    "src/l1_hal/ata.h",
+    "src/l2_core/sync/lock.h"
+  ],
+  "src/l2_core/storage/btree.h": [
+    "src/l2_core/storage/block.h"
+  ],
+  "src/l2_core/storage/inode.h": [
+    "src/l2_core/storage/block.h"
+  ],
+  "src/l2_core/storage/directory.h": [
+    "src/l2_core/storage/inode.h",
+    "src/l2_core/storage/btree.h",
+    "src/l2_core/storage/block.h"
+  ],
+  "src/l2_core/storage/fs_core.h": [
+    "src/l2_core/storage/directory.h",
+    "src/l2_core/storage/inode.h",
+    "src/l2_core/storage/btree.h",
+    "src/l2_core/storage/block.h",
+    "src/l2_core/sync/lock.h"
+  ],
+  "src/l2_core/storage/fd.h": [
+    "src/l2_core/storage/fs_core.h",
+    "src/l2_core/sync/lock.h"
+  ],
+  "src/l2_core/ipc/ipc_objects.h": [
+    "src/l2_core/sync/lock.h"
+  ],
+  "src/l2_core/ipc/message_queue.h": [
+    "src/l2_core/ipc/ipc_objects.h",
+    "src/l2_core/sync/lock.h",
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/process/wait_queue.h"
+  ],
+  "src/l2_core/ipc/shared_memory.h": [
+    "src/l2_core/ipc/ipc_objects.h",
+    "src/l2_core/memory/paging.h",
+    "src/l2_core/sync/lock.h"
+  ],
+  "src/l3_services/memory_access.h": [
+    "src/l2_core/memory/paging.h",
+    "src/l2_core/process/pcb.h",
+    "src/l2_core/process/scheduler.h"
+  ],
+  "src/l3_services/console_service.h": [
+    "src/l2_core/console/console_io.h",
+    "src/l2_core/console.h",
+    "src/l2_core/process/pcb.h"
+  ],
+  "src/l3_services/fs_service.h": [
+    "src/l2_core/storage/fd.h",
+    "src/l2_core/storage/fs_core.h",
+    "src/l3_services/console_service.h"
+  ],
+  "src/l3_services/process_loader.h": [
+    "src/l3_services/fs_service.h",
+    "src/l2_core/memory/paging.h",
+    "src/l2_core/memory/physical_layout.h",
+    "src/l2_core/process/context_switch.h"
+  ],
+  "src/l3_services/process_service.h": [
+    "src/l3_services/process_loader.h",
+    "src/l3_services/console_service.h",
+    "src/l2_core/process/pcb.h",
+    "src/l2_core/memory/paging.h",
+    "src/l2_core/memory/physical_layout.h",
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/storage/fd.h",
+    "src/l2_core/process/exit_record.h",
+    "src/l2_core/process/context_switch.h",
+    "src/l2_core/interrupt/timer.h"
+  ],
+  "src/l3_services/ipc_service.h": [
+    "src/l2_core/ipc/message_queue.h",
+    "src/l2_core/ipc/shared_memory.h",
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/process/pcb.h"
+  ],
+  "src/l3_services/reaper.h": [
+    "src/l3_services/fs_service.h",
+    "src/l3_services/ipc_service.h",
+    "src/l3_services/console_service.h",
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/process/pcb.h",
+    "src/l2_core/memory/paging.h",
+    "src/l2_core/memory/physical_layout.h",
+    "src/l2_core/process/exit_record.h",
+    "src/l3_services/process_loader.h"
+  ],
+  "src/l3_services/kernel_main_target.h": [
+    "src/l2_core/memory/physical_layout.h",
+    "src/l2_core/interrupt/descriptors.h",
+    "src/l2_core/interrupt/interrupt_control.h",
+    "src/l2_core/memory/paging.h",
+    "src/l2_core/sync/lock.h",
+    "src/l2_core/memory/heap.h",
+    "src/l2_core/interrupt/timer.h",
+    "src/l2_core/process/pcb.h",
+    "src/l2_core/process/scheduler.h",
+    "src/l2_core/process/wait_queue.h",
+    "src/l2_core/process/exit_record.h",
+    "src/l2_core/console/console_io.h",
+    "src/l2_core/console/log.h",
+    "src/l2_core/storage/block.h",
+    "src/l2_core/ipc/ipc_objects.h",
+    "src/l2_core/ipc/shared_memory.h",
+    "src/l3_services/process_service.h",
+    "src/l3_services/console_service.h",
+    "src/l3_services/fs_service.h",
+    "src/l3_services/reaper.h"
+  ],
+  "src/l4_syscall/syscall.h": [
+    "src/l3_services/memory_access.h",
+    "src/l3_services/process_service.h",
+    "src/l3_services/fs_service.h",
+    "src/l3_services/console_service.h",
+    "src/l3_services/ipc_service.h"
+  ],
+  "user/include/toyos_syscall.h": [],
+  "user/include/toyos_runtime.h": [
+    "user/include/toyos_syscall.h"
+  ],
+  "user/include/toyos_shell.h": [
+    "user/include/toyos_runtime.h",
+    "user/include/toyos_syscall.h"
+  ],
+  "src/l1_hal/cpu.h": [],
+  "src/l1_hal/port_io.h": [],
+  "src/l1_hal/pic.h": [
+    "src/l1_hal/port_io.h"
+  ],
+  "src/l1_hal/atomic.h": [],
+  "src/l1_hal/vga_hw.h": [
+    "src/l1_hal/port_io.h"
+  ],
+  "src/l2_core/console.h": [
+    "src/l1_hal/vga_hw.h"
+  ],
+  "src/l2_core/keyboard.h": [
+    "src/l1_hal/port_io.h",
+    "src/l1_hal/atomic.h"
+  ],
+  "src/l2_core/interrupts.h": [
+    "src/l1_hal/cpu.h",
+    "src/l1_hal/pic.h"
+  ],
+  "src/l3_services/shell.h": [
+    "src/l2_core/console.h"
+  ]
+}

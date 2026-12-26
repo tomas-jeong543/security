@@ -6,6 +6,8 @@ ToyOS is a personal learning project that starts with a BIOS boot sector and pro
 
 ## Current design (v0.4)
 
+- [Integrated API contracts and target skeleton](docs/INTERFACES_v0.4.md): interface-first candidate headers and fail-closed TODO sources; baseline image unchanged. Run `make check-interfaces` before migration.
+
 - [Software Requirements Specification (Korean)](docs/SRS_v0.4.md): scope, functional and nonfunctional requirements, use cases and acceptance criteria.
 - [Architecture & Design Specification (Korean)](docs/AD_v0.4.md): five-layer subsystem architecture, memory map, scheduler, synchronization, syscall ABI, file system and IPC, including cross-subsystem collaboration.
 - [Detailed Design (Korean, draft)](docs/DD_v0.4.md): approved common interface contracts and the component design roadmap.
