@@ -1,113 +1,88 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2050" height="1150" viewBox="0 0 2050 1150" role="img" aria-labelledby="title desc">
-<title id="title">ToyOS v0.4 — Boot and initialization architecture</title><desc id="desc">BIOS, stage 1, stage 2, kernel entry and phased Kernel Main initialization; protected mode, memory map/loaded image and initialization dependencies.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1040" viewBox="0 0 1540 1040" role="img">
+<title>부팅과 커널 초기화 — 책임 경계와 준비 조건</title><desc>부팅 경로는 한 번 실행된다. Kernel Main은 이후 컴포넌트의 초기화를 조정할 뿐, 일반 런타임 API의 계층 규칙을 바꾸지 않는다.</desc>
 <defs>
-<marker id="api" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#246aab"/></marker>
-<marker id="owns" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#17765c"/></marker>
-<marker id="event" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ad570b"/></marker>
-<marker id="boot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7950a0"/></marker>
-<marker id="ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#61738b"/></marker>
-</defs><g font-family="DejaVu Sans, Arial, sans-serif">
-<rect x="0" y="0" width="2050" height="1150" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
-<text x="42" y="44" font-size="34" font-weight="700" text-anchor="start" fill="#182d40">ToyOS v0.4 — Boot and initialization architecture</text>
-<text x="42" y="76" font-size="20" font-weight="400" text-anchor="start" fill="#51677a">One-time control transfer is separate from the runtime layer DAG. Approved Boot DD target; Kernel Main phase dependencies remain architecture-level.</text>
-<path d="M 48 108 L 92 108" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
-<text x="104" y="113" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Control handoff / CPU boundary</text>
-<path d="M 523 108 L 567 108" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
-<text x="579" y="113" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Public initialization operation</text>
-<path d="M 993 108 L 1037 108" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
-<text x="1049" y="113" font-size="16" font-weight="600" text-anchor="start" fill="#51677a">Boot data / dependency</text>
-<rect x="30" y="145" width="1990" height="200" rx="13" fill="#f8f3fc" stroke="#b9a2d3" stroke-width="1.7"/>
-<text x="46" y="172" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">BOOTSTRAP · outside the five runtime layers</text>
-<text x="2004" y="172" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">Real Mode → Protected Mode</text>
-<rect x="46" y="230" width="260" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
-<text x="176.0" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">BIOS</text>
-<text x="176.0" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">first boot sector</text>
-<rect x="351" y="230" width="260" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
-<text x="481.0" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">Stage 1</text>
-<text x="481.0" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">load Stage 2</text>
-<rect x="656" y="230" width="400" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
-<text x="856.0" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">Stage 2</text>
-<text x="856.0" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">E820 · EDD · A20 · GDT</text>
-<rect x="1101" y="230" width="370" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
-<text x="1286.0" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Entry</text>
-<text x="1286.0" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">segments / BSS / boot info</text>
-<rect x="1516" y="230" width="485" height="81" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
-<text x="1758.5" y="265.0" font-size="23" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Main (L3)</text>
-<text x="1758.5" y="288.0" font-size="17" font-weight="400" text-anchor="middle" fill="#51677a">coordinates initialization</text>
-<path d="M 306 270 L 351 270" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
-<path d="M 611 270 L 656 270" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
-<path d="M 1056 270 L 1101 270" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
-<path d="M 1471 270 L 1516 270" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
-<text x="1078" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#7950a0">PM</text>
-<rect x="656" y="178" width="400" height="35" rx="5" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
-<text x="856" y="201" font-size="16" font-weight="600" text-anchor="middle" fill="#7950a0">fixed kernel area; split BIOS reads</text>
-<rect x="1101" y="178" width="370" height="35" rx="5" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
-<text x="1286" y="201" font-size="15" font-weight="600" text-anchor="middle" fill="#7950a0">boot data preserved across BSS zero</text>
-<rect x="30" y="380" width="1990" height="148" rx="13" fill="#f0f4f8" stroke="#aebfcd" stroke-width="1.7"/>
-<text x="46" y="407" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">HANDOFF DATA</text>
-<text x="2004" y="407" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">wire layout defined in Boot DD</text>
-<rect x="50" y="430" width="620" height="78" rx="8" fill="#ffffff" stroke="#a7bacb" stroke-width="1.5"/>
-<text x="360.0" y="452.0" font-size="20" font-weight="700" text-anchor="middle" fill="#182d40">Boot information</text>
-<text x="360.0" y="475.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">0x5000 · 4 KiB · E820 20/24 B → 24 B</text>
-<text x="360.0" y="498.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">Kernel validates and copies before release</text>
-<rect x="715" y="430" width="620" height="78" rx="8" fill="#ffffff" stroke="#a7bacb" stroke-width="1.5"/>
-<text x="1025.0" y="452.0" font-size="20" font-weight="700" text-anchor="middle" fill="#182d40">Loaded kernel / memory layout</text>
-<text x="1025.0" y="475.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">LBA 64 · 0x10000 · 256 KiB target</text>
-<text x="1025.0" y="498.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">64-sector reads; CRC32 before PM</text>
-<rect x="1380" y="430" width="620" height="78" rx="8" fill="#ffffff" stroke="#a7bacb" stroke-width="1.5"/>
-<text x="1690.0" y="452.0" font-size="20" font-weight="700" text-anchor="middle" fill="#182d40">Entry postconditions</text>
-<text x="1690.0" y="475.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">protected mode · valid stack · cleared BSS</text>
-<text x="1690.0" y="498.0" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">interrupts not enabled into unready services</text>
-<path d="M 856 311 L 856 369 L 360 369 L 360 430" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
-<path d="M 856 369 L 1025 369 L 1025 430" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
-<circle cx="856" cy="369" r="4.5" fill="#61738b"/>
-<path d="M 1286 311 L 1286 358 L 1690 358 L 1690 430" fill="none" stroke="#61738b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ref)"/>
-<path d="M 2001 270 L 2032 270 L 2032 590 L 2020 590" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
-<rect x="30" y="563" width="1990" height="470" rx="13" fill="#edf5fc" stroke="#a1c1df" stroke-width="1.7"/>
-<text x="46" y="590" font-size="20" font-weight="700" text-anchor="start" fill="#182d40">PHASED EXPLICIT INITIALIZATION · coordinated by Kernel Main</text>
-<text x="2004" y="590" font-size="16" font-weight="400" text-anchor="end" fill="#51677a">phase-level dependencies, NOT exact execution or function signatures</text>
-<rect x="47" y="630" width="464" height="260" rx="11" fill="#ffffff" stroke="#8eafd0" stroke-width="1.6"/>
-<text x="279" y="661" font-size="22" font-weight="700" text-anchor="middle" fill="#182d40">1 · Foundation</text>
-<rect x="64" y="682" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="279.0" y="710.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">CPU/GDT/TSS + minimum diagnostics</text>
-<rect x="64" y="736" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="279.0" y="764.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">IDT / exception gates</text>
-<rect x="64" y="790" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="279.0" y="818.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">E820 / memory constraints</text>
-<text x="279" y="856" font-size="15" font-weight="600" text-anchor="middle" fill="#51677a">Exception handling and safe diagnostics</text>
-<path d="M 511 760 L 543 760" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
-<rect x="543" y="630" width="464" height="260" rx="11" fill="#ffffff" stroke="#8eafd0" stroke-width="1.6"/>
-<text x="775" y="661" font-size="22" font-weight="700" text-anchor="middle" fill="#182d40">2 · Memory &amp; protection</text>
-<rect x="560" y="682" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="775.0" y="710.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Paging / PTM + kernel mappings</text>
-<rect x="560" y="736" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="775.0" y="764.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">guard / CR0.WP</text>
-<rect x="560" y="790" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="775.0" y="818.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Heap and reserved pools</text>
-<text x="775" y="856" font-size="15" font-weight="600" text-anchor="middle" fill="#51677a">Required memory and protection</text>
-<path d="M 1007 760 L 1039 760" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
-<rect x="1039" y="630" width="464" height="260" rx="11" fill="#ffffff" stroke="#8eafd0" stroke-width="1.6"/>
-<text x="1271" y="661" font-size="22" font-weight="700" text-anchor="middle" fill="#182d40">3 · Execution</text>
-<rect x="1056" y="682" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="1271.0" y="710.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">PCB / Kernel stacks / TSS state</text>
-<rect x="1056" y="736" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="1271.0" y="764.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Scheduler / Wait Queue / Locks</text>
-<rect x="1056" y="790" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="1271.0" y="818.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">IRQ / PIT setup and safe enable</text>
-<text x="1271" y="856" font-size="15" font-weight="600" text-anchor="middle" fill="#51677a">Runnable contexts and safe synchronization</text>
-<path d="M 1503 760 L 1535 760" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#api)"/>
-<rect x="1535" y="630" width="464" height="260" rx="11" fill="#ffffff" stroke="#8eafd0" stroke-width="1.6"/>
-<text x="1767" y="661" font-size="22" font-weight="700" text-anchor="middle" fill="#182d40">4 · Services</text>
-<rect x="1552" y="682" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="1767.0" y="710.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">ATA / File System / IPC</text>
-<rect x="1552" y="736" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="1767.0" y="764.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">Syscall gate / dispatcher wiring</text>
-<rect x="1552" y="790" width="430" height="44" rx="8" fill="#ffffff" stroke="#c7d6e4" stroke-width="1.5"/>
-<text x="1767.0" y="818.0" font-size="17" font-weight="700" text-anchor="middle" fill="#182d40">User Shell / foreground handoff</text>
-<text x="1767" y="856" font-size="15" font-weight="600" text-anchor="middle" fill="#51677a">Ready services and validated user entry</text>
-<rect x="47" y="922" width="1948" height="83" rx="8" fill="#fff7ea" stroke="#dfb76c" stroke-width="1.5"/>
-<text x="62" y="950" font-size="20" font-weight="700" text-anchor="start" fill="#8a4a12">Failure/activation gates</text>
-<text x="62" y="978" font-size="17" font-weight="400" text-anchor="start" fill="#182d40">Required initialization fails → diagnose safely and stop. FS damage → existing read-only/refuse-mount policy. Enable each IRQ / user entry only after prerequisites.</text>
-<text x="45" y="1069" font-size="18" font-weight="600" text-anchor="start" fill="#7950a0">Boot composition supplies L4 syscall entry to L2 IDT setup; it is not permission for ordinary L2 → L4 calls.</text>
-<text x="45" y="1102" font-size="17" font-weight="400" text-anchor="start" fill="#51677a">Boot image and separate FS disk remain distinct. Boot DD defines EDD chunking, E820/BootInfo, CRC, failure and entry ABI. Current implementation remains 40 KiB.</text>
-</g></svg>
+<marker id="control" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#7546a3" stroke="#7546a3" stroke-width="1.2"/></marker>
+<marker id="dep" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#2368a1" stroke-width="1.2"/></marker>
+<marker id="data" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#267750" stroke="#267750" stroke-width="1.2"/></marker>
+<marker id="fail" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#b94b48" stroke="#b94b48" stroke-width="1.2"/></marker>
+<marker id="return" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#526675" stroke-width="1.2"/></marker>
+</defs>
+<rect width="1540" height="1040" fill="#ffffff"/>
+<text x="36" y="46" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#18334b">부팅과 커널 초기화 — 책임 경계와 준비 조건</text>
+<text x="36" y="82" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526675">부팅 경로는 한 번 실행된다. Kernel Main은 이후 컴포넌트의 초기화를 조정할 뿐, 일반 런타임 API의 계층 규칙을 바꾸지 않는다.</text>
+<path d="M36 112 L84 112" fill="none" stroke="#7546a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#control)"/>
+<text x="94" y="117" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526675">실행 제어권 인계</text>
+<path d="M351 112 L399 112" fill="none" stroke="#2368a1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#dep)"/>
+<text x="409" y="117" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526675">초기화 의존 (다음 단계 준비)</text>
+<rect x="30" y="150" width="1480" height="255" rx="12" fill="#f8fafc" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="48" y="180" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#18334b">1  부팅 경로 (런타임 5계층 바깥)</text>
+<text x="48" y="205" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526675">Stage 1/2는 Real Mode에서 BIOS 서비스를 사용하고, Stage 2가 32비트 Protected Mode로 전환한다.</text>
+<rect x="50" y="230" width="260" height="105" rx="8" fill="#f3edf9" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="180.0" y="259" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">BIOS</text>
+<text x="180.0" y="284" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">첫 섹터 실행</text>
+<rect x="345" y="230" width="260" height="105" rx="8" fill="#f3edf9" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="475.0" y="259" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">Stage 1</text>
+<text x="475.0" y="284" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">Stage 2 적재</text>
+<rect x="640" y="230" width="260" height="105" rx="8" fill="#f3edf9" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="770.0" y="259" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">Stage 2</text>
+<text x="770.0" y="284" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">E820·커널 CRC32 검사</text>
+<text x="770.0" y="307" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">A20·GDT·스택 준비</text>
+<rect x="935" y="230" width="260" height="105" rx="8" fill="#f3edf9" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="1065.0" y="259" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">Kernel Entry</text>
+<text x="1065.0" y="284" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">레지스터·BSS 초기화</text>
+<text x="1065.0" y="307" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">BootInfo 전달</text>
+<rect x="1230" y="230" width="260" height="105" rx="8" fill="#e9f5ee" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="1360.0" y="259" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">Kernel Main</text>
+<text x="1360.0" y="284" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">BootInfo 검증·복사</text>
+<text x="1360.0" y="307" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">초기화 총괄 (L3)</text>
+<path d="M310 282 L345 282" fill="none" stroke="#7546a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#control)"/>
+<text x="327.5" y="270" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#7546a3" stroke="white" stroke-width="4" paint-order="stroke">0x7C00</text>
+<path d="M605 282 L640 282" fill="none" stroke="#7546a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#control)"/>
+<text x="622.5" y="270" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#7546a3" stroke="white" stroke-width="4" paint-order="stroke">0x7E00</text>
+<path d="M900 282 L935 282" fill="none" stroke="#7546a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#control)"/>
+<text x="917.5" y="270" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#7546a3" stroke="white" stroke-width="4" paint-order="stroke">0x10000</text>
+<path d="M1195 282 L1230 282" fill="none" stroke="#7546a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#control)"/>
+<text x="1212.5" y="270" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#7546a3" stroke="white" stroke-width="4" paint-order="stroke">함수 호출</text>
+<text x="780" y="366" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#7546a3">PM 진입 전: BIOS 서비스 종료  │  PM 진입 후: 인터럽트 차단 유지</text>
+<rect x="30" y="427" width="1480" height="160" rx="12" fill="#f8fafc" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="48" y="457" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#18334b">2  Kernel이 받아야 하는 것</text>
+<rect x="50" y="484" width="440" height="79" rx="8" fill="#e9f5ee" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="270.0" y="513" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">BootInfo (원본 0x5000)</text>
+<text x="270.0" y="538" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">메모리 맵과 부팅 디스크 정보</text>
+<rect x="550" y="484" width="440" height="79" rx="8" fill="#edf5fd" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="770.0" y="513" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">적재·검증 완료 커널</text>
+<text x="770.0" y="538" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">LBA64 / 0x10000 / 최대 256 KiB</text>
+<rect x="1050" y="484" width="440" height="79" rx="8" fill="#f3edf9" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="1270.0" y="513" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">CPU·Stack 상태</text>
+<text x="1270.0" y="538" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">PM, IF=0, SS/ESP, BSS 초기화 완료</text>
+<rect x="30" y="605" width="1480" height="356" rx="12" fill="#f8fafc" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="48" y="635" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#18334b">3  Kernel Main이 조정하는 초기화 — 이후 설계 범위</text>
+<text x="48" y="660" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526675">아래는 요구되는 의존 순서의 개요이며 함수 호출 세부 순서/실제 구현 완료를 뜻하지 않는다.</text>
+<rect x="50" y="695" width="330" height="142" rx="8" fill="#edf5fd" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="215.0" y="724" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">① 최소 기반</text>
+<text x="215.0" y="749" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">세그먼트·권한 전환 (GDT/TSS)</text>
+<text x="215.0" y="772" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">인터럽트·예외 진입 (IDT)</text>
+<text x="215.0" y="795" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">메모리 제약 확인</text>
+<path d="M380 765 L417 765" fill="none" stroke="#2368a1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#dep)"/>
+<rect x="417" y="695" width="330" height="142" rx="8" fill="#edf5fd" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="582.0" y="724" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">② 메모리 보호</text>
+<text x="582.0" y="749" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">주소 변환 (Paging / Page Table)</text>
+<text x="582.0" y="772" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">스택 보호 / 쓰기 보호 (WP)</text>
+<text x="582.0" y="795" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">Heap·예약 Pool</text>
+<path d="M747 765 L784 765" fill="none" stroke="#2368a1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#dep)"/>
+<rect x="784" y="695" width="330" height="142" rx="8" fill="#edf5fd" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="949.0" y="724" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">③ 실행 기반</text>
+<text x="949.0" y="749" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">프로세스 / Scheduler</text>
+<text x="949.0" y="772" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">Lock / Wait Queue</text>
+<text x="949.0" y="795" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">PIC/PIT/IRQ 준비</text>
+<path d="M1114 765 L1151 765" fill="none" stroke="#2368a1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#dep)"/>
+<rect x="1151" y="695" width="330" height="142" rx="8" fill="#edf5fd" stroke="#c4d1dc" stroke-width="1.5"/>
+<text x="1316.0" y="724" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18334b">④ 서비스</text>
+<text x="1316.0" y="749" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">ATA / 파일시스템 / IPC</text>
+<text x="1316.0" y="772" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">시스템 콜 연결</text>
+<text x="1316.0" y="795" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#526675">사용자 Shell / Ring 3</text>
+<rect x="50" y="863" width="1440" height="75" rx="8" fill="#fff5df" stroke="#d9c99f" stroke-width="1.5"/>
+<text x="64" y="888" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#18334b">필수 초기화 실패 → 진단 후 안전 중단. 파일시스템 손상 → 기존 읽기 전용/마운트 거부 정책.</text>
+<text x="64" y="912" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#18334b">IDT·IRQ·사용자 진입은 각 전제조건 충족 이후에만 활성화한다. BootInfo / GDT는 참조 종료 전 회수하지 않는다.</text>
+<text x="35" y="1000" font-family="'Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526675">주의: 기존 구현은 40 KiB 커널 적재. 위 그림은 확정된 v0.4 목표 설계이며 구현·시험 완료 상태가 아니다.</text>
+</svg>

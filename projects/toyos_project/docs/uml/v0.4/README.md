@@ -9,7 +9,7 @@ These are editable design diagrams, not evidence of implemented features. The di
 | Component / layer dependencies | [02](02_component.svg) | [DOT](02_component.dot) |
 | Deployment / images and environment | [03](03_deployment.svg) | [DOT](03_deployment.dot) |
 | Class / memory and process | [04](04_class_memory_process.svg) | [DOT](04_class_memory_process.dot) |
-| Sequence / boot | [05](05_sequence_boot.svg) | [Python specification](render_sequences.py) |
+| Sequence / boot | [05](05_sequence_boot.svg) | [Python specification](render_boot_diagrams.py) |
 | Sequence / scheduler and syscall | [06](06_sequence_schedule_syscall.svg) | [Python specification](render_sequences.py) |
 | Class / storage and IPC | [07](07_class_storage_ipc.svg) | [DOT](07_class_storage_ipc.dot) |
 | Sequence / file read-write | [08](08_sequence_file.svg) | [Python specification](render_sequences.py) |
@@ -17,13 +17,13 @@ These are editable design diagrams, not evidence of implemented features. The di
 | State machine / PCB lifecycle | [10](10_state_process.svg) | [DOT](10_state_process.dot) |
 | Integrated system architecture / cross-subsystem collaboration | [11](11_integrated_architecture.svg) | [Python specification](render_integrated.py) |
 | Resource ownership / reference relationships | [12](12_resource_ownership.svg) | [Python specification](render_integrated.py) |
-| Boot / initialization dependencies | [13](13_boot_initialization_architecture.svg) | [Python specification](render_integrated.py) |
-| Boot component responsibilities | [14](14_boot_components.svg) | [DOT](14_boot_components.dot) |
-| Boot activity / failure gates | [15](15_boot_activity.svg) | [DOT](15_boot_activity.dot) |
-| Boot disk image / physical memory | [16](16_boot_memory.svg) | [DOT](16_boot_memory.dot) |
-| Boot data layout / ownership | [17](17_boot_data.svg) | [DOT](17_boot_data.dot) |
+| Boot / initialization dependencies | [13](13_boot_initialization_architecture.svg) | [Python specification](render_boot_diagrams.py) |
+| Boot component responsibilities | [14](14_boot_components.svg) | [Python specification](render_boot_diagrams.py) |
+| Boot activity / failure gates | [15](15_boot_activity.svg) | [Python specification](render_boot_diagrams.py) |
+| Boot disk image / physical memory | [16](16_boot_memory.svg) | [Python specification](render_boot_diagrams.py) |
+| Boot data layout / ownership | [17](17_boot_data.svg) | [Python specification](render_boot_diagrams.py) |
 
-Boot diagrams 05, 13–17 use the approved [Bootloader DD](../../DD_BOOTLOADER_v0.4.md), not the old 40KiB implementation. Diagram 05 also retains the planned downstream user launch sequence.
+Boot diagrams 05, 13–17 use the approved [Bootloader DD](../../DD_BOOTLOADER_v0.4.md), not the old 40KiB implementation. Start with 14 (responsibilities), then 16 (disk/RAM), 17 (data contracts), 05 (time-ordered interactions), 15 (decisions/retries), and 13 (downstream initialization). Each boot diagram includes Korean explanations and its own arrow legend. Diagram 05 focuses on the boot handoff; downstream initialization and user launch are represented in diagram 13. The source generator for 14–17 replaces the previous DOT files.
 
 Render on WSL with Graphviz + Python 3:
 
@@ -32,8 +32,9 @@ cd projects/toyos_project/docs/uml/v0.4
 for f in *.dot; do dot -Tsvg "$f" -o "${f%.dot}.svg"; done
 python3 render_sequences.py
 python3 render_integrated.py
+python3 render_boot_diagrams.py
 ```
 
-The integrated-architecture generator writes all three standalone SVG views (11–13) without third-party Python dependencies. Use the original SVGs to zoom into component-level labels.
+The boot generator writes six standalone SVGs (05, 13–17) without third-party Python dependencies. The integrated and sequence generators delegate their boot views to it; other diagrams are unchanged. Use the original SVGs to zoom into component-level labels.
 
 The conceptual class diagrams denote C structs and function/interface responsibilities, not C++ classes or concrete ABI layout. Data/composition relationships are conceptual; AD states exact ownership/lock rules. Some sequences combine alternative paths (e.g. read/write; message/SHM) and show the ordering contract, not implementation code.

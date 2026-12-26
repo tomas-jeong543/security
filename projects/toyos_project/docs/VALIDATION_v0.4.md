@@ -40,3 +40,9 @@
 - 기존 40KiB(80 sectors) 구현을 보존하고 승인한 256KiB 목표, LBA63 header, E820 20/24B→24B 및 BootInfo 복사, 최대 5회 읽기 시도, 전체 raw CRC32 Real Mode 검증, Stage2/Entry 책임을 Bootloader DD와 결정 이력에 기록. 다른 컴포넌트 요구사항·ABI는 변경하지 않음.
 - DD/AD/README/UML 인덱스를 갱신. UML 05/11/13 갱신 및 14–17 추가. DOT/Python source, SVG 및 문서 링크 정적 검사를 수행; 실제 코드, build, runtime/QEMU 및 WSL 작업 트리 검증은 NOT RUN.
 - 510B Stage1 크기, E820 호환, CRC32, A20 alias test, 주소 충돌 및 C/NASM ABI는 구현 단계의 검증 게이트. 이 기록은 구현 완료를 주장하지 않는다.
+
+## 2026-12-26 — Bootloader DD 및 UML 가독성 개편
+
+- 신규 독자를 위한 용어·읽기 순서, 컴포넌트 책임/관계 구분 및 E820 범위 확인·EDD 분할·CRC32 전체 검증·A20 예시를 DD에 추가. 기존 승인 설계 계약과 구현 범위 유지.
+- 05 및 13–17의 SVG를 공통 Python 원본으로 재생성하고 XML 파싱 및 Inkscape PNG 시각 검토 수행. 기존 06/08/09/11/12 재생성 결과가 이전 Git blob과 동일함을 확인. 14–17 DOT 원본은 공통 Python 원본으로 대체.
+- DD 및 UML 인덱스의 대상 파일 존재 확인. 초심자 대상 이해도 측정은 별도 시행하지 않음. 실제 OS 코드, Makefile, CI 설정 변경 없음; build/boot/runtime/QEMU 테스트는 이 문서 개편에서 실행하지 않음.

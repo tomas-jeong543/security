@@ -349,49 +349,8 @@ def ownership():
 
 
 def boot():
-    a=SVG(2050,1150,"ToyOS v0.4 — Boot and initialization architecture",
-          "One-time control transfer is separate from the runtime layer DAG. Approved Boot DD target; Kernel Main phase dependencies remain architecture-level.",
-          "BIOS, stage 1, stage 2, kernel entry and phased Kernel Main initialization; protected mode, memory map/loaded image and initialization dependencies.")
-    a.legend(48,108,[("boot","Control handoff / CPU boundary",475),("api","Public initialization operation",470),("ref","Boot data / dependency",425)])
-    a.band(30,145,1990,200,"BOOTSTRAP · outside the five runtime layers",("#f8f3fc","#b9a2d3"),"Real Mode → Protected Mode")
-    nodes=[(46,230,260,"BIOS",("first boot sector",)),(351,230,260,"Stage 1",("load Stage 2",)),(656,230,400,"Stage 2",("E820 · EDD · A20 · GDT",)),(1101,230,370,"Kernel Entry",("segments / BSS / boot info",)),(1516,230,485,"Kernel Main (L3)",("coordinates initialization",))]
-    for x,y,w,t,lines in nodes:a.node(x,y,w,81,t,lines,"#b9a2d3",size=23,small=17)
-    for (x,y,w,_,_), (nx,ny,nw,_,_) in zip(nodes,nodes[1:]):
-        a.arrow([(x+w,y+40),(nx,ny+40)],"boot")
-    a.label(1078,219,"PM","boot",16)
-    a.rect(656,178,400,35,WHITE,"#b9a2d3",5)
-    a.text(856,201,"fixed kernel area; split BIOS reads",16,"600",BOOT)
-    a.rect(1101,178,370,35,WHITE,"#b9a2d3",5)
-    a.text(1286,201,"boot data preserved across BSS zero",15,"600",BOOT)
-    a.band(30,380,1990,148,"HANDOFF DATA",("#f0f4f8","#aebfcd"),"wire layout defined in Boot DD")
-    a.node(50,430,620,78,"Boot information",("0x5000 · 4 KiB · E820 20/24 B → 24 B","Kernel validates and copies before release"),"#a7bacb",size=20,small=16)
-    a.node(715,430,620,78,"Loaded kernel / memory layout",("LBA 64 · 0x10000 · 256 KiB target","64-sector reads; CRC32 before PM"),"#a7bacb",size=20,small=16)
-    a.node(1380,430,620,78,"Entry postconditions",("protected mode · valid stack · cleared BSS","interrupts not enabled into unready services"),"#a7bacb",size=20,small=16)
-    a.arrow([(856,311),(856,369),(360,369),(360,430)],"ref")
-    a.arrow([(856,369),(1025,369),(1025,430)],"ref")
-    a.dot(856,369,"ref")
-    a.arrow([(1286,311),(1286,358),(1690,358),(1690,430)],"ref")
-    a.arrow([(2001,270),(2032,270),(2032,590),(2020,590)],"boot")
-    a.band(30,563,1990,470,"PHASED EXPLICIT INITIALIZATION · coordinated by Kernel Main",L3,"phase-level dependencies, NOT exact execution or function signatures")
-    phase=[
-        ("1 · Foundation",("CPU/GDT/TSS + minimum diagnostics","IDT / exception gates","E820 / memory constraints"),"Exception handling and safe diagnostics"),
-        ("2 · Memory & protection",("Paging / PTM + kernel mappings","guard / CR0.WP","Heap and reserved pools"),"Required memory and protection"),
-        ("3 · Execution",("PCB / Kernel stacks / TSS state","Scheduler / Wait Queue / Locks","IRQ / PIT setup and safe enable"),"Runnable contexts and safe synchronization"),
-        ("4 · Services",("ATA / File System / IPC","Syscall gate / dispatcher wiring","User Shell / foreground handoff"),"Ready services and validated user entry"),
-    ]
-    for i,(title,lines,foot) in enumerate(phase):
-        x=47+i*496
-        a.rect(x,630,464,260,WHITE,"#8eafd0",11,1.6)
-        a.text(x+232,661,title,22,"700")
-        for j,l in enumerate(lines): a.node(x+17,682+j*54,430,44,l,(),"#c7d6e4",size=17)
-        a.text(x+232,856,foot,15,"600",MUTED)
-        if i<3:a.arrow([(x+464,760),(x+496,760)],"api")
-    a.rect(47,922,1948,83,"#fff7ea","#dfb76c",8)
-    a.text(62,950,"Failure/activation gates",20,"700","#8a4a12","start")
-    a.text(62,978,"Required initialization fails → diagnose safely and stop. FS damage → existing read-only/refuse-mount policy. Enable each IRQ / user entry only after prerequisites.",17,"400",INK,"start")
-    a.text(45,1069,"Boot composition supplies L4 syscall entry to L2 IDT setup; it is not permission for ordinary L2 → L4 calls.",18,"600",BOOT,"start")
-    a.text(45,1102,"Boot image and separate FS disk remain distinct. Boot DD defines EDD chunking, E820/BootInfo, CRC, failure and entry ABI. Current implementation remains 40 KiB.",17,"400",MUTED,"start")
-    a.save("13_boot_initialization_architecture.svg")
+    from render_boot_diagrams import initialization
+    initialization()
 
 
 if __name__ == "__main__":

@@ -6,26 +6,6 @@ from xml.sax.saxutils import escape
 # (sender, receiver, label, kind); self steps are rendered as local calls.
 # Dotted arrows represent returns or asynchronous events, not synchronous dependencies.
 SPECS = {
-"05_sequence_boot": (
-    "Boot, initialization and user launch",
-    ["BIOS / stage 1", "Stage 2 loader", "Kernel entry", "Kernel Main / services", "L2 core / HAL", "User program"],
-    [(0,1,"Load stage 2 + header (EDD)", "call"),
-     (1,1,"Read E820 20/24B; validate ranges", "self"),
-     (1,1,"Header; 8 × 64-sector reads", "self"),
-     (1,1,"CRC32 raw bytes (Real Mode)", "self"),
-     (1,1,"A20 + verify; GDT / PM / stack", "self"),
-     (1,2,"jump 0x10000; IF=0", "call"),
-     (2,2,"Set segments/DF/EBP; zero BSS", "self"),
-     (2,3,"kernel_main(BootInfo*)", "call"),
-     (3,3,"Validate + copy BootInfo", "self"),
-     (3,4,"Init GDT/TSS, IDT / DF path", "call"),
-     (3,4,"Init PD/PT; enable PG and WP", "call"),
-     (4,3,"OK, or diagnose and halt", "return"),
-     (3,4,"Heap / pools, PIC/PIT, IRQ enable", "call"),
-     (3,4,"Mount FS; load user image", "call"),
-     (3,4,"Build synthetic user frame / READY", "call"),
-     (4,5,"CR3 + ESP0; iret to Ring 3", "call")],
-    "Any required validation / CRC / A20 / init failure → VGA diagnostic / safe halt; see Activity 15."),
 "06_sequence_schedule_syscall": (
     "Syscall, blocking and safe-point context switch",
     ["User A", "L4 dispatcher", "L3 service", "Lock / Wait Queue", "Scheduler + HAL", "User B"],
@@ -128,3 +108,6 @@ def draw(name, spec):
 
 if __name__=="__main__":
     for name,spec in SPECS.items(): draw(name,spec)
+
+    from render_boot_diagrams import sequence
+    sequence()
