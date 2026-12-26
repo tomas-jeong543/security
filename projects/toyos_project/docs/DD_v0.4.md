@@ -306,8 +306,8 @@ BlockResult block_write(BlockId id, const void *buffer, size_t length);
 | 순서 | 컴포넌트 설계 | 상태 |
 |---|---|---|
 | 0 | 공통 인터페이스 규약 | 확정 |
-| 1 | Bootloader / Kernel Entry / 메모리 배치 | 다음 |
-| 2 | HAL | 예정 |
+| 1 | [Bootloader / Kernel Entry / 메모리 배치](DD_BOOTLOADER_v0.4.md) | 상세 설계 완료 · 구현 검증 전 |
+| 2 | HAL | 다음 |
 | 3 | Interrupt / Exception | 예정 |
 | 4 | Paging / PTM | 예정 |
 | 5 | PCB / Scheduler / Context Switch | 예정 |

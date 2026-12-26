@@ -18,6 +18,12 @@ These are editable design diagrams, not evidence of implemented features. The di
 | Integrated system architecture / cross-subsystem collaboration | [11](11_integrated_architecture.svg) | [Python specification](render_integrated.py) |
 | Resource ownership / reference relationships | [12](12_resource_ownership.svg) | [Python specification](render_integrated.py) |
 | Boot / initialization dependencies | [13](13_boot_initialization_architecture.svg) | [Python specification](render_integrated.py) |
+| Boot component responsibilities | [14](14_boot_components.svg) | [DOT](14_boot_components.dot) |
+| Boot activity / failure gates | [15](15_boot_activity.svg) | [DOT](15_boot_activity.dot) |
+| Boot disk image / physical memory | [16](16_boot_memory.svg) | [DOT](16_boot_memory.dot) |
+| Boot data layout / ownership | [17](17_boot_data.svg) | [DOT](17_boot_data.dot) |
+
+Boot diagrams 05, 13–17 use the approved [Bootloader DD](../../DD_BOOTLOADER_v0.4.md), not the old 40KiB implementation. Diagram 05 also retains the planned downstream user launch sequence.
 
 Render on WSL with Graphviz + Python 3:
 

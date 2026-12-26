@@ -58,7 +58,7 @@ PCB, PTM, Kernel Heap Allocator, Block Manager, IPC Object Manager, Lock Manager
 
 [부팅 및 초기화 구조도 원본 SVG](uml/v0.4/13_boot_initialization_architecture.svg)
 
-BIOS → Stage 1 → Stage 2 → Kernel Entry가 일회성 부팅 경로다. Kernel Main(L3)은 필수 기반, Memory 및 보호, 실행 기반, 서비스 준비를 명시적으로 조정한다. 각 단계는 초기화 전제 조건의 대표적 구분이지 확정된 함수 호출 순서가 아니다. L4 syscall entry 주소를 L2 IDT 초기화에 제공하는 부팅 연결 설정은 런타임 역방향 호출을 의미하지 않는다. E820/EDD 세부 처리, 메모리 배치, 정확한 초기화 및 실패 계약은 Bootloader/Kernel Main DD에서 구체화한다(AD §2, DD-C17).
+BIOS → Stage 1 → Stage 2 → Kernel Entry가 일회성 부팅 경로다. Kernel Main(L3)은 필수 기반, Memory 및 보호, 실행 기반, 서비스 준비를 명시적으로 조정한다. 각 단계는 초기화 전제 조건의 대표적 구분이지 확정된 함수 호출 순서가 아니다. L4 syscall entry 주소를 L2 IDT 초기화에 제공하는 부팅 연결 설정은 런타임 역방향 호출을 의미하지 않는다. Bootloader/E820/EDD, 부팅 메모리 및 실패 계약은 [Bootloader DD](DD_BOOTLOADER_v0.4.md)에서 구체화했다. Kernel Main의 전체 초기화 순서는 해당 DD에서 구체화한다(DD-C17).
 
 ### 0.2 주요 용어와 문서 읽는 방법
 
@@ -151,15 +151,15 @@ BIOS → Stage 1 → Stage 2 → Kernel Entry가 일회성 부팅 경로다. Ker
 
 **선택 이유(CV-01):** 고정 상한 확대와 Stage 2의 분할 읽기는 동적 크기 해석 Bootloader보다 단순하고 기존 이미지 포맷을 유지하면서 성장할 여유를 준다.
 
-구현 기본값 제안은 raw kernel 상한 256KiB(512 sectors), 기존 적재 주소 0x10000/LBA64 유지다. 실제 상한은 구현 검증으로 결정한다. 64KiB DMA/버퍼 경계 및 BIOS EDD 범위 안에서 읽기(예: 64 sectors씩), read 실패 감지, 빌드 상한 및 linker ASSERT로 kernel end/guard 검증이 필요하다. 기존 boot 32KiB + kernel 40KiB는 현재 코드 계약이며 이 새 상한은 아직 구현되지 않았다.
+확정 목표는 raw kernel 상한 256KiB(512 sectors), 기존 적재 주소 0x10000/LBA64 유지, Stage 2의 64-sector 분할 읽기(블록당 총 최대 5회, reset 없음)다. LBA63은 검증용 헤더, BootInfo는 0x5000~0x5FFF, E820 20/24B 입력은 24B로 통일한다. 전체 적재 후 Real Mode에서 실제 raw binary 크기만 CRC32 검증하고 A20 확인, PM 진입으로 진행한다. 현 코드의 boot 32KiB + kernel 40KiB는 아직 변경되지 않았다. 상세 범위·wire layout·실패 계약은 [Bootloader DD](DD_BOOTLOADER_v0.4.md)에 정의한다.
 
 ![부팅 시퀀스](uml/v0.4/05_sequence_boot.svg)
 
 | 단계 | 동작 | 이유 |
 |---|---|---|
 | 1 | BIOS → Stage 1 → Stage 2 | 첫 섹터 공간이 작으므로 확장된 로더 적재 |
-| 2 | E820 검증, EDD 분할 읽기, A20 활성화 | EBDA/BIOS 예약 영역을 피하고 1MiB 이상 메모리를 안전하게 사용 |
-| 3 | GDT, protected mode, Kernel Entry | 32bit C 커널 실행; 초기 Ring 0 Stack과 BSS zero |
+| 2 | E820 검증, EDD 분할 읽기, CRC32 검증, A20 활성화 및 확인 | EBDA/BIOS 예약 영역을 피하고 1MiB 이상 메모리를 안전하게 사용 |
+| 3 | GDT, protected mode, Kernel Entry | Stage 2가 SS/ESP 설정, Entry가 BSS zero 및 BootInfo 인계 |
 | 4 | GDT/TSS 및 IDT/예외 gate | Paging/권한 전환 전에 예외 처리 기반 준비 |
 | 5 | Paging 및 CR0.PG → kernel RO/WP | 프로세스 메모리의 격리 및 커널 보호 |
 | 6 | Heap/Pool, IRQ/PIT, 초기 Kernel Shell | 불완전한 자원에 인터럽트가 접근하지 않도록 초기화 |
@@ -175,8 +175,10 @@ Ring 3 이전에 TSS(Task State Segment)의 ESP0/SS0와 DPL3(Descriptor Privileg
 
 | 물리 범위 [start,end) | 용도/조건 |
 |---|---|
-| 0x7C00–0xFC00 | 기존 bootloader/stage2 및 잔존 GDT, 실제 참조 페이지 보존 |
-| 0x10000–0x50000 | raw kernel 상한 256KiB (새 목표); .text/.rodata/.data 실제 끝은 linker 산정 |
+| 0x5000–0x6000 | 독립 BootInfo 4KiB, Kernel 내부 복사 완료 후 회수 가능 |
+| 0x6000–0x7C00 | Real Mode scratch/stack (세부 분리 Bootloader DD) |
+| 0x7C00–0xFC00 | bootloader/stage2 및 LBA63 헤더(0xFA00), 잔존 GDT 실제 참조 페이지 보존 |
+| 0x10000–0x50000 | raw kernel 상한 256KiB (확정 목표); .text/.rodata/.data 실제 끝은 linker 산정 |
 | kernel file end–0x8B000 | .bss/기타 초기 정적 영역; guard 이전 종료 보장, 큰 배열은 상위 NOLOAD로 이동 |
 | 0x8B000–0x8C000 | 초기 kernel stack guard 미매핑 |
 | 0x8C000–0x90000 | 초기 kernel stack 16KiB |
@@ -187,7 +189,7 @@ Ring 3 이전에 TSS(Task State Segment)의 ESP0/SS0와 DPL3(Descriptor Privileg
 | 0x400000–0xC00000 | private user physical arenas 8 × 1MiB |
 | 0xC00000–0xC40000 | Shared Memory Pool 256KiB, 64 × 4KiB |
 
-이 배치에서 사용자 arena 8MiB와 1MiB 커널 Heap, 관리 Pool 등은 파일 이미지에 저장할 데이터가 아니라 런타임 RAM이다. 따라서 .paging, 대형 구조, heap/arena는 NOLOAD 또는 명시적 예약 영역으로 관리한다. BSS zero 이전에 boot memory map buffer를 보존하고 다른 객체와 겹치지 않을 위치를 stage2/링커로 확정한다.
+이 배치에서 사용자 arena 8MiB와 1MiB 커널 Heap, 관리 Pool 등은 파일 이미지에 저장할 데이터가 아니라 런타임 RAM이다. 따라서 .paging, 대형 구조, heap/arena는 NOLOAD 또는 명시적 예약 영역으로 관리한다. BootInfo 0x5000~0x5FFF에는 BSS zero가 닿지 않으며, Kernel Main에서 static copy를 검증·완료한 뒤 원본 예약 해제가 가능하다.
 
 필요한 페이지에만 identity mapping을 설정한다. ROM/EBDA/MMIO를 임의 RAM으로 취급하지 않는다. Guard는 모든 주소 공간의 해당 Kernel Stack에서 미매핑이며 supervisor alias로 우회 매핑하지 않는다. 초기 stack과 DF TSS/stack은 공통 Kernel mapping에 존재한다. DF TSS는 검증된 kernel directory의 CR3를 사용하며 일반 allocator/lock에 의존하지 않는다.
 

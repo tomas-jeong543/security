@@ -127,9 +127,9 @@ def integrated():
     a.node(1792,178,174,58,"BIOS",(), "#b9a2d3",size=18)
     a.node(2010,178,337,58,"Bootloader stages 1–2",(), "#b9a2d3",size=18)
     a.arrow([(1966,207),(2010,207)],"boot")
-    a.node(1792,252,555,58,"E820 · EDD · A20 · GDT",("prepare memory map + load kernel",), "#b9a2d3",size=18)
+    a.node(1792,252,555,58,"E820 · EDD · CRC32 · A20 · GDT",("validate map, image, A20; set stack",), "#b9a2d3",size=18)
     a.arrow([(2178,236),(2178,252)],"boot")
-    a.node(1792,326,555,58,"Kernel Entry",("stack / BSS / boot info handoff",), "#b9a2d3",size=18)
+    a.node(1792,326,555,58,"Kernel Entry",("segments / BSS / boot info handoff",), "#b9a2d3",size=18)
     a.arrow([(2070,310),(2070,326)],"boot")
 
     X=[50+390*i for i in range(6)]
@@ -350,11 +350,11 @@ def ownership():
 
 def boot():
     a=SVG(2050,1150,"ToyOS v0.4 — Boot and initialization architecture",
-          "One-time control transfer is separate from the runtime layer DAG. Existing approved boot targets; exact address/entry contracts remain for DD.",
+          "One-time control transfer is separate from the runtime layer DAG. Approved Boot DD target; Kernel Main phase dependencies remain architecture-level.",
           "BIOS, stage 1, stage 2, kernel entry and phased Kernel Main initialization; protected mode, memory map/loaded image and initialization dependencies.")
     a.legend(48,108,[("boot","Control handoff / CPU boundary",475),("api","Public initialization operation",470),("ref","Boot data / dependency",425)])
     a.band(30,145,1990,200,"BOOTSTRAP · outside the five runtime layers",("#f8f3fc","#b9a2d3"),"Real Mode → Protected Mode")
-    nodes=[(46,230,260,"BIOS",("first boot sector",)),(351,230,260,"Stage 1",("load Stage 2",)),(656,230,400,"Stage 2",("E820 · EDD · A20 · GDT",)),(1101,230,370,"Kernel Entry",("stack / BSS / boot info",)),(1516,230,485,"Kernel Main (L3)",("coordinates initialization",))]
+    nodes=[(46,230,260,"BIOS",("first boot sector",)),(351,230,260,"Stage 1",("load Stage 2",)),(656,230,400,"Stage 2",("E820 · EDD · A20 · GDT",)),(1101,230,370,"Kernel Entry",("segments / BSS / boot info",)),(1516,230,485,"Kernel Main (L3)",("coordinates initialization",))]
     for x,y,w,t,lines in nodes:a.node(x,y,w,81,t,lines,"#b9a2d3",size=23,small=17)
     for (x,y,w,_,_), (nx,ny,nw,_,_) in zip(nodes,nodes[1:]):
         a.arrow([(x+w,y+40),(nx,ny+40)],"boot")
@@ -363,9 +363,9 @@ def boot():
     a.text(856,201,"fixed kernel area; split BIOS reads",16,"600",BOOT)
     a.rect(1101,178,370,35,WHITE,"#b9a2d3",5)
     a.text(1286,201,"boot data preserved across BSS zero",15,"600",BOOT)
-    a.band(30,380,1990,148,"HANDOFF DATA",("#f0f4f8","#aebfcd"),"wire layout finalized in DD")
-    a.node(50,430,620,78,"Boot information",("E820 usable/reserved map · boot disk identity","validated handoff; final wire layout in Boot DD"),"#a7bacb",size=20,small=16)
-    a.node(715,430,620,78,"Loaded kernel / memory layout",("LBA 64 · load at 0x10000 (existing contract)","expanded ceiling / map bounds verified before activation"),"#a7bacb",size=20,small=16)
+    a.band(30,380,1990,148,"HANDOFF DATA",("#f0f4f8","#aebfcd"),"wire layout defined in Boot DD")
+    a.node(50,430,620,78,"Boot information",("0x5000 · 4 KiB · E820 20/24 B → 24 B","Kernel validates and copies before release"),"#a7bacb",size=20,small=16)
+    a.node(715,430,620,78,"Loaded kernel / memory layout",("LBA 64 · 0x10000 · 256 KiB target","64-sector reads; CRC32 before PM"),"#a7bacb",size=20,small=16)
     a.node(1380,430,620,78,"Entry postconditions",("protected mode · valid stack · cleared BSS","interrupts not enabled into unready services"),"#a7bacb",size=20,small=16)
     a.arrow([(856,311),(856,369),(360,369),(360,430)],"ref")
     a.arrow([(856,369),(1025,369),(1025,430)],"ref")
@@ -390,7 +390,7 @@ def boot():
     a.text(62,950,"Failure/activation gates",20,"700","#8a4a12","start")
     a.text(62,978,"Required initialization fails → diagnose safely and stop. FS damage → existing read-only/refuse-mount policy. Enable each IRQ / user entry only after prerequisites.",17,"400",INK,"start")
     a.text(45,1069,"Boot composition supplies L4 syscall entry to L2 IDT setup; it is not permission for ordinary L2 → L4 calls.",18,"600",BOOT,"start")
-    a.text(45,1102,"Boot image and separate FS disk remain distinct. BootLoader DD will finalize EDD chunking, E820 buffer placement, error paths, and load-size/Linker contracts.",17,"400",MUTED,"start")
+    a.text(45,1102,"Boot image and separate FS disk remain distinct. Boot DD defines EDD chunking, E820/BootInfo, CRC, failure and entry ABI. Current implementation remains 40 KiB.",17,"400",MUTED,"start")
     a.save("13_boot_initialization_architecture.svg")
 
 

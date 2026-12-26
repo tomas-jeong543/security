@@ -93,7 +93,7 @@ SD-28~39는 사용자가 추천안 일괄 채택. 200Hz/300ms/64MiB는 원 선�
 
 | ID | 선택 | 해결 방향 |
 |---|:---:|---|
-| CV-01 | B | 고정 커널 적재 상한 확대와 BIOS 분할 읽기; 실제 상한 256KiB는 AD의 구현 기본값 |
+| CV-01 | B | 고정 커널 적재 상한 확대와 BIOS 분할 읽기; 256KiB 상한·64-sector chunk는 12/24 이후 확정 (Bootloader DD) |
 | CV-02 | B | 32MiB 기준 정적 배치, E820 검증 |
 | CV-03 | C | kernel code/rodata 및 user code 권한 구분, CR0.WP, NX 비지원 명시 |
 | CV-04 | B | off-stack 실행 자원 회수 및 종료 기록 분리 |
@@ -125,8 +125,39 @@ SD-28~39는 사용자가 추천안 일괄 채택. 200Hz/300ms/64MiB는 원 선�
 | I-01 | 유지 | enum 기반 error; syscall 공통 음수 오류 별도 |
 | I-02 | 확장 | Kernel Main/boot composition 초기화, 새 서비스 순서 추가 |
 
-구현 세부 기본값(256KiB 상한, 구체 주소, heap size-class, inode record stride, cache 8 blocks, SHM object descriptor 16, exit record 16, syscall numbering/wire fields)은 AD에 표시함. 신규 사용자 선택으로 오인하지 않으며 코드 작성 전 해당 모듈에서 검증/확정한다. 현재 계획 문서의 검토/시각화는 수행했지만 kernel 구현/부팅 검증은 별도 작업이다.
+다른 컴포넌트의 구현 세부 기본값(구체 주소, heap size-class, inode record stride, cache 8 blocks, SHM object descriptor 16, exit record 16, syscall numbering/wire fields)은 AD에 표시함. 신규 사용자 선택으로 오인하지 않으며 코드 작성 전 해당 모듈에서 검증/확정한다. 현재 계획 문서의 검토/시각화는 수행했지만 kernel 구현/부팅 검증은 별도 작업이다.
 
 ## 공통 상세 설계 규약 (2026-12-24)
 
 [DD v0.4 §7](DD_v0.4.md#7-설계-결정-추적-및-정합성-검토)에 DD-C01~C24의 결정 상태와 근거를 정리했다. 공통 규약 21개는 확정했고, 객체 상태 전이(C18), C/NASM 세부 호출 규약(C23), System Call 번호·wire layout(C24)은 기존 AD의 결정을 유지하면서 개별 컴포넌트 DD에서 구체화한다. SRS 및 AD의 기존 승인 사항은 변경하지 않았다.
+
+## Bootloader 상세 설계 결정 (2026-12-24~26)
+
+[Bootloader DD](DD_BOOTLOADER_v0.4.md) 참조. 당시 대화의 6개 핵심 결정 및 추가 10개 선택은 중복 항목을 재결정하지 않고 아래 실제 선택/정책으로 추적한다. 현재 40KiB 구현과 확정된 256KiB 목표를 분리한다.
+
+| 기존 항목 | 선택/확정 내용 |
+|---|---|
+| BL-01 | B: 고정 주소 통합 BootInfo |
+| BL-02 | A: 64섹터(32KiB) 분할 EDD 읽기; 최대 512섹터, LBA64/0x10000 유지 |
+| BL-03 | B: E820 원본 순서/데이터 보존, 다중 연속 Usable 범위와 reserved 중첩 검증 |
+| BL-04-1 | A: BootInfo 독립 4KiB [0x5000,0x6000) |
+| BL-04-2 | B: Makefile 공통 상수 단일 관리 |
+| BL-06-1 | B: 단순화 12B header + 128×24B, Magic/Version/Count/Drive |
+| BL-05-3 | B: Stage2 SS/ESP/A20/GDT/PM/IF; Entry DS/ES/FS/GS/EBP/DF/BSS, 중복 제거 |
+| BL-07-1 | B: 블록당 총 최대 5회 읽기 시도, BIOS reset 없음 |
+| BL-07-2 | C: CRC32; 12/26 최종 결정은 전체 적재 완료 후 실제 raw binary 한 번 검증(헤더/padding/BSS 제외), 적재 중 증분 계산 방안 대체 |
+
+| 12/26 일괄 선택 번호 | 확정 결과 |
+|---|---|
+| 1-B | Fast A20 + 활성화 검증, 실패 중단 |
+| 2-A | GDT 빌드 검증만, 임시 GDT Kernel 교체 후 참조 종료 |
+| 3-B | E820/BootInfo Kernel 내부 복사, 원본 예약 해제 가능 |
+| 4-B (A에서 수정) | BIOS 20B/24B 입력 지원, 24B 내부 구조 유지 |
+| 5-B | 실패 원인별 오류 코드 |
+| 6-B | 주요 단계 + 오류 VGA 출력 |
+| 7-B | 기능별 함수 분리 |
+| 8-B | 기본 4B 내부 정렬, wire/하드웨어 조건 우선 |
+| 9-B | 헤더를 마지막 boot 예약 섹터(LBA63)에 배치, kernel LBA64 유지 |
+| 10-A | Real Mode에서 전체 raw CRC32 검증한 뒤 PM 전환 |
+
+기존 6개 핵심 항목과 위 일괄 선택의 정책 모두 확정. 구체 Magic/오류 번호/scratch 후보 주소/함수 이름은 DD의 구현 기본값이며, 실제 build/boot 검증에서 충돌 발생 시 변경을 기록한다. 구현 및 테스트는 별도 작업.

@@ -1,0 +1,30 @@
+digraph BootComponents {
+graph [rankdir=TB, bgcolor=white, pad=.25, nodesep=.45, ranksep=.7, fontname="DejaVu Sans", label="ToyOS v0.4 — Boot component responsibilities",labelloc=t,fontsize=22];
+node [shape=component,style=filled,fillcolor="#edf4fb",color="#507291",fontname="DejaVu Sans",fontsize=13,margin=".18,.12"];
+edge [color="#56718a",fontname="DejaVu Sans",fontsize=11];
+bios [label="BIOS\nINT 13h / INT 15h"];
+s1 [label="Stage 1\nEDD check · load Stage 2"];
+subgraph cluster_s2 {
+label="Stage 2  |  Real Mode → Protected Mode"; color="#a28ac1"; style=rounded; fontsize=16; fontname="DejaVu Sans";
+main [label="Stage 2 coordinator"];
+e820 [label="E820 collector\n20 / 24 B → 24 B"];
+range [label="Range validator"];
+edd [label="EDD reader\n64 sectors / 5 tries"];
+img [label="Header validator\nCRC32 after load"];
+a20 [label="A20 + GDT\nPM / SS / ESP"];
+diag [label="VGA diagnostics\nBootError / halt",fillcolor="#ffefdb"];
+main -> {e820 range edd img a20 diag};
+{rank=same;e820 range edd}
+{rank=same;img a20 diag}
+e820 -> img [style=invis]; range -> a20 [style=invis]; edd -> diag [style=invis];
+}
+entry [label="Kernel Entry\nSegments / DF / EBP\nBSS zero / cdecl"];
+kernel [label="Kernel Main (L3)\nImport BootInfo → own copy\nGDT/TSS / IDT / initialization",fillcolor="#eaf5ed"];
+info [shape=note,label="BootInfo @ 0x5000\n3084 B in 4 KiB",fillcolor="#eaf5ed"];
+bios -> s1 [label="DL / control",color="#7950a0"];
+s1 -> main [label="jump 0x7E00",color="#7950a0"];
+a20 -> entry [label="jump 0x10000\nIF=0",color="#7950a0"];
+entry -> kernel [label="kernel_main(info)",color="#7950a0"];
+e820 -> info [label="write"];
+info -> kernel [label="validate & copy",style=dashed];
+}

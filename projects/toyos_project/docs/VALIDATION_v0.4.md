@@ -33,3 +33,10 @@
 - AD의 테스트 목록(TC-01~30), 단계별 완료 기준, 내부 설계 시나리오와 검증 연결을 별도 Test Plan으로 이동. SRS의 FR/NFR/UC 본문 및 수용 기준, 기존 TC ID·기대 결과·검증 방식은 유지. SRS 검증 링크만 변경. 구현 정책과 실제 CI는 변경하지 않았다.
 - 약어의 원어, 한국어 뜻과 ToyOS 맥락을 설명하는 용어집 및 상호 링크 추가. AD 주요 약어를 풀어 설명하고 통합 구조도의 대표 흐름을 해설했다.
 - SVG XML/재생성, 내부 링크/TC 및 IS 추적, SRS 요구사항 표의 동일성 등 정적 문서 검사 수행. 커널 소스·workflow는 변경하지 않았고 신규 OS 기능의 runtime 시험은 미실행.
+
+
+## 2026-12-26 — Bootloader 상세 설계 정리
+
+- 기존 40KiB(80 sectors) 구현을 보존하고 승인한 256KiB 목표, LBA63 header, E820 20/24B→24B 및 BootInfo 복사, 최대 5회 읽기 시도, 전체 raw CRC32 Real Mode 검증, Stage2/Entry 책임을 Bootloader DD와 결정 이력에 기록. 다른 컴포넌트 요구사항·ABI는 변경하지 않음.
+- DD/AD/README/UML 인덱스를 갱신. UML 05/11/13 갱신 및 14–17 추가. DOT/Python source, SVG 및 문서 링크 정적 검사를 수행; 실제 코드, build, runtime/QEMU 및 WSL 작업 트리 검증은 NOT RUN.
+- 510B Stage1 크기, E820 호환, CRC32, A20 alias test, 주소 충돌 및 C/NASM ABI는 구현 단계의 검증 게이트. 이 기록은 구현 완료를 주장하지 않는다.

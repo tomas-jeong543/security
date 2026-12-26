@@ -66,12 +66,12 @@
 <text x="2178.5" y="213.0" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Bootloader stages 1–2</text>
 <path d="M 1966 207 L 2010 207" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
 <rect x="1792" y="252" width="555" height="58" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
-<text x="2069.5" y="275.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">E820 · EDD · A20 · GDT</text>
-<text x="2069.5" y="298.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">prepare memory map + load kernel</text>
+<text x="2069.5" y="275.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">E820 · EDD · CRC32 · A20 · GDT</text>
+<text x="2069.5" y="298.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">validate map, image, A20; set stack</text>
 <path d="M 2178 236 L 2178 252" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
 <rect x="1792" y="326" width="555" height="58" rx="8" fill="#ffffff" stroke="#b9a2d3" stroke-width="1.5"/>
 <text x="2069.5" y="349.5" font-size="18" font-weight="700" text-anchor="middle" fill="#182d40">Kernel Entry</text>
-<text x="2069.5" y="372.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">stack / BSS / boot info handoff</text>
+<text x="2069.5" y="372.5" font-size="16" font-weight="400" text-anchor="middle" fill="#51677a">segments / BSS / boot info handoff</text>
 <path d="M 2070 310 L 2070 326" fill="none" stroke="#7950a0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6" marker-end="url(#boot)"/>
 <path d="M 1325 383 L 1325 420 L 230 420" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M 1325 420 L 1790 420" fill="none" stroke="#246aab" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>

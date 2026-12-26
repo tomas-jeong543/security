@@ -1,0 +1,31 @@
+digraph Activity {
+graph [rankdir=TB,bgcolor=white,pad=.25,nodesep=.35,ranksep=.42,fontname="DejaVu Sans",label="ToyOS v0.4 — Boot activity and failure gates",labelloc=t,fontsize=22];
+node [shape=box,style="rounded,filled",fillcolor="#edf4fb",color="#537895",fontname="DejaVu Sans",fontsize=12,margin=".18,.10"];
+edge [color="#56718a",fontname="DejaVu Sans",fontsize=10];
+start [shape=circle,label="",width=.22,fixedsize=true,fillcolor="#264e68"];
+s1 [label="Stage 1: initialize Real Mode, save DL\nEDD support check, load LBA 1–63"];
+ok1 [shape=diamond,label="EDD / stage 2\nread OK?"];
+map [label="Stage 2: collect E820 (20/24 B)\nvalidate ranges / publish BootInfo"];
+ok2 [shape=diamond,label="Map / ranges /\nheader valid?"];
+header [label="Validate header (LBA63), raw size"];
+load [label="Read next 64-sector block"];
+try [shape=diamond,label="Read OK?"];
+retry [shape=diamond,label="Attempts < 5?"];
+advance [label="Advance LBA / PA, remaining -= count"];
+more [shape=diamond,label="More blocks?"];
+crc [label="Read actual raw bytes once in Real Mode\ncompute CRC32"];
+ok3 [shape=diamond,label="CRC matches?"];
+a20 [label="Fast A20 + alias test\nrestore scratch bytes"];
+ok4 [shape=diamond,label="A20 enabled?"];
+pm [label="CLI · LGDT · CR0.PE · far jump\nSS / ESP → 0x90000"];
+entry [label="Kernel Entry: DS/ES/FS/GS, EBP/DF\nBSS zero → kernel_main(info)"];
+copy [label="Kernel validates and copies BootInfo\nthen proceeds with planned initialization",fillcolor="#eaf5ed"];
+fail [label="Cause-specific VGA error\nCLI / HLT loop",fillcolor="#fde8e5",color="#b85e52"];
+start -> s1 -> ok1; ok1 -> map [label="yes"]; ok1 -> fail [label="no",color="#b85e52"];
+map -> header -> ok2; ok2 -> load [label="yes"]; ok2 -> fail [label="no",color="#b85e52"];
+load -> try; try -> advance [label="yes"]; try -> retry [label="no"];
+retry -> load [label="yes: same DAP",constraint=false]; retry -> fail [label="no",color="#b85e52"];
+advance -> more; more -> load [label="yes",constraint=false]; more -> crc [label="no"];
+crc -> ok3; ok3 -> a20 [label="yes"]; ok3 -> fail [label="no",color="#b85e52"];
+a20 -> ok4; ok4 -> pm [label="yes"]; ok4 -> fail [label="no",color="#b85e52"]; pm -> entry -> copy;
+}

@@ -2,13 +2,14 @@
 
 ToyOS is a personal learning project that starts with a BIOS boot sector and progresses through a freestanding C kernel, paging, protected user programs, scheduling, storage and IPC.
 
-**Status (2026-12-24):** Bootloader, kernel entry, VGA text output, IRQ1, keyboard queue and kernel shell are present in the repository; the validated pre-v0.4 baseline refactoring (PR #3) is merged into main. The v0.4 documents describe the next implementation target, not completed features. Common detailed-design contracts are approved; component DD remains planned.
+**Status (2026-12-26):** Bootloader, kernel entry, VGA text output, IRQ1, keyboard queue and kernel shell are present in the repository; the validated pre-v0.4 baseline refactoring (PR #3) is merged into main. The v0.4 documents describe the next implementation target, not completed features. Common detailed-design contracts and Bootloader/Kernel Entry DD are approved; HAL DD is next.
 
 ## Current design (v0.4)
 
 - [Software Requirements Specification (Korean)](docs/SRS_v0.4.md): scope, functional and nonfunctional requirements, use cases and acceptance criteria.
 - [Architecture & Design Specification (Korean)](docs/AD_v0.4.md): five-layer subsystem architecture, memory map, scheduler, synchronization, syscall ABI, file system and IPC, including cross-subsystem collaboration.
 - [Detailed Design (Korean, draft)](docs/DD_v0.4.md): approved common interface contracts and the component design roadmap.
+- [Bootloader / Kernel Entry Detailed Design (Korean)](docs/DD_BOOTLOADER_v0.4.md): approved target layout, EDD/E820, CRC32, A20, handoff ABI and diagrams; implementation pending.
 - [Test Plan (Korean)](docs/TEST_PLAN_v0.4.md): verification cases (TC-01–30), acceptance tracking, and planned implementation gates.
 - [Glossary (Korean)](docs/GLOSSARY_v0.4.md): terminology, acronyms and their meaning in ToyOS.
 - [Design decision trace (Korean)](docs/DECISIONS_v0.4.md): approved KD, SD and C&C decisions; superseded v0.3 policies and implementation defaults.
@@ -37,7 +38,7 @@ make rebuild
 qemu-system-x86_64 -drive format=raw,file=os12.img
 ```
 
-**Current code contract:** 32KiB bootloader + 80-sector (40KiB) kernel = 72KiB boot image. v0.4 specifies a larger chunked loader and separate FS disk as future changes; do not interpret that target as the current build contract. Always rebuild before QEMU. The actual WSL tree was not compared byte-for-byte.
+**Current code contract:** 32KiB bootloader + 80-sector (40KiB) kernel = 72KiB boot image. v0.4 specifies the approved 256KiB kernel ceiling (32KiB boot + 256KiB kernel target), 64-sector chunked loader and separate FS disk as future changes; do not interpret that target as the current build contract. Always rebuild before QEMU. The actual WSL tree was not compared byte-for-byte.
 
 Baseline refactoring (before v0.4 detailed design): the bootloader no longer contains the superseded assembly console/shell/IRQ implementation; the 32KiB/80-sector disk contract is unchanged. The kernel shell owns both the input buffer and editing cursor. The keyboard queue still retains 63 unread bytes and drops new bytes when full; the next accepted byte resets transient Shift/extended-prefix state after a gap (lost events cannot be reconstructed, and the known Caps Lock toggle is retained).
 
