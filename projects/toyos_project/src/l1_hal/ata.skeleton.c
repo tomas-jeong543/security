@@ -12,7 +12,7 @@ AtaResult ata_probe(AtaDevice device, AtaInfo *out)
     return ATA_NOT_IMPLEMENTED;
 }
 
-AtaResult ata_read(AtaDevice device, uint32_t lba, uint16_t sectors, void *buffer, uint32_t buffer_bytes, uint16_t *done)
+AtaResult ata_read(AtaDevice device, SectorId lba, SectorCount sectors, void *buffer, ByteCount buffer_bytes, SectorCount *done)
 {
     (void)device;
     (void)lba;
@@ -24,7 +24,7 @@ AtaResult ata_read(AtaDevice device, uint32_t lba, uint16_t sectors, void *buffe
     return ATA_NOT_IMPLEMENTED;
 }
 
-AtaResult ata_write(AtaDevice device, uint32_t lba, uint16_t sectors, const void *buffer, uint32_t buffer_bytes, uint16_t *done)
+AtaResult ata_write(AtaDevice device, SectorId lba, SectorCount sectors, const void *buffer, ByteCount buffer_bytes, SectorCount *done)
 {
     (void)device;
     (void)lba;

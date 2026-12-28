@@ -10,7 +10,7 @@ HeapResult heap_init(void)
     return HEAP_NOT_IMPLEMENTED;
 }
 
-HeapResult kmalloc(size_t bytes, void **out)
+HeapResult kmalloc(ByteCount bytes, void **out)
 {
     (void)bytes;
     (void)out;

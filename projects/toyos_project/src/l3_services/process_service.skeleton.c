@@ -10,14 +10,14 @@ ProcessServiceResult process_service_init(void)
     return PROCESS_SERVICE_NOT_IMPLEMENTED;
 }
 
-ProcessServiceResult process_current(ServicePid *out)
+ProcessServiceResult process_current(ProcessId *out)
 {
     (void)out;
     /* TODO(PROCESS_SERVICE): process_current — Process; current live user identity. */
     return PROCESS_SERVICE_NOT_IMPLEMENTED;
 }
 
-ProcessServiceResult process_spawn(ServicePid caller, const char *path, uint32_t path_length, const char *const *argv, uint32_t argc, uint8_t foreground, ServicePid *out)
+ProcessServiceResult process_spawn(ProcessId caller, const char *path, ByteCount path_length, const char *const *argv, EntryCount argc, uint8_t foreground, ProcessId *out)
 {
     (void)caller;
     (void)path;
@@ -30,7 +30,7 @@ ProcessServiceResult process_spawn(ServicePid caller, const char *path, uint32_t
     return PROCESS_SERVICE_NOT_IMPLEMENTED;
 }
 
-ProcessServiceResult process_exit(ServicePid caller, int32_t code)
+ProcessServiceResult process_exit(ProcessId caller, int32_t code)
 {
     (void)caller;
     (void)code;
@@ -38,7 +38,7 @@ ProcessServiceResult process_exit(ServicePid caller, int32_t code)
     return PROCESS_SERVICE_NOT_IMPLEMENTED;
 }
 
-ProcessServiceResult process_wait_pid(ServicePid caller, ServicePid child, ServiceMode mode, int32_t *code)
+ProcessServiceResult process_wait_pid(ProcessId caller, ProcessId child, ServiceMode mode, int32_t *code)
 {
     (void)caller;
     (void)child;
@@ -54,21 +54,21 @@ ProcessServiceResult process_yield(void)
     return PROCESS_SERVICE_NOT_IMPLEMENTED;
 }
 
-ProcessServiceResult process_sleep(uint32_t ticks)
+ProcessServiceResult process_sleep(TickDuration ticks)
 {
     (void)ticks;
     /* TODO(PROCESS_SERVICE): process_sleep — Process, validated duration and wake deadline. */
     return PROCESS_SERVICE_NOT_IMPLEMENTED;
 }
 
-ProcessServiceResult process_get_ticks(uint64_t *out)
+ProcessServiceResult process_get_ticks(TickCount *out)
 {
     (void)out;
     /* TODO(PROCESS_SERVICE): process_get_ticks — Value snapshot of timer; ABI wrapper narrows or copies as defined. */
     return PROCESS_SERVICE_NOT_IMPLEMENTED;
 }
 
-ProcessServiceResult process_ps(ServiceProcessInfo *out, uint32_t capacity, uint32_t *count)
+ProcessServiceResult process_ps(ServiceProcessInfo *out, EntryCount capacity, EntryCount *count)
 {
     (void)out;
     (void)capacity;

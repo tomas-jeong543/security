@@ -3,16 +3,10 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 
 /* Value IDs are not pointers; validate authority and liveness through owner APIs.
  * No wire-format promise: syscall and disk formats are separate. */
-typedef uint32_t ProcessId;
-typedef uint32_t PhysAddr;
-typedef uint32_t VirtAddr;
-typedef uint32_t BlockId;
-typedef uint32_t InodeId;
-typedef uint32_t IpcId;
-typedef uint32_t FileDescriptor;
 typedef struct AddressSpace AddressSpace;
 typedef struct Pcb Pcb;
 typedef struct KernelLock KernelLock;

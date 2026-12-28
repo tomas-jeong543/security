@@ -10,7 +10,7 @@ LogResult log_init(void)
     return LOG_NOT_IMPLEMENTED;
 }
 
-LogResult log_write(LogLevel level, const char *module, const char *text, uint32_t length)
+LogResult log_write(LogLevel level, const char *module, const char *text, ByteCount length)
 {
     (void)level;
     (void)module;
@@ -20,7 +20,7 @@ LogResult log_write(LogLevel level, const char *module, const char *text, uint32
     return LOG_NOT_IMPLEMENTED;
 }
 
-void log_emergency(const char *text, uint32_t length)
+void log_emergency(const char *text, ByteCount length)
 {
     (void)text;
     (void)length;

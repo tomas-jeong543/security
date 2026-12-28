@@ -4,7 +4,7 @@
  * Unimplemented results preserve all supplied outputs; direct operations trap.
  * This file is checked separately and NEVER linked into the baseline image. */
 
-MemAccessResult memory_check_user(UserVa va, uint32_t length, uint8_t writable)
+MemAccessResult memory_check_user(VirtAddr va, ByteCount length, uint8_t writable)
 {
     (void)va;
     (void)length;
@@ -13,7 +13,7 @@ MemAccessResult memory_check_user(UserVa va, uint32_t length, uint8_t writable)
     return MEM_ACCESS_NOT_IMPLEMENTED;
 }
 
-MemAccessResult memory_copy_in(void *kernel_dst, UserVa user_src, uint32_t length)
+MemAccessResult memory_copy_in(void *kernel_dst, VirtAddr user_src, ByteCount length)
 {
     (void)kernel_dst;
     (void)user_src;
@@ -22,7 +22,7 @@ MemAccessResult memory_copy_in(void *kernel_dst, UserVa user_src, uint32_t lengt
     return MEM_ACCESS_NOT_IMPLEMENTED;
 }
 
-MemAccessResult memory_copy_out(UserVa user_dst, const void *kernel_src, uint32_t length)
+MemAccessResult memory_copy_out(VirtAddr user_dst, const void *kernel_src, ByteCount length)
 {
     (void)user_dst;
     (void)kernel_src;
@@ -31,7 +31,7 @@ MemAccessResult memory_copy_out(UserVa user_dst, const void *kernel_src, uint32_
     return MEM_ACCESS_NOT_IMPLEMENTED;
 }
 
-MemAccessResult memory_copy_string(char *kernel_dst, uint32_t capacity, UserVa user_src, uint32_t *length)
+MemAccessResult memory_copy_string(char *kernel_dst, ByteCount capacity, VirtAddr user_src, ByteCount *length)
 {
     (void)kernel_dst;
     (void)capacity;

@@ -4,7 +4,7 @@
  * Unimplemented results preserve all supplied outputs; direct operations trap.
  * This file is checked separately and NEVER linked into the baseline image. */
 
-DirResult dir_lookup(InodeId directory, const char *name, uint32_t length, InodeId *out)
+DirResult dir_lookup(InodeId directory, const char *name, ByteCount length, InodeId *out)
 {
     (void)directory;
     (void)name;
@@ -14,7 +14,7 @@ DirResult dir_lookup(InodeId directory, const char *name, uint32_t length, Inode
     return DIR_NOT_IMPLEMENTED;
 }
 
-DirResult dir_insert(InodeId directory, const char *name, uint32_t length, InodeId child)
+DirResult dir_insert(InodeId directory, const char *name, ByteCount length, InodeId child)
 {
     (void)directory;
     (void)name;
@@ -24,7 +24,7 @@ DirResult dir_insert(InodeId directory, const char *name, uint32_t length, Inode
     return DIR_NOT_IMPLEMENTED;
 }
 
-DirResult dir_remove(InodeId directory, const char *name, uint32_t length, InodeId *removed)
+DirResult dir_remove(InodeId directory, const char *name, ByteCount length, InodeId *removed)
 {
     (void)directory;
     (void)name;
@@ -34,7 +34,7 @@ DirResult dir_remove(InodeId directory, const char *name, uint32_t length, Inode
     return DIR_NOT_IMPLEMENTED;
 }
 
-DirResult dir_list(InodeId directory, uint32_t start, DirEntry *out, uint32_t capacity, uint32_t *count)
+DirResult dir_list(InodeId directory, uint32_t start, DirEntry *out, EntryCount capacity, EntryCount *count)
 {
     (void)directory;
     (void)start;

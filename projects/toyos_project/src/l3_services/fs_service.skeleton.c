@@ -10,7 +10,7 @@ FsResult fs_mount(void)
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_create(ServicePid caller, const char *path, uint32_t length)
+FsResult fs_create(ProcessId caller, const char *path, ByteCount length)
 {
     (void)caller;
     (void)path;
@@ -19,7 +19,7 @@ FsResult fs_create(ServicePid caller, const char *path, uint32_t length)
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_mkdir(ServicePid caller, const char *path, uint32_t length)
+FsResult fs_mkdir(ProcessId caller, const char *path, ByteCount length)
 {
     (void)caller;
     (void)path;
@@ -28,7 +28,7 @@ FsResult fs_mkdir(ServicePid caller, const char *path, uint32_t length)
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_delete(ServicePid caller, const char *path, uint32_t length)
+FsResult fs_delete(ProcessId caller, const char *path, ByteCount length)
 {
     (void)caller;
     (void)path;
@@ -37,7 +37,7 @@ FsResult fs_delete(ServicePid caller, const char *path, uint32_t length)
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_open(ServicePid caller, const char *path, uint32_t length, uint32_t flags, ServiceFd *out)
+FsResult fs_open(ProcessId caller, const char *path, ByteCount length, uint32_t flags, FileDescriptor *out)
 {
     (void)caller;
     (void)path;
@@ -48,7 +48,7 @@ FsResult fs_open(ServicePid caller, const char *path, uint32_t length, uint32_t 
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_close(ServicePid caller, ServiceFd fd)
+FsResult fs_close(ProcessId caller, FileDescriptor fd)
 {
     (void)caller;
     (void)fd;
@@ -56,7 +56,7 @@ FsResult fs_close(ServicePid caller, ServiceFd fd)
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_read(ServicePid caller, ServiceFd fd, void *kernel_buffer, uint32_t capacity, uint32_t *done)
+FsResult fs_read(ProcessId caller, FileDescriptor fd, void *kernel_buffer, ByteCount capacity, ByteCount *done)
 {
     (void)caller;
     (void)fd;
@@ -67,7 +67,7 @@ FsResult fs_read(ServicePid caller, ServiceFd fd, void *kernel_buffer, uint32_t 
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_write(ServicePid caller, ServiceFd fd, const void *kernel_buffer, uint32_t length, uint32_t *done)
+FsResult fs_write(ProcessId caller, FileDescriptor fd, const void *kernel_buffer, ByteCount length, ByteCount *done)
 {
     (void)caller;
     (void)fd;
@@ -78,7 +78,7 @@ FsResult fs_write(ServicePid caller, ServiceFd fd, const void *kernel_buffer, ui
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_seek(ServicePid caller, ServiceFd fd, int32_t offset, uint8_t whence, uint32_t *position)
+FsResult fs_seek(ProcessId caller, FileDescriptor fd, SeekDelta offset, uint8_t whence, ByteOffset *position)
 {
     (void)caller;
     (void)fd;
@@ -89,7 +89,7 @@ FsResult fs_seek(ServicePid caller, ServiceFd fd, int32_t offset, uint8_t whence
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_stat(ServicePid caller, const char *path, uint32_t length, ServiceFileInfo *out)
+FsResult fs_stat(ProcessId caller, const char *path, ByteCount length, ServiceFileInfo *out)
 {
     (void)caller;
     (void)path;
@@ -99,7 +99,7 @@ FsResult fs_stat(ServicePid caller, const char *path, uint32_t length, ServiceFi
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_listdir(ServicePid caller, const char *path, uint32_t length, uint32_t start, ServiceDirEntry *out, uint32_t capacity, uint32_t *count)
+FsResult fs_listdir(ProcessId caller, const char *path, ByteCount length, uint32_t start, ServiceDirEntry *out, EntryCount capacity, EntryCount *count)
 {
     (void)caller;
     (void)path;
@@ -112,14 +112,14 @@ FsResult fs_listdir(ServicePid caller, const char *path, uint32_t length, uint32
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_cleanup_process(ServicePid pid)
+FsResult fs_cleanup_process(ProcessId pid)
 {
     (void)pid;
     /* TODO(FS): fs_cleanup_process — Reaper; release all FD references before PCB. */
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_image_open(const char *path, uint32_t length, FsImageReader **out)
+FsResult fs_image_open(const char *path, ByteCount length, FsImageReader **out)
 {
     (void)path;
     (void)length;
@@ -128,7 +128,7 @@ FsResult fs_image_open(const char *path, uint32_t length, FsImageReader **out)
     return FS_NOT_IMPLEMENTED;
 }
 
-FsResult fs_image_read(FsImageReader *reader, uint32_t offset, void *buffer, uint32_t capacity, uint32_t *done)
+FsResult fs_image_read(FsImageReader *reader, ByteOffset offset, void *buffer, ByteCount capacity, ByteCount *done)
 {
     (void)reader;
     (void)offset;

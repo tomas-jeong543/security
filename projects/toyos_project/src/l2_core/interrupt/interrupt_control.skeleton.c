@@ -10,7 +10,7 @@ InterruptResult interrupts_init_early(void)
     return INTERRUPT_NOT_IMPLEMENTED;
 }
 
-InterruptResult interrupts_register_syscall(uint32_t entry_address)
+InterruptResult interrupts_register_syscall(VirtAddr entry_address)
 {
     (void)entry_address;
     /* TODO(INTERRUPT): interrupts_register_syscall — Boot composition only, DPL3 int 0x80 gate; no L4 C dependency. */

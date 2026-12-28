@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/core_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Own inode slots/bitmap and records, provide value snapshots; raw disk layout deferred.
@@ -20,7 +21,7 @@ typedef enum {
 } InodeResult;
 
 typedef enum { INODE_REGULAR=1, INODE_DIRECTORY=2 } InodeKind;
-typedef struct { InodeId id; InodeKind kind; uint32_t size; BlockId tree_root; } InodeInfo;
+typedef struct { InodeId id; InodeKind kind; ByteCount size; BlockId tree_root; } InodeInfo;
 /* Mount, validate format and initialize 64-slot inode manager. */
 InodeResult inode_init(void);
 /* Process; reserve unpublished inode under internal metadata lock. */

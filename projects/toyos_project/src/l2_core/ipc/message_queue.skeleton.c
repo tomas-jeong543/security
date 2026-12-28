@@ -12,7 +12,7 @@ MsgResult msg_create(ProcessId owner, IpcId *out)
     return MSG_NOT_IMPLEMENTED;
 }
 
-MsgResult msg_send(ProcessId sender, IpcId queue, const void *kernel_data, uint32_t length)
+MsgResult msg_send(ProcessId sender, IpcId queue, const void *kernel_data, ByteCount length)
 {
     (void)sender;
     (void)queue;
@@ -22,7 +22,7 @@ MsgResult msg_send(ProcessId sender, IpcId queue, const void *kernel_data, uint3
     return MSG_NOT_IMPLEMENTED;
 }
 
-MsgResult msg_try_send(ProcessId sender, IpcId queue, const void *kernel_data, uint32_t length)
+MsgResult msg_try_send(ProcessId sender, IpcId queue, const void *kernel_data, ByteCount length)
 {
     (void)sender;
     (void)queue;
@@ -32,7 +32,7 @@ MsgResult msg_try_send(ProcessId sender, IpcId queue, const void *kernel_data, u
     return MSG_NOT_IMPLEMENTED;
 }
 
-MsgResult msg_receive(ProcessId receiver, IpcId queue, void *kernel_data, uint32_t capacity, uint32_t *length)
+MsgResult msg_receive(ProcessId receiver, IpcId queue, void *kernel_data, ByteCount capacity, ByteCount *length)
 {
     (void)receiver;
     (void)queue;
@@ -43,7 +43,7 @@ MsgResult msg_receive(ProcessId receiver, IpcId queue, void *kernel_data, uint32
     return MSG_NOT_IMPLEMENTED;
 }
 
-MsgResult msg_try_receive(ProcessId receiver, IpcId queue, void *kernel_data, uint32_t capacity, uint32_t *length)
+MsgResult msg_try_receive(ProcessId receiver, IpcId queue, void *kernel_data, ByteCount capacity, ByteCount *length)
 {
     (void)receiver;
     (void)queue;

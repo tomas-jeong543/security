@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/core_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Public paging facade; sole API for callers outside paging/PTM; no raw PTE access.
@@ -45,11 +46,11 @@ PagingResult paging_release_empty(AddressSpace *space, VirtAddr va);
 /* Snapshot only; never grant lifetime or permission by itself. */
 PagingResult paging_lookup(const AddressSpace *space, VirtAddr va, PhysAddr *pa, uint32_t *flags);
 /* Walk whole user range; check overflow, both PDE/PTE U/S and write permission. */
-PagingResult paging_validate_user(const AddressSpace *space, VirtAddr va, uint32_t length, CoreAccess access);
+PagingResult paging_validate_user(const AddressSpace *space, VirtAddr va, ByteCount length, CoreAccess access);
 /* Process; validate and protect mapping lifetime through copy; no IRQ wait. */
-PagingResult paging_copy_from_user(AddressSpace *space, void *dst, VirtAddr src, uint32_t length);
+PagingResult paging_copy_from_user(AddressSpace *space, void *dst, VirtAddr src, ByteCount length);
 /* Revalidate and stabilize entire range at actual copy-out; no partial output on ordinary failure. */
-PagingResult paging_copy_to_user(AddressSpace *space, VirtAddr dst, const void *src, uint32_t length);
+PagingResult paging_copy_to_user(AddressSpace *space, VirtAddr dst, const void *src, ByteCount length);
 /* Query during spawn; store stable PA in PCB; Scheduler never calls Paging. */
 PagingResult paging_directory_pa(const AddressSpace *space, PhysAddr *out);
 

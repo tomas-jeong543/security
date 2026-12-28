@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "service_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Compose PCB/arena/PD/loader/FD/exit record, commit READY last; user does not see NEW object.
@@ -23,20 +24,20 @@ typedef enum {
 /* Boot; prepare process-service state before spawning. */
 ProcessServiceResult process_service_init(void);
 /* Process; current live user identity. */
-ProcessServiceResult process_current(ServicePid *out);
+ProcessServiceResult process_current(ProcessId *out);
 /* Kernel input snapshots; reserve resources/record, prepare context, publish READY/PID only after all success; reverse rollback. */
-ProcessServiceResult process_spawn(ServicePid caller, const char *path, uint32_t path_length, const char *const *argv, uint32_t argc, uint8_t foreground, ServicePid *out);
+ProcessServiceResult process_spawn(ProcessId caller, const char *path, ByteCount path_length, const char *const *argv, EntryCount argc, uint8_t foreground, ProcessId *out);
 /* Current process only; mark terminated and arrange off-stack switch; success never resumes user execution. */
-ProcessServiceResult process_exit(ServicePid caller, int32_t code);
+ProcessServiceResult process_exit(ProcessId caller, int32_t code);
 /* Target child only; consume record, nonblocking AGAIN when pending. */
-ProcessServiceResult process_wait_pid(ServicePid caller, ServicePid child, ServiceMode mode, int32_t *code);
+ProcessServiceResult process_wait_pid(ProcessId caller, ProcessId child, ServiceMode mode, int32_t *code);
 /* Process safe point, delegate Scheduler. */
 ProcessServiceResult process_yield(void);
 /* Process, validated duration and wake deadline. */
-ProcessServiceResult process_sleep(uint32_t ticks);
+ProcessServiceResult process_sleep(TickDuration ticks);
 /* Value snapshot of timer; ABI wrapper narrows or copies as defined. */
-ProcessServiceResult process_get_ticks(uint64_t *out);
+ProcessServiceResult process_get_ticks(TickCount *out);
 /* Bounded snapshot of mandatory observation fields. */
-ProcessServiceResult process_ps(ServiceProcessInfo *out, uint32_t capacity, uint32_t *count);
+ProcessServiceResult process_ps(ServiceProcessInfo *out, EntryCount capacity, EntryCount *count);
 
 #endif

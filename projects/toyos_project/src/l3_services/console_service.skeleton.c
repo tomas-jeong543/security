@@ -10,7 +10,7 @@ ConsoleServiceResult console_service_init(void)
     return CONSOLE_SERVICE_NOT_IMPLEMENTED;
 }
 
-ConsoleServiceResult console_service_set_foreground(ServicePid shell, ServicePid foreground)
+ConsoleServiceResult console_service_set_foreground(ProcessId shell, ProcessId foreground)
 {
     (void)shell;
     (void)foreground;
@@ -18,14 +18,14 @@ ConsoleServiceResult console_service_set_foreground(ServicePid shell, ServicePid
     return CONSOLE_SERVICE_NOT_IMPLEMENTED;
 }
 
-ConsoleServiceResult console_service_restore(ServicePid exiting)
+ConsoleServiceResult console_service_restore(ProcessId exiting)
 {
     (void)exiting;
     /* TODO(CONSOLE_SERVICE): console_service_restore — On exit/fault restore live shell ownership; no input competition. */
     return CONSOLE_SERVICE_NOT_IMPLEMENTED;
 }
 
-ConsoleServiceResult console_service_read(ServicePid caller, void *buffer, uint32_t capacity, uint32_t *done)
+ConsoleServiceResult console_service_read(ProcessId caller, void *buffer, ByteCount capacity, ByteCount *done)
 {
     (void)caller;
     (void)buffer;
@@ -35,7 +35,7 @@ ConsoleServiceResult console_service_read(ServicePid caller, void *buffer, uint3
     return CONSOLE_SERVICE_NOT_IMPLEMENTED;
 }
 
-ConsoleServiceResult console_service_write(const void *buffer, uint32_t length, uint32_t *done)
+ConsoleServiceResult console_service_write(const void *buffer, ByteCount length, ByteCount *done)
 {
     (void)buffer;
     (void)length;
@@ -44,7 +44,7 @@ ConsoleServiceResult console_service_write(const void *buffer, uint32_t length, 
     return CONSOLE_SERVICE_NOT_IMPLEMENTED;
 }
 
-ConsoleServiceResult console_service_clear(ServicePid caller)
+ConsoleServiceResult console_service_clear(ProcessId caller)
 {
     (void)caller;
     /* TODO(CONSOLE_SERVICE): console_service_clear — Process, validate console access; delegate to L2 clear. */

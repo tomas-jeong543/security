@@ -35,7 +35,7 @@ PcbResult pcb_put(Pcb *pcb)
     return PCB_NOT_IMPLEMENTED;
 }
 
-PcbResult pcb_bind_execution(Pcb *pcb, AddressSpace *space, PhysAddr directory, PhysAddr arena, VirtAddr stack_top, uint32_t saved_esp)
+PcbResult pcb_bind_execution(Pcb *pcb, AddressSpace *space, PhysAddr directory, PhysAddr arena, VirtAddr stack_top, VirtAddr saved_esp)
 {
     (void)pcb;
     (void)space;
@@ -43,7 +43,7 @@ PcbResult pcb_bind_execution(Pcb *pcb, AddressSpace *space, PhysAddr directory, 
     (void)arena;
     (void)stack_top;
     (void)saved_esp;
-    /* TODO(PCB): pcb_bind_execution — NEW only; bind stable owned resources already prepared, no calls to their managers. */
+    /* TODO(PCB): pcb_bind_execution — NEW only. Borrow prepared resources until scheduler_publish commits. Creator unwinds every failed spawn. */
     return PCB_NOT_IMPLEMENTED;
 }
 
@@ -51,7 +51,7 @@ PcbResult pcb_execution(const Pcb *pcb, PcbExecution *out)
 {
     (void)pcb;
     (void)out;
-    /* TODO(PCB): pcb_execution — Protected snapshot; running/retained reference keeps resources live. */
+    /* TODO(PCB): pcb_execution — Pointer-free snapshot only. Addresses grant no lifetime. Use pcb_space_acquire for a retained address space. */
     return PCB_NOT_IMPLEMENTED;
 }
 
@@ -77,7 +77,7 @@ PcbResult pcb_start_running(Pcb *pcb)
     return PCB_NOT_IMPLEMENTED;
 }
 
-PcbResult pcb_suspend(Pcb *pcb, uint32_t saved_esp, uint8_t blocked)
+PcbResult pcb_suspend(Pcb *pcb, VirtAddr saved_esp, uint8_t blocked)
 {
     (void)pcb;
     (void)saved_esp;
@@ -102,7 +102,7 @@ PcbResult pcb_exit_code(const Pcb *pcb, int32_t *out)
     return PCB_NOT_IMPLEMENTED;
 }
 
-PcbResult pcb_account(Pcb *pcb, uint64_t cpu_delta, uint64_t ready_delta, uint8_t switched, uint8_t effective_priority)
+PcbResult pcb_account(Pcb *pcb, TickCount cpu_delta, TickCount ready_delta, uint8_t switched, uint8_t effective_priority)
 {
     (void)pcb;
     (void)cpu_delta;
@@ -120,3 +120,18 @@ PcbResult pcb_release(Pcb *pcb)
     return PCB_NOT_IMPLEMENTED;
 }
 
+PcbResult pcb_space_acquire(Pcb *pcb, AddressSpace **out)
+{
+    (void)pcb;
+    (void)out;
+    /* PCB DD: Retained address space of a live PCB. Reject pending teardown. Pair with pcb_space_put before releasing the PCB. */
+    return PCB_NOT_IMPLEMENTED;
+}
+
+PcbResult pcb_space_put(Pcb *pcb, AddressSpace *space)
+{
+    (void)pcb;
+    (void)space;
+    /* PCB DD: Release one prior space acquire. Owner must defer destruction while borrowed by retained clients. */
+    return PCB_NOT_IMPLEMENTED;
+}

@@ -4,7 +4,7 @@
  * Unimplemented results preserve all supplied outputs; direct operations trap.
  * This file is checked separately and NEVER linked into the baseline image. */
 
-ContextResult context_build_user(VirtAddr kernel_stack_top, VirtAddr user_entry, VirtAddr user_stack, uint32_t *saved_esp)
+ContextResult context_build_user(VirtAddr kernel_stack_top, VirtAddr user_entry, VirtAddr user_stack, VirtAddr *saved_esp)
 {
     (void)kernel_stack_top;
     (void)user_entry;
@@ -14,7 +14,7 @@ ContextResult context_build_user(VirtAddr kernel_stack_top, VirtAddr user_entry,
     return CONTEXT_NOT_IMPLEMENTED;
 }
 
-void context_switch_kernel(Pcb *old, uint32_t new_saved_esp, PhysAddr new_directory, VirtAddr new_stack_top)
+void context_switch_kernel(Pcb *old, VirtAddr new_saved_esp, PhysAddr new_directory, VirtAddr new_stack_top)
 {
     (void)old;
     (void)new_saved_esp;
@@ -24,7 +24,7 @@ void context_switch_kernel(Pcb *old, uint32_t new_saved_esp, PhysAddr new_direct
     __builtin_trap();
 }
 
-_Noreturn void context_enter_first(uint32_t saved_esp, PhysAddr directory, VirtAddr stack_top)
+_Noreturn void context_enter_first(VirtAddr saved_esp, PhysAddr directory, VirtAddr stack_top)
 {
     (void)saved_esp;
     (void)directory;

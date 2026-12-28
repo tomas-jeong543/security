@@ -32,13 +32,13 @@ uint32_t cpu_read_cr0(void)
     __builtin_trap();
 }
 
-uint32_t cpu_read_cr3(void)
+PhysAddr cpu_read_cr3(void)
 {
     /* TODO(DIRECT): cpu_read_cr3 — Read active directory physical address, nonblocking. */
     __builtin_trap();
 }
 
-void cpu_set_cr3(uint32_t physical_directory)
+void cpu_set_cr3(PhysAddr physical_directory)
 {
     (void)physical_directory;
     /* TODO(DIRECT): cpu_set_cr3 — Valid aligned directory, IF off at switch; flushes nonglobal TLB. */
@@ -51,7 +51,7 @@ void cpu_enable_paging_wp(void)
     __builtin_trap();
 }
 
-void cpu_invlpg(uint32_t linear_address)
+void cpu_invlpg(VirtAddr linear_address)
 {
     (void)linear_address;
     /* TODO(DIRECT): cpu_invlpg — Invalidate current address translation only; caller owns mapping synchronization. */
@@ -76,7 +76,7 @@ _Noreturn void cpu_halt_forever(void)
     __builtin_trap();
 }
 
-void cpu_set_tss_esp0(uint32_t stack_top)
+void cpu_set_tss_esp0(VirtAddr stack_top)
 {
     (void)stack_top;
     /* TODO(DIRECT): cpu_set_tss_esp0 — Installed runtime TSS, validated stack; IF off during switch. */

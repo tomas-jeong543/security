@@ -83,7 +83,7 @@ PagingResult paging_lookup(const AddressSpace *space, VirtAddr va, PhysAddr *pa,
     return PAGING_NOT_IMPLEMENTED;
 }
 
-PagingResult paging_validate_user(const AddressSpace *space, VirtAddr va, uint32_t length, CoreAccess access)
+PagingResult paging_validate_user(const AddressSpace *space, VirtAddr va, ByteCount length, CoreAccess access)
 {
     (void)space;
     (void)va;
@@ -93,7 +93,7 @@ PagingResult paging_validate_user(const AddressSpace *space, VirtAddr va, uint32
     return PAGING_NOT_IMPLEMENTED;
 }
 
-PagingResult paging_copy_from_user(AddressSpace *space, void *dst, VirtAddr src, uint32_t length)
+PagingResult paging_copy_from_user(AddressSpace *space, void *dst, VirtAddr src, ByteCount length)
 {
     (void)space;
     (void)dst;
@@ -103,7 +103,7 @@ PagingResult paging_copy_from_user(AddressSpace *space, void *dst, VirtAddr src,
     return PAGING_NOT_IMPLEMENTED;
 }
 
-PagingResult paging_copy_to_user(AddressSpace *space, VirtAddr dst, const void *src, uint32_t length)
+PagingResult paging_copy_to_user(AddressSpace *space, VirtAddr dst, const void *src, ByteCount length)
 {
     (void)space;
     (void)dst;

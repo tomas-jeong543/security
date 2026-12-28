@@ -13,7 +13,7 @@ SchedResult scheduler_init(void)
 SchedResult scheduler_publish(Pcb *pcb)
 {
     (void)pcb;
-    /* TODO(SCHED): scheduler_publish — NEW -> READY commit only after all resources/exit record prepared; no partial exposure. */
+    /* TODO(SCHED): scheduler_publish — NEW -> READY publication transfers cleanup duty to the process lifecycle. Failure leaves creator responsible. */
     return SCHED_NOT_IMPLEMENTED;
 }
 
@@ -27,7 +27,7 @@ SchedResult scheduler_current(ProcessId *out)
 SchedResult scheduler_current_execution(PcbExecution *out)
 {
     (void)out;
-    /* TODO(SCHED): scheduler_current_execution — Snapshot current pinned execution; caller cannot save long-lived pointer. */
+    /* TODO(SCHED): scheduler_current_execution — Pointer-free execution snapshot. Address validity is bounded by the pinned execution context. */
     return SCHED_NOT_IMPLEMENTED;
 }
 
@@ -50,7 +50,7 @@ SchedResult scheduler_yield(void)
     return SCHED_NOT_IMPLEMENTED;
 }
 
-SchedResult scheduler_sleep(uint32_t ticks)
+SchedResult scheduler_sleep(TickDuration ticks)
 {
     (void)ticks;
     /* TODO(SCHED): scheduler_sleep — Process only; overflow-safe wake deadline. */
@@ -128,7 +128,7 @@ SchedResult scheduler_take_terminated(Pcb **out)
     return SCHED_NOT_IMPLEMENTED;
 }
 
-SchedResult scheduler_snapshot(PcbSnapshot *out, uint32_t capacity, uint32_t *count)
+SchedResult scheduler_snapshot(PcbSnapshot *out, EntryCount capacity, EntryCount *count)
 {
     (void)out;
     (void)capacity;

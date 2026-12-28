@@ -144,7 +144,9 @@
       "pcb_mark_terminated",
       "pcb_exit_code",
       "pcb_account",
-      "pcb_release"
+      "pcb_release",
+      "pcb_space_acquire",
+      "pcb_space_put"
     ],
     "result": "PcbResult"
   },

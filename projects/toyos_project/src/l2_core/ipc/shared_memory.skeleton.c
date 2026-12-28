@@ -10,7 +10,7 @@ ShmResult shm_init(void)
     return SHM_NOT_IMPLEMENTED;
 }
 
-ShmResult shm_create(ProcessId owner, uint32_t bytes, IpcId *out)
+ShmResult shm_create(ProcessId owner, ByteCount bytes, IpcId *out)
 {
     (void)owner;
     (void)bytes;

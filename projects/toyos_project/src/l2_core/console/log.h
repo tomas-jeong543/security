@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/core_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Bounded diagnostic output, no dependency on heap/FS in emergency path.
@@ -19,9 +20,9 @@ typedef enum { LOG_DEBUG, LOG_INFO, LOG_WARN, LOG_ERROR } LogLevel;
 /* Boot; minimum VGA diagnostic usable before full services. */
 LogResult log_init(void);
 /* Borrow bounded kernel buffers; normal context; no user pointers. */
-LogResult log_write(LogLevel level, const char *module, const char *text, uint32_t length);
+LogResult log_write(LogLevel level, const char *module, const char *text, ByteCount length);
 /* IRQ/exception/panic safe; bounded best-effort direct output, no lock. */
-void log_emergency(const char *text, uint32_t length);
+void log_emergency(const char *text, ByteCount length);
 /* Fail-stop; disable IRQ, minimal diagnostic, halt forever. */
 _Noreturn void kernel_panic(const char *reason, const InterruptFrame *frame);
 

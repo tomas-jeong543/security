@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/core_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Own PCB pool, PID identity and process state; no call to paging, FS, scheduler or IPC.
@@ -18,8 +19,8 @@ typedef enum {
     PCB_NOT_IMPLEMENTED = -127
 } PcbResult;
 
-typedef struct { AddressSpace *space; PhysAddr directory, arena; VirtAddr stack_top; uint32_t saved_esp; } PcbExecution;
-typedef struct { ProcessId pid, parent; ProcessState state; uint8_t base_priority, effective_priority; uint64_t cpu_ticks, ready_ticks, switches; } PcbSnapshot;
+typedef struct { PhysAddr directory, arena; VirtAddr stack_top; VirtAddr saved_esp; } PcbExecution;
+typedef struct { ProcessId pid, parent; ProcessState state; uint8_t base_priority, effective_priority; TickCount cpu_ticks, ready_ticks; uint64_t switches; } PcbSnapshot;
 
 /* Boot; clear eight user PCB slots, PID allocator and separate kernel contexts. */
 PcbResult pcb_init(void);
@@ -29,9 +30,9 @@ PcbResult pcb_alloc(ProcessId parent, uint8_t priority, ProcessId *pid, Pcb **ou
 PcbResult pcb_find(ProcessId pid, Pcb **out);
 /* Release retained reference; not an implicit reclaim. */
 PcbResult pcb_put(Pcb *pcb);
-/* NEW only; bind stable owned resources already prepared, no calls to their managers. */
-PcbResult pcb_bind_execution(Pcb *pcb, AddressSpace *space, PhysAddr directory, PhysAddr arena, VirtAddr stack_top, uint32_t saved_esp);
-/* Protected snapshot; running/retained reference keeps resources live. */
+/* NEW only. Borrow prepared resources until scheduler_publish commits. Creator unwinds every failed spawn. */
+PcbResult pcb_bind_execution(Pcb *pcb, AddressSpace *space, PhysAddr directory, PhysAddr arena, VirtAddr stack_top, VirtAddr saved_esp);
+/* Pointer-free snapshot only. Addresses grant no lifetime. Use pcb_space_acquire for a retained address space. */
 PcbResult pcb_execution(const Pcb *pcb, PcbExecution *out);
 /* Copy observation; no raw mutable fields. */
 PcbResult pcb_snapshot(const Pcb *pcb, PcbSnapshot *out);
@@ -40,14 +41,20 @@ PcbResult pcb_make_ready(Pcb *pcb);
 /* Scheduler-only, READY to RUNNING; reset aging boost under same protection. */
 PcbResult pcb_start_running(Pcb *pcb);
 /* Scheduler-only; commit the completed saved frame and RUNNING to READY/BLOCKED transition with queues; exact C/NASM continuation-write ordering reviewed in DD. */
-PcbResult pcb_suspend(Pcb *pcb, uint32_t saved_esp, uint8_t blocked);
+PcbResult pcb_suspend(Pcb *pcb, VirtAddr saved_esp, uint8_t blocked);
 /* Scheduler-only; mark terminal and preserve exit code without freeing. */
 PcbResult pcb_mark_terminated(Pcb *pcb, int32_t code);
 /* Terminated only, copy recorded status for Reaper. */
 PcbResult pcb_exit_code(const Pcb *pcb, int32_t *out);
 /* Scheduler-only protected observation update, no general field setter. */
-PcbResult pcb_account(Pcb *pcb, uint64_t cpu_delta, uint64_t ready_delta, uint8_t switched, uint8_t effective_priority);
+PcbResult pcb_account(Pcb *pcb, TickCount cpu_delta, TickCount ready_delta, uint8_t switched, uint8_t effective_priority);
 /* NEW rollback or TERMINATED off-stack after external resources released and no other retained references. */
 PcbResult pcb_release(Pcb *pcb);
+
+/* Retained address space of a live PCB. Reject pending teardown. Pair with pcb_space_put before releasing the PCB. */
+PcbResult pcb_space_acquire(Pcb *pcb, AddressSpace **out);
+
+/* Release one prior space acquire. Owner must defer destruction while borrowed by retained clients. */
+PcbResult pcb_space_put(Pcb *pcb, AddressSpace *space);
 
 #endif

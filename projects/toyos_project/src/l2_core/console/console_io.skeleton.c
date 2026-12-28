@@ -10,7 +10,7 @@ ConsoleResult console_io_init(void)
     return CONSOLE_NOT_IMPLEMENTED;
 }
 
-ConsoleResult console_read_bytes(void *buffer, uint32_t capacity, uint32_t *read)
+ConsoleResult console_read_bytes(void *buffer, ByteCount capacity, ByteCount *read)
 {
     (void)buffer;
     (void)capacity;
@@ -19,7 +19,7 @@ ConsoleResult console_read_bytes(void *buffer, uint32_t capacity, uint32_t *read
     return CONSOLE_NOT_IMPLEMENTED;
 }
 
-ConsoleResult console_try_read_bytes(void *buffer, uint32_t capacity, uint32_t *read)
+ConsoleResult console_try_read_bytes(void *buffer, ByteCount capacity, ByteCount *read)
 {
     (void)buffer;
     (void)capacity;
@@ -28,7 +28,7 @@ ConsoleResult console_try_read_bytes(void *buffer, uint32_t capacity, uint32_t *
     return CONSOLE_NOT_IMPLEMENTED;
 }
 
-ConsoleResult console_write_bytes(const void *buffer, uint32_t length)
+ConsoleResult console_write_bytes(const void *buffer, ByteCount length)
 {
     (void)buffer;
     (void)length;

@@ -16,14 +16,14 @@ CPU privileged primitives and descriptor loading. Ring 0 only; no scheduling pol
 | `void cpu_load_tr(uint16_t selector)` | Valid TSS descriptor, Boot only, IF disabled. |
 | `void cpu_load_segments(uint16_t code, uint16_t data)` | Reload runtime selectors with safe far transfer; Boot only. |
 | `uint32_t cpu_read_cr0(void)` | Read CR0, nonblocking. |
-| `uint32_t cpu_read_cr3(void)` | Read active directory physical address, nonblocking. |
-| `void cpu_set_cr3(uint32_t physical_directory)` | Valid aligned directory, IF off at switch; flushes nonglobal TLB. |
+| `PhysAddr cpu_read_cr3(void)` | Read active directory physical address, nonblocking. |
+| `void cpu_set_cr3(PhysAddr physical_directory)` | Valid aligned directory, IF off at switch; flushes nonglobal TLB. |
 | `void cpu_enable_paging_wp(void)` | Valid CR3/IDT, enable PG and WP; supervisor RO becomes enforced. |
-| `void cpu_invlpg(uint32_t linear_address)` | Invalidate current address translation only; caller owns mapping synchronization. |
+| `void cpu_invlpg(VirtAddr linear_address)` | Invalidate current address translation only; caller owns mapping synchronization. |
 | `void cpu_irq_disable(void)` | Clear IF; prefer legacy save/restore for temporary scopes. |
 | `void cpu_idle_wait(void)` | IF initially off; atomically allow IRQ and HLT without lost wakeup. |
 | `_Noreturn void cpu_halt_forever(void)` | Disable interrupts and halt; panic/boot safe. |
-| `void cpu_set_tss_esp0(uint32_t stack_top)` | Installed runtime TSS, validated stack; IF off during switch. |
+| `void cpu_set_tss_esp0(VirtAddr stack_top)` | Installed runtime TSS, validated stack; IF off during switch. |
 
 ## src/l1_hal/port_io_ext.h
 
@@ -57,7 +57,7 @@ Program PIT channel 0; IRQ handler and tick accounting remain L2.
 
 | 시그니처 | 계약 |
 |---|---|
-| `PitResult pit_configure(uint32_t hz)` | Boot, IF off; 200Hz requested by timer; reject unsupported divisor. |
+| `PitResult pit_configure(FrequencyHz hz)` | Boot, IF off; 200Hz requested by timer; reject unsupported divisor. |
 
 ## src/l1_hal/serial.h
 
@@ -79,8 +79,8 @@ ATA PIO command mechanism; L2 owns serialization and FS-device binding.
 | 시그니처 | 계약 |
 |---|---|
 | `AtaResult ata_probe(AtaDevice device, AtaInfo *out)` | Boot/process; identify concrete bus/device/capacity, no implicit format. |
-| `AtaResult ata_read(AtaDevice device, uint32_t lba, uint16_t sectors, void *buffer, uint32_t buffer_bytes, uint16_t *done)` | Caller holds L2 transfer serialization; bounded polling; done is partial-transfer exception. |
-| `AtaResult ata_write(AtaDevice device, uint32_t lba, uint16_t sectors, const void *buffer, uint32_t buffer_bytes, uint16_t *done)` | Same as read; failure may have changed disk; never claim rollback. |
+| `AtaResult ata_read(AtaDevice device, SectorId lba, SectorCount sectors, void *buffer, ByteCount buffer_bytes, SectorCount *done)` | Caller holds L2 transfer serialization; bounded polling; done is partial-transfer exception. |
+| `AtaResult ata_write(AtaDevice device, SectorId lba, SectorCount sectors, const void *buffer, ByteCount buffer_bytes, SectorCount *done)` | Same as read; failure may have changed disk; never claim rollback. |
 | `AtaResult ata_flush(AtaDevice device)` | Caller serializes; bounded timeout; report durable-transfer failure. |
 
 ## src/l2_core/memory/physical_layout.h
@@ -135,9 +135,9 @@ Public paging facade; sole API for callers outside paging/PTM; no raw PTE access
 | `PagingResult paging_remap(AddressSpace *space, VirtAddr va, PhysAddr pa, uint32_t flags)` | Explicit existing map replacement; invalidate and preserve on error. |
 | `PagingResult paging_release_empty(AddressSpace *space, VirtAddr va)` | Explicit retirement; reject PT with present entries. |
 | `PagingResult paging_lookup(const AddressSpace *space, VirtAddr va, PhysAddr *pa, uint32_t *flags)` | Snapshot only; never grant lifetime or permission by itself. |
-| `PagingResult paging_validate_user(const AddressSpace *space, VirtAddr va, uint32_t length, CoreAccess access)` | Walk whole user range; check overflow, both PDE/PTE U/S and write permission. |
-| `PagingResult paging_copy_from_user(AddressSpace *space, void *dst, VirtAddr src, uint32_t length)` | Process; validate and protect mapping lifetime through copy; no IRQ wait. |
-| `PagingResult paging_copy_to_user(AddressSpace *space, VirtAddr dst, const void *src, uint32_t length)` | Revalidate and stabilize entire range at actual copy-out; no partial output on ordinary failure. |
+| `PagingResult paging_validate_user(const AddressSpace *space, VirtAddr va, ByteCount length, CoreAccess access)` | Walk whole user range; check overflow, both PDE/PTE U/S and write permission. |
+| `PagingResult paging_copy_from_user(AddressSpace *space, void *dst, VirtAddr src, ByteCount length)` | Process; validate and protect mapping lifetime through copy; no IRQ wait. |
+| `PagingResult paging_copy_to_user(AddressSpace *space, VirtAddr dst, const void *src, ByteCount length)` | Revalidate and stabilize entire range at actual copy-out; no partial output on ordinary failure. |
 | `PagingResult paging_directory_pa(const AddressSpace *space, PhysAddr *out)` | Query during spawn; store stable PA in PCB; Scheduler never calls Paging. |
 
 ## src/l2_core/memory/heap.h
@@ -149,7 +149,7 @@ Kernel allocator over fixed 1MiB arena; 16-byte alignment; private block state.
 | 시그니처 | 계약 |
 |---|---|
 | `HeapResult heap_init(void)` | Boot; initialize kernel arena and global lock before first allocation. |
-| `HeapResult kmalloc(size_t bytes, void **out)` | Process or boot when ready; returned owned block, 16B aligned; no output on failure. |
+| `HeapResult kmalloc(ByteCount bytes, void **out)` | Process or boot when ready; returned owned block, 16B aligned; no output on failure. |
 | `HeapResult kfree(void *memory)` | Process/boot; validate bounds/header/double free; ownership ends on success. |
 
 ## src/l2_core/process/pcb.h
@@ -164,16 +164,18 @@ Own PCB pool, PID identity and process state; no call to paging, FS, scheduler o
 | `PcbResult pcb_alloc(ProcessId parent, uint8_t priority, ProcessId *pid, Pcb **out)` | Reserve NEW PCB, independent PID; not externally runnable yet. |
 | `PcbResult pcb_find(ProcessId pid, Pcb **out)` | Process; protected live retained reference; pair pcb_put. |
 | `PcbResult pcb_put(Pcb *pcb)` | Release retained reference; not an implicit reclaim. |
-| `PcbResult pcb_bind_execution(Pcb *pcb, AddressSpace *space, PhysAddr directory, PhysAddr arena, VirtAddr stack_top, uint32_t saved_esp)` | NEW only; bind stable owned resources already prepared, no calls to their managers. |
-| `PcbResult pcb_execution(const Pcb *pcb, PcbExecution *out)` | Protected snapshot; running/retained reference keeps resources live. |
+| `PcbResult pcb_bind_execution(Pcb *pcb, AddressSpace *space, PhysAddr directory, PhysAddr arena, VirtAddr stack_top, VirtAddr saved_esp)` | NEW only. Borrow prepared resources until scheduler_publish commits. Creator unwinds every failed spawn. |
+| `PcbResult pcb_execution(const Pcb *pcb, PcbExecution *out)` | Pointer-free snapshot only. Addresses grant no lifetime. Use pcb_space_acquire for a retained address space. |
 | `PcbResult pcb_snapshot(const Pcb *pcb, PcbSnapshot *out)` | Copy observation; no raw mutable fields. |
 | `PcbResult pcb_make_ready(Pcb *pcb)` | Scheduler-only, IRQ-save protected; NEW/BLOCKED to READY after queue coordination; RUNNING uses pcb_suspend. |
 | `PcbResult pcb_start_running(Pcb *pcb)` | Scheduler-only, READY to RUNNING; reset aging boost under same protection. |
-| `PcbResult pcb_suspend(Pcb *pcb, uint32_t saved_esp, uint8_t blocked)` | Scheduler-only; commit the completed saved frame and RUNNING to READY/BLOCKED transition with queues; exact C/NASM continuation-write ordering reviewed in DD. |
+| `PcbResult pcb_suspend(Pcb *pcb, VirtAddr saved_esp, uint8_t blocked)` | Scheduler-only; commit the completed saved frame and RUNNING to READY/BLOCKED transition with queues; exact C/NASM continuation-write ordering reviewed in DD. |
 | `PcbResult pcb_mark_terminated(Pcb *pcb, int32_t code)` | Scheduler-only; mark terminal and preserve exit code without freeing. |
 | `PcbResult pcb_exit_code(const Pcb *pcb, int32_t *out)` | Terminated only, copy recorded status for Reaper. |
-| `PcbResult pcb_account(Pcb *pcb, uint64_t cpu_delta, uint64_t ready_delta, uint8_t switched, uint8_t effective_priority)` | Scheduler-only protected observation update, no general field setter. |
+| `PcbResult pcb_account(Pcb *pcb, TickCount cpu_delta, TickCount ready_delta, uint8_t switched, uint8_t effective_priority)` | Scheduler-only protected observation update, no general field setter. |
 | `PcbResult pcb_release(Pcb *pcb)` | NEW rollback or TERMINATED off-stack after external resources released and no other retained references. |
+| `PcbResult pcb_space_acquire(Pcb *pcb, AddressSpace **out)` | Retained address space of a live PCB. Reject pending teardown. Pair with pcb_space_put before releasing the PCB. |
+| `PcbResult pcb_space_put(Pcb *pcb, AddressSpace *space)` | Release one prior space acquire. Owner must defer destruction while borrowed by retained clients. |
 
 ## src/l2_core/process/context_switch.h
 
@@ -183,9 +185,9 @@ Software context switch mechanism, no policy; C/NASM frame byte layout requires 
 
 | 시그니처 | 계약 |
 |---|---|
-| `ContextResult context_build_user(VirtAddr kernel_stack_top, VirtAddr user_entry, VirtAddr user_stack, uint32_t *saved_esp)` | NEW process, validated user entry/stack; synthesize correct CPL3 frame, IF/IOPL. |
-| `void context_switch_kernel(Pcb *old, uint32_t new_saved_esp, PhysAddr new_directory, VirtAddr new_stack_top)` | IF off; save old continuation via PCB-owner action (never an exposed field pointer), switch CR3/ESP0/ESP; exact frame/continuation ABI deferred to DD-C23. |
-| `_Noreturn void context_enter_first(uint32_t saved_esp, PhysAddr directory, VirtAddr stack_top)` | Valid initial frame, no caller return. |
+| `ContextResult context_build_user(VirtAddr kernel_stack_top, VirtAddr user_entry, VirtAddr user_stack, VirtAddr *saved_esp)` | NEW process, validated user entry/stack; synthesize correct CPL3 frame, IF/IOPL. |
+| `void context_switch_kernel(Pcb *old, VirtAddr new_saved_esp, PhysAddr new_directory, VirtAddr new_stack_top)` | IF off; save old continuation via PCB-owner action (never an exposed field pointer), switch CR3/ESP0/ESP; exact frame/continuation ABI deferred to DD-C23. |
+| `_Noreturn void context_enter_first(VirtAddr saved_esp, PhysAddr directory, VirtAddr stack_top)` | Valid initial frame, no caller return. |
 
 ## src/l2_core/process/scheduler.h
 
@@ -196,13 +198,13 @@ Own run queues, safe-point preemption, current context and priority changes. No 
 | 시그니처 | 계약 |
 |---|---|
 | `SchedResult scheduler_init(void)` | Boot before interrupts enabled; create separate idle/kernel context; 8 queues. |
-| `SchedResult scheduler_publish(Pcb *pcb)` | NEW -> READY commit only after all resources/exit record prepared; no partial exposure. |
+| `SchedResult scheduler_publish(Pcb *pcb)` | NEW -> READY publication transfers cleanup duty to the process lifecycle. Failure leaves creator responsible. |
 | `SchedResult scheduler_current(ProcessId *out)` | Bounded snapshot for process context; idle/kernel distinct. |
-| `SchedResult scheduler_current_execution(PcbExecution *out)` | Snapshot current pinned execution; caller cannot save long-lived pointer. |
+| `SchedResult scheduler_current_execution(PcbExecution *out)` | Pointer-free execution snapshot. Address validity is bounded by the pinned execution context. |
 | `void scheduler_tick(void)` | IRQ-safe, 200Hz; account/aging/need_resched only; no blocking. |
 | `void scheduler_irq_return(InterruptFrame *frame)` | EOI already complete; user preemption or safe kernel return only. |
 | `SchedResult scheduler_yield(void)` | Process safe point; yield and resume when scheduled. |
-| `SchedResult scheduler_sleep(uint32_t ticks)` | Process only; overflow-safe wake deadline. |
+| `SchedResult scheduler_sleep(TickDuration ticks)` | Process only; overflow-safe wake deadline. |
 | `SchedResult scheduler_cond_resched(void)` | Safe point: no held locks, preempt_count/IRQ depth zero; otherwise defer. |
 | `void scheduler_preempt_disable(void)` | Per-context nesting; IRQ state not changed. |
 | `void scheduler_preempt_enable(void)` | Restore nesting; never implicit unsafe switch. |
@@ -213,7 +215,7 @@ Own run queues, safe-point preemption, current context and priority changes. No 
 | `SchedResult scheduler_donation_clear(ProcessId owner, uint32_t source)` | Recompute effective priority from remaining sources and aging. |
 | `SchedResult scheduler_terminate_current(int32_t code)` | Process/exception path mark non-runnable, record code; no freeing active stack. |
 | `SchedResult scheduler_take_terminated(Pcb **out)` | Reaper; only inactive terminated PCB; exclusive cleanup claim. |
-| `SchedResult scheduler_snapshot(PcbSnapshot *out, uint32_t capacity, uint32_t *count)` | Process; copy bounded observed entries; no kernel references exposed. |
+| `SchedResult scheduler_snapshot(PcbSnapshot *out, EntryCount capacity, EntryCount *count)` | Process; copy bounded observed entries; no kernel references exposed. |
 
 ## src/l2_core/process/wait_queue.h
 
@@ -268,7 +270,7 @@ Own runtime IDT/gates and IRQ dispatch; registration is boot composition, not up
 | 시그니처 | 계약 |
 |---|---|
 | `InterruptResult interrupts_init_early(void)` | Boot, IF off; install kernel exception gates and DF task gate before Paging. |
-| `InterruptResult interrupts_register_syscall(uint32_t entry_address)` | Boot composition only, DPL3 int 0x80 gate; no L4 C dependency. |
+| `InterruptResult interrupts_register_syscall(VirtAddr entry_address)` | Boot composition only, DPL3 int 0x80 gate; no L4 C dependency. |
 | `InterruptResult interrupts_init_devices(void)` | Boot; PIC masked, add IRQ0/IRQ1 handlers; no sti. |
 | `InterruptResult interrupts_start(void)` | Boot once all required handlers and Core ready; unmask intended lines and enable IF. |
 | `void interrupt_dispatch(InterruptFrame *frame)` | Stub boundary, normalize IRQ/exception, EOI before scheduling, no blocking. |
@@ -305,7 +307,7 @@ PIT tick accounting and Scheduler notification; no hardware register programming
 |---|---|
 | `TimerResult timer_init(void)` | Boot, request PIT 200Hz; interrupts remain masked. |
 | `void timer_irq(void)` | IRQ0, increment tick and notify scheduler; dispatcher handles EOI. |
-| `uint64_t timer_get_ticks(void)` | Atomic bounded snapshot on 32-bit CPU; never wait in IRQ. |
+| `TickCount timer_get_ticks(void)` | Atomic bounded snapshot on 32-bit CPU; never wait in IRQ. |
 
 ## src/l2_core/console/log.h
 
@@ -316,8 +318,8 @@ Bounded diagnostic output, no dependency on heap/FS in emergency path.
 | 시그니처 | 계약 |
 |---|---|
 | `LogResult log_init(void)` | Boot; minimum VGA diagnostic usable before full services. |
-| `LogResult log_write(LogLevel level, const char *module, const char *text, uint32_t length)` | Borrow bounded kernel buffers; normal context; no user pointers. |
-| `void log_emergency(const char *text, uint32_t length)` | IRQ/exception/panic safe; bounded best-effort direct output, no lock. |
+| `LogResult log_write(LogLevel level, const char *module, const char *text, ByteCount length)` | Borrow bounded kernel buffers; normal context; no user pointers. |
+| `void log_emergency(const char *text, ByteCount length)` | IRQ/exception/panic safe; bounded best-effort direct output, no lock. |
 | `_Noreturn void kernel_panic(const char *reason, const InterruptFrame *frame)` | Fail-stop; disable IRQ, minimal diagnostic, halt forever. |
 
 ## src/l2_core/console/console_io.h
@@ -329,9 +331,9 @@ Core keyboard/console mechanism; foreground user ownership lies in L3.
 | 시그니처 | 계약 |
 |---|---|
 | `ConsoleResult console_io_init(void)` | Boot before device IRQ; initialize input wait state while preserving baseline console. |
-| `ConsoleResult console_read_bytes(void *buffer, uint32_t capacity, uint32_t *read)` | Process; block/recheck atomically; caller L3 verifies foreground. |
-| `ConsoleResult console_try_read_bytes(void *buffer, uint32_t capacity, uint32_t *read)` | Process nonblocking; AGAIN if empty. |
-| `ConsoleResult console_write_bytes(const void *buffer, uint32_t length)` | Bounded kernel buffer and output serialization, no user pointers. |
+| `ConsoleResult console_read_bytes(void *buffer, ByteCount capacity, ByteCount *read)` | Process; block/recheck atomically; caller L3 verifies foreground. |
+| `ConsoleResult console_try_read_bytes(void *buffer, ByteCount capacity, ByteCount *read)` | Process nonblocking; AGAIN if empty. |
+| `ConsoleResult console_write_bytes(const void *buffer, ByteCount length)` | Bounded kernel buffer and output serialization, no user pointers. |
 | `void console_notify_input_irq(void)` | IRQ-safe wakeup notification after accepted keyboard data; no blocking. |
 
 ## src/l2_core/storage/block.h
@@ -345,10 +347,10 @@ Core keyboard/console mechanism; foreground user ownership lies in L3.
 | `BlockResult block_init(uint8_t fs_channel, uint8_t fs_drive, uint8_t boot_channel, uint8_t boot_drive)` | Boot: identify distinct 64MiB FS device, reject same/unknown/undersized drive; no format. |
 | `BlockResult block_alloc(BlockId *out)` | Process; First Fit under metadata lock, reserve before publication. |
 | `BlockResult block_free(BlockId block)` | Process; only unreferenced allocated block after durable parent unlink. |
-| `BlockResult block_read(BlockId block, void *buffer, uint32_t capacity)` | Process; exactly 4096B to kernel buffer; synchronize cache/ATA. |
-| `BlockResult block_write(BlockId block, const void *buffer, uint32_t length)` | Process; exactly 4096B write-through; invalidate cache on I/O failure. |
+| `BlockResult block_read(BlockId block, void *buffer, ByteCount capacity)` | Process; exactly 4096B to kernel buffer; synchronize cache/ATA. |
+| `BlockResult block_write(BlockId block, const void *buffer, ByteCount length)` | Process; exactly 4096B write-through; invalidate cache on I/O failure. |
 | `BlockResult block_flush(void)` | Process; serialize ATA flush, return persistence errors. |
-| `BlockResult block_rebuild_bitmap(const uint8_t *verified_bitmap, uint32_t length)` | Mount recovery only; after complete unambiguous ownership scan, no speculative frees. |
+| `BlockResult block_rebuild_bitmap(const uint8_t *verified_bitmap, ByteCount length)` | Mount recovery only; after complete unambiguous ownership scan, no speculative frees. |
 
 ## src/l2_core/storage/btree.h
 
@@ -386,10 +388,10 @@ Directory name-to-inode mapping; composed by FsCore, no raw dir record exposure.
 
 | 시그니처 | 계약 |
 |---|---|
-| `DirResult dir_lookup(InodeId directory, const char *name, uint32_t length, InodeId *out)` | Borrow bounded component, validate 1..31B; no path separator or duplicate. |
-| `DirResult dir_insert(InodeId directory, const char *name, uint32_t length, InodeId child)` | FsCore operation under directory/inode ordering; ensure uniqueness, durably publish after child prepared. |
-| `DirResult dir_remove(InodeId directory, const char *name, uint32_t length, InodeId *removed)` | Remove reference durably before inode/block reclaim. |
-| `DirResult dir_list(InodeId directory, uint32_t start, DirEntry *out, uint32_t capacity, uint32_t *count)` | Copy bounded value entries while protected; no record pointer returned. |
+| `DirResult dir_lookup(InodeId directory, const char *name, ByteCount length, InodeId *out)` | Borrow bounded component, validate 1..31B; no path separator or duplicate. |
+| `DirResult dir_insert(InodeId directory, const char *name, ByteCount length, InodeId child)` | FsCore operation under directory/inode ordering; ensure uniqueness, durably publish after child prepared. |
+| `DirResult dir_remove(InodeId directory, const char *name, ByteCount length, InodeId *removed)` | Remove reference durably before inode/block reclaim. |
+| `DirResult dir_list(InodeId directory, uint32_t start, DirEntry *out, EntryCount capacity, EntryCount *count)` | Copy bounded value entries while protected; no record pointer returned. |
 | `DirResult dir_is_empty(InodeId directory, uint8_t *out)` | Protected emptiness check for deletion; do not count logical dot entries. |
 
 ## src/l2_core/storage/fs_core.h
@@ -401,15 +403,15 @@ Compose inode/directory/B+ Tree/block operations with ordered file/metadata lock
 | 시그니처 | 계약 |
 |---|---|
 | `FsCoreResult fs_core_mount(void)` | Boot: validate superblock, scan refs/bitmap, limited recovery; RO or refuse ambiguous damage; never autoformat. |
-| `FsCoreResult fs_core_lookup(const char *path, uint32_t length, InodeId *out)` | Bounded root-relative/absolute path resolution, no escape above root. |
-| `FsCoreResult fs_core_create(const char *path, uint32_t length, uint8_t directory, InodeId *out)` | Prepare inode/data, publish dir entry last; rollback before commit. |
-| `FsCoreResult fs_core_delete(const char *path, uint32_t length)` | Refuse open/nonempty object; remove reference durably before reclaim. |
+| `FsCoreResult fs_core_lookup(const char *path, ByteCount length, InodeId *out)` | Bounded root-relative/absolute path resolution, no escape above root. |
+| `FsCoreResult fs_core_create(const char *path, ByteCount length, uint8_t directory, InodeId *out)` | Prepare inode/data, publish dir entry last; rollback before commit. |
+| `FsCoreResult fs_core_delete(const char *path, ByteCount length)` | Refuse open/nonempty object; remove reference durably before reclaim. |
 | `FsCoreResult fs_core_open_ref(InodeId id, FsOpenFile **out)` | Retain validated inode reference; prevents delete; opaque file reference. |
 | `FsCoreResult fs_core_close_ref(FsOpenFile *file)` | Consume caller-owned reference, not inode deletion. |
-| `FsCoreResult fs_core_read(FsOpenFile *file, uint32_t offset, void *buffer, uint32_t capacity, uint32_t *done)` | Process; partial count valid only on explicitly partial result. |
-| `FsCoreResult fs_core_write(FsOpenFile *file, uint32_t offset, uint8_t append, const void *buffer, uint32_t length, uint32_t *done, uint32_t *end)` | Append EOF acquired under file lock; return actual end and count; partial disk writes possible. |
+| `FsCoreResult fs_core_read(FsOpenFile *file, ByteOffset offset, void *buffer, ByteCount capacity, ByteCount *done)` | Process; partial count valid only on explicitly partial result. |
+| `FsCoreResult fs_core_write(FsOpenFile *file, ByteOffset offset, uint8_t append, const void *buffer, ByteCount length, ByteCount *done, ByteOffset *end)` | Append EOF acquired under file lock; return actual end and count; partial disk writes possible. |
 | `FsCoreResult fs_core_stat(InodeId id, InodeInfo *out)` | Value snapshot. |
-| `FsCoreResult fs_core_list(InodeId directory, uint32_t start, DirEntry *out, uint32_t capacity, uint32_t *count)` | Copy entries with type/size/name. |
+| `FsCoreResult fs_core_list(InodeId directory, uint32_t start, DirEntry *out, EntryCount capacity, EntryCount *count)` | Copy entries with type/size/name. |
 
 ## src/l2_core/storage/fd.h
 
@@ -424,9 +426,9 @@ Own per-process descriptor/open-file state and serialized offset; no direct PCB-
 | `FdResult fd_open(ProcessId pid, InodeId inode, uint32_t flags, FileDescriptor *out)` | Validate flags, retain file ref, commit lowest free slot. |
 | `FdResult fd_close(ProcessId pid, FileDescriptor fd)` | Validate PID+descriptor; release file ref, consume descriptor; reserved console policy fixed. |
 | `FdResult fd_kind(ProcessId pid, FileDescriptor fd, FdKind *out)` | Validate live table/slot; value snapshot only, actual I/O revalidates. |
-| `FdResult fd_read(ProcessId pid, FileDescriptor fd, void *buffer, uint32_t capacity, uint32_t *done)` | File FD only; update offset by actual transferred bytes while serialized. |
-| `FdResult fd_write(ProcessId pid, FileDescriptor fd, const void *buffer, uint32_t length, uint32_t *done)` | File FD only; append atomic at EOF; update offset by actual result. |
-| `FdResult fd_seek(ProcessId pid, FileDescriptor fd, int32_t offset, uint8_t whence, uint32_t *position)` | File FD only; validate range and overflow; no data modification. |
+| `FdResult fd_read(ProcessId pid, FileDescriptor fd, void *buffer, ByteCount capacity, ByteCount *done)` | File FD only; update offset by actual transferred bytes while serialized. |
+| `FdResult fd_write(ProcessId pid, FileDescriptor fd, const void *buffer, ByteCount length, ByteCount *done)` | File FD only; append atomic at EOF; update offset by actual result. |
+| `FdResult fd_seek(ProcessId pid, FileDescriptor fd, SeekDelta offset, uint8_t whence, ByteOffset *position)` | File FD only; validate range and overflow; no data modification. |
 | `FdResult fd_stat(ProcessId pid, FileDescriptor fd, InodeInfo *out)` | File FD only; copy metadata snapshot. |
 
 ## src/l2_core/ipc/ipc_objects.h
@@ -455,10 +457,10 @@ Own IPC slot/generation/lifetime/ref protection, not payload or generic object s
 | 시그니처 | 계약 |
 |---|---|
 | `MsgResult msg_create(ProcessId owner, IpcId *out)` | Process; reserve/init/publish queue, return ID only after complete. |
-| `MsgResult msg_send(ProcessId sender, IpcId queue, const void *kernel_data, uint32_t length)` | Blocking process; input kernel snapshot valid through call, no raw user pointer. |
-| `MsgResult msg_try_send(ProcessId sender, IpcId queue, const void *kernel_data, uint32_t length)` | Process; no sleep, AGAIN if full. |
-| `MsgResult msg_receive(ProcessId receiver, IpcId queue, void *kernel_data, uint32_t capacity, uint32_t *length)` | Blocking process; bounded kernel buffer, insufficient capacity does not dequeue. |
-| `MsgResult msg_try_receive(ProcessId receiver, IpcId queue, void *kernel_data, uint32_t capacity, uint32_t *length)` | Process; no sleep, AGAIN if empty. |
+| `MsgResult msg_send(ProcessId sender, IpcId queue, const void *kernel_data, ByteCount length)` | Blocking process; input kernel snapshot valid through call, no raw user pointer. |
+| `MsgResult msg_try_send(ProcessId sender, IpcId queue, const void *kernel_data, ByteCount length)` | Process; no sleep, AGAIN if full. |
+| `MsgResult msg_receive(ProcessId receiver, IpcId queue, void *kernel_data, ByteCount capacity, ByteCount *length)` | Blocking process; bounded kernel buffer, insufficient capacity does not dequeue. |
+| `MsgResult msg_try_receive(ProcessId receiver, IpcId queue, void *kernel_data, ByteCount capacity, ByteCount *length)` | Process; no sleep, AGAIN if empty. |
 | `MsgResult msg_destroy(ProcessId requester, IpcId queue)` | Owner only; mark pending, wake waiters with destroyed status, retire after refs gone. |
 | `MsgResult msg_cleanup_process(ProcessId pid)` | Reaper; terminate calls/owned queues and release refs without harming unrelated live owners. |
 
@@ -471,7 +473,7 @@ Own IPC slot/generation/lifetime/ref protection, not payload or generic object s
 | 시그니처 | 계약 |
 |---|---|
 | `ShmResult shm_init(void)` | Boot: initialize frame bitmap and descriptor storage; zero before publish/reuse. |
-| `ShmResult shm_create(ProcessId owner, uint32_t bytes, IpcId *out)` | Reserve ceil(bytes/page) zeroed frames and descriptor; commit ID on success. |
+| `ShmResult shm_create(ProcessId owner, ByteCount bytes, IpcId *out)` | Reserve ceil(bytes/page) zeroed frames and descriptor; commit ID on success. |
 | `ShmResult shm_attach(ProcessId pid, AddressSpace *space, IpcId id, VirtAddr *va)` | Process; hold object ref, map into shared window; rollback every partial map on failure. |
 | `ShmResult shm_detach(ProcessId pid, AddressSpace *space, IpcId id, VirtAddr va)` | Validate attachment, unmap+TLB sync before ref decrement and possible recycle. |
 | `ShmResult shm_destroy(ProcessId requester, IpcId id)` | Owner only; pending deletion blocks new attach, existing mappings remain valid. |
@@ -485,10 +487,10 @@ Sole user-buffer validation and copy-in/out service; L4 cannot access paging or 
 
 | 시그니처 | 계약 |
 |---|---|
-| `MemAccessResult memory_check_user(UserVa va, uint32_t length, uint8_t writable)` | Current live user process; validate complete span/overflow, no lifetime guarantee after return. |
-| `MemAccessResult memory_copy_in(void *kernel_dst, UserVa user_src, uint32_t length)` | Process; revalidate while mapping lifetime protected, snapshot input before possible blocking. |
-| `MemAccessResult memory_copy_out(UserVa user_dst, const void *kernel_src, uint32_t length)` | Process; revalidate during actual copy, no kernel-address exposure. |
-| `MemAccessResult memory_copy_string(char *kernel_dst, uint32_t capacity, UserVa user_src, uint32_t *length)` | Bounded NUL search, copy snapshot; reject unterminated/bad range; length excludes NUL. |
+| `MemAccessResult memory_check_user(VirtAddr va, ByteCount length, uint8_t writable)` | Current live user process; validate complete span/overflow, no lifetime guarantee after return. |
+| `MemAccessResult memory_copy_in(void *kernel_dst, VirtAddr user_src, ByteCount length)` | Process; revalidate while mapping lifetime protected, snapshot input before possible blocking. |
+| `MemAccessResult memory_copy_out(VirtAddr user_dst, const void *kernel_src, ByteCount length)` | Process; revalidate during actual copy, no kernel-address exposure. |
+| `MemAccessResult memory_copy_string(char *kernel_dst, ByteCount capacity, VirtAddr user_src, ByteCount *length)` | Bounded NUL search, copy snapshot; reject unterminated/bad range; length excludes NUL. |
 
 ## src/l3_services/console_service.h
 
@@ -499,11 +501,11 @@ Foreground policy; always coordinate with Process Service; no reverse Process Se
 | 시그니처 | 계약 |
 |---|---|
 | `ConsoleServiceResult console_service_init(void)` | Boot before user launch; initial kernel console owner. |
-| `ConsoleServiceResult console_service_set_foreground(ServicePid shell, ServicePid foreground)` | Authorized shell/process composition; validate current owner and new live PID. |
-| `ConsoleServiceResult console_service_restore(ServicePid exiting)` | On exit/fault restore live shell ownership; no input competition. |
-| `ConsoleServiceResult console_service_read(ServicePid caller, void *buffer, uint32_t capacity, uint32_t *done)` | Process; foreground only; recheck ownership on wake; input kernel buffer. |
-| `ConsoleServiceResult console_service_write(const void *buffer, uint32_t length, uint32_t *done)` | Process; output kernel snapshot, not user pointer. |
-| `ConsoleServiceResult console_service_clear(ServicePid caller)` | Process, validate console access; delegate to L2 clear. |
+| `ConsoleServiceResult console_service_set_foreground(ProcessId shell, ProcessId foreground)` | Authorized shell/process composition; validate current owner and new live PID. |
+| `ConsoleServiceResult console_service_restore(ProcessId exiting)` | On exit/fault restore live shell ownership; no input competition. |
+| `ConsoleServiceResult console_service_read(ProcessId caller, void *buffer, ByteCount capacity, ByteCount *done)` | Process; foreground only; recheck ownership on wake; input kernel buffer. |
+| `ConsoleServiceResult console_service_write(const void *buffer, ByteCount length, ByteCount *done)` | Process; output kernel snapshot, not user pointer. |
+| `ConsoleServiceResult console_service_clear(ProcessId caller)` | Process, validate console access; delegate to L2 clear. |
 
 ## src/l3_services/fs_service.h
 
@@ -514,19 +516,19 @@ File/console descriptor service, path and access policy, copy and length contrac
 | 시그니처 | 계약 |
 |---|---|
 | `FsResult fs_mount(void)` | Boot: mount separate FS; no autoformat; return read-only or failure according to Core result. |
-| `FsResult fs_create(ServicePid caller, const char *path, uint32_t length)` | Process; bounded path, validate output permissions. |
-| `FsResult fs_mkdir(ServicePid caller, const char *path, uint32_t length)` | Process; create directory atomically or fail. |
-| `FsResult fs_delete(ServicePid caller, const char *path, uint32_t length)` | Process; reject open/nonempty objects. |
-| `FsResult fs_open(ServicePid caller, const char *path, uint32_t length, uint32_t flags, ServiceFd *out)` | Process; optional create flag; validate FD/mode before publication. |
-| `FsResult fs_close(ServicePid caller, ServiceFd fd)` | Process; validate descriptor ownership, release retained file. |
-| `FsResult fs_read(ServicePid caller, ServiceFd fd, void *kernel_buffer, uint32_t capacity, uint32_t *done)` | Dispatch validated console/file FD; partial count only on partial result. |
-| `FsResult fs_write(ServicePid caller, ServiceFd fd, const void *kernel_buffer, uint32_t length, uint32_t *done)` | Validated file or console; append flag honored by Core; partial count reported. |
-| `FsResult fs_seek(ServicePid caller, ServiceFd fd, int32_t offset, uint8_t whence, uint32_t *position)` | Kernel/internal service, not mandatory syscall. |
-| `FsResult fs_stat(ServicePid caller, const char *path, uint32_t length, ServiceFileInfo *out)` | Copy value metadata; no raw inode. |
-| `FsResult fs_listdir(ServicePid caller, const char *path, uint32_t length, uint32_t start, ServiceDirEntry *out, uint32_t capacity, uint32_t *count)` | Bounded metadata value copy to kernel buffer. |
-| `FsResult fs_cleanup_process(ServicePid pid)` | Reaper; release all FD references before PCB. |
-| `FsResult fs_image_open(const char *path, uint32_t length, FsImageReader **out)` | Loader-only trusted kernel read handle, no user FD consumed; retain inode and reject directories. |
-| `FsResult fs_image_read(FsImageReader *reader, uint32_t offset, void *buffer, uint32_t capacity, uint32_t *done)` | Loader-only; validated kernel buffer, no user FD or caller PID dependency. |
+| `FsResult fs_create(ProcessId caller, const char *path, ByteCount length)` | Process; bounded path, validate output permissions. |
+| `FsResult fs_mkdir(ProcessId caller, const char *path, ByteCount length)` | Process; create directory atomically or fail. |
+| `FsResult fs_delete(ProcessId caller, const char *path, ByteCount length)` | Process; reject open/nonempty objects. |
+| `FsResult fs_open(ProcessId caller, const char *path, ByteCount length, uint32_t flags, FileDescriptor *out)` | Process; optional create flag; validate FD/mode before publication. |
+| `FsResult fs_close(ProcessId caller, FileDescriptor fd)` | Process; validate descriptor ownership, release retained file. |
+| `FsResult fs_read(ProcessId caller, FileDescriptor fd, void *kernel_buffer, ByteCount capacity, ByteCount *done)` | Dispatch validated console/file FD; partial count only on partial result. |
+| `FsResult fs_write(ProcessId caller, FileDescriptor fd, const void *kernel_buffer, ByteCount length, ByteCount *done)` | Validated file or console; append flag honored by Core; partial count reported. |
+| `FsResult fs_seek(ProcessId caller, FileDescriptor fd, SeekDelta offset, uint8_t whence, ByteOffset *position)` | Kernel/internal service, not mandatory syscall. |
+| `FsResult fs_stat(ProcessId caller, const char *path, ByteCount length, ServiceFileInfo *out)` | Copy value metadata; no raw inode. |
+| `FsResult fs_listdir(ProcessId caller, const char *path, ByteCount length, uint32_t start, ServiceDirEntry *out, EntryCount capacity, EntryCount *count)` | Bounded metadata value copy to kernel buffer. |
+| `FsResult fs_cleanup_process(ProcessId pid)` | Reaper; release all FD references before PCB. |
+| `FsResult fs_image_open(const char *path, ByteCount length, FsImageReader **out)` | Loader-only trusted kernel read handle, no user FD consumed; retain inode and reject directories. |
+| `FsResult fs_image_read(FsImageReader *reader, ByteOffset offset, void *buffer, ByteCount capacity, ByteCount *done)` | Loader-only; validated kernel buffer, no user FD or caller PID dependency. |
 | `FsResult fs_image_close(FsImageReader *reader)` | Loader-only; release reference on every success/failure path. |
 
 ## src/l3_services/process_loader.h
@@ -537,7 +539,7 @@ Load independent flat user binary from FS Service; prepare app arena, mappings, 
 
 | 시그니처 | 계약 |
 |---|---|
-| `LoaderResult loader_prepare(ServicePid caller, const char *path, uint32_t path_length, const char *const *argv, uint32_t argc, LoaderTarget *target, LoaderImage *out)` | Kernel snapshots only; validate header/ranges, argc<=16, prepare BSS/stack/heap; rollback partial mappings before returning failure. |
+| `LoaderResult loader_prepare(ProcessId caller, const char *path, ByteCount path_length, const char *const *argv, EntryCount argc, LoaderTarget *target, LoaderImage *out)` | Kernel snapshots only; validate header/ranges, argc<=16, prepare BSS/stack/heap; rollback partial mappings before returning failure. |
 | `LoaderResult loader_discard(LoaderTarget *target)` | Spawn rollback or reaper only; target inactive; retire prepared mappings, no PCB mutation. |
 
 ## src/l3_services/process_service.h
@@ -549,14 +551,14 @@ Compose PCB/arena/PD/loader/FD/exit record, commit READY last; user does not see
 | 시그니처 | 계약 |
 |---|---|
 | `ProcessServiceResult process_service_init(void)` | Boot; prepare process-service state before spawning. |
-| `ProcessServiceResult process_current(ServicePid *out)` | Process; current live user identity. |
-| `ProcessServiceResult process_spawn(ServicePid caller, const char *path, uint32_t path_length, const char *const *argv, uint32_t argc, uint8_t foreground, ServicePid *out)` | Kernel input snapshots; reserve resources/record, prepare context, publish READY/PID only after all success; reverse rollback. |
-| `ProcessServiceResult process_exit(ServicePid caller, int32_t code)` | Current process only; mark terminated and arrange off-stack switch; success never resumes user execution. |
-| `ProcessServiceResult process_wait_pid(ServicePid caller, ServicePid child, ServiceMode mode, int32_t *code)` | Target child only; consume record, nonblocking AGAIN when pending. |
+| `ProcessServiceResult process_current(ProcessId *out)` | Process; current live user identity. |
+| `ProcessServiceResult process_spawn(ProcessId caller, const char *path, ByteCount path_length, const char *const *argv, EntryCount argc, uint8_t foreground, ProcessId *out)` | Kernel input snapshots; reserve resources/record, prepare context, publish READY/PID only after all success; reverse rollback. |
+| `ProcessServiceResult process_exit(ProcessId caller, int32_t code)` | Current process only; mark terminated and arrange off-stack switch; success never resumes user execution. |
+| `ProcessServiceResult process_wait_pid(ProcessId caller, ProcessId child, ServiceMode mode, int32_t *code)` | Target child only; consume record, nonblocking AGAIN when pending. |
 | `ProcessServiceResult process_yield(void)` | Process safe point, delegate Scheduler. |
-| `ProcessServiceResult process_sleep(uint32_t ticks)` | Process, validated duration and wake deadline. |
-| `ProcessServiceResult process_get_ticks(uint64_t *out)` | Value snapshot of timer; ABI wrapper narrows or copies as defined. |
-| `ProcessServiceResult process_ps(ServiceProcessInfo *out, uint32_t capacity, uint32_t *count)` | Bounded snapshot of mandatory observation fields. |
+| `ProcessServiceResult process_sleep(TickDuration ticks)` | Process, validated duration and wake deadline. |
+| `ProcessServiceResult process_get_ticks(TickCount *out)` | Value snapshot of timer; ABI wrapper narrows or copies as defined. |
+| `ProcessServiceResult process_ps(ServiceProcessInfo *out, EntryCount capacity, EntryCount *count)` | Bounded snapshot of mandatory observation fields. |
 
 ## src/l3_services/ipc_service.h
 
@@ -566,15 +568,15 @@ User-facing IPC policy via value IDs; no user pointers, kernel snapshots only.
 
 | 시그니처 | 계약 |
 |---|---|
-| `IpcServiceResult ipc_msg_create(ServicePid caller, ServiceIpcId *out)` | Current owner, publish initialized queue only. |
-| `IpcServiceResult ipc_msg_send(ServicePid caller, ServiceIpcId id, const void *buffer, uint32_t length, ServiceMode mode)` | Snapshot input before block; validate max 256B. |
-| `IpcServiceResult ipc_msg_receive(ServicePid caller, ServiceIpcId id, void *buffer, uint32_t capacity, ServiceMode mode, uint32_t *length)` | Buffer is kernel-owned; bounded; L4 revalidates user copy-out; dequeue only after kernel receive success. |
-| `IpcServiceResult ipc_msg_destroy(ServicePid caller, ServiceIpcId id)` | Verify owner, mark pending, wake waiters. |
-| `IpcServiceResult ipc_shm_create(ServicePid caller, uint32_t length, ServiceIpcId *out)` | Validate size, zero and publish. |
-| `IpcServiceResult ipc_shm_attach(ServicePid caller, ServiceIpcId id, UserVa *out)` | Valid current address space, return only user VA; rollback partial map. |
-| `IpcServiceResult ipc_shm_detach(ServicePid caller, ServiceIpcId id, UserVa va)` | Validate own attachment and unmap before ref release. |
-| `IpcServiceResult ipc_shm_destroy(ServicePid caller, ServiceIpcId id)` | Owner request; preserve live other attachments. |
-| `IpcServiceResult ipc_cleanup_process(ServicePid pid)` | Reaper before paging/PCB free; cleanup owned and borrowed IPC references. |
+| `IpcServiceResult ipc_msg_create(ProcessId caller, IpcId *out)` | Current owner, publish initialized queue only. |
+| `IpcServiceResult ipc_msg_send(ProcessId caller, IpcId id, const void *buffer, ByteCount length, ServiceMode mode)` | Snapshot input before block; validate max 256B. |
+| `IpcServiceResult ipc_msg_receive(ProcessId caller, IpcId id, void *buffer, ByteCount capacity, ServiceMode mode, ByteCount *length)` | Buffer is kernel-owned; bounded; L4 revalidates user copy-out; dequeue only after kernel receive success. |
+| `IpcServiceResult ipc_msg_destroy(ProcessId caller, IpcId id)` | Verify owner, mark pending, wake waiters. |
+| `IpcServiceResult ipc_shm_create(ProcessId caller, ByteCount length, IpcId *out)` | Validate size, zero and publish. |
+| `IpcServiceResult ipc_shm_attach(ProcessId caller, IpcId id, VirtAddr *out)` | Valid current address space, return only user VA; rollback partial map. |
+| `IpcServiceResult ipc_shm_detach(ProcessId caller, IpcId id, VirtAddr va)` | Validate own attachment and unmap before ref release. |
+| `IpcServiceResult ipc_shm_destroy(ProcessId caller, IpcId id)` | Owner request; preserve live other attachments. |
+| `IpcServiceResult ipc_cleanup_process(ProcessId pid)` | Reaper before paging/PCB free; cleanup owned and borrowed IPC references. |
 
 ## src/l3_services/reaper.h
 

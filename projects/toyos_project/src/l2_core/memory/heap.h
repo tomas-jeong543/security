@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Kernel allocator over fixed 1MiB arena; 16-byte alignment; private block state.
  * Allowed clients/dependencies: see docs/INTERFACES_v0.4.md. */
@@ -19,7 +20,7 @@ typedef enum {
 /* Boot; initialize kernel arena and global lock before first allocation. */
 HeapResult heap_init(void);
 /* Process or boot when ready; returned owned block, 16B aligned; no output on failure. */
-HeapResult kmalloc(size_t bytes, void **out);
+HeapResult kmalloc(ByteCount bytes, void **out);
 /* Process/boot; validate bounds/header/double free; ownership ends on success. */
 HeapResult kfree(void *memory);
 

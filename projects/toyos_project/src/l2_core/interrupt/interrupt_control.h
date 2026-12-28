@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/core_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Own runtime IDT/gates and IRQ dispatch; registration is boot composition, not upper-layer call.
@@ -18,7 +19,7 @@ typedef enum {
 /* Boot, IF off; install kernel exception gates and DF task gate before Paging. */
 InterruptResult interrupts_init_early(void);
 /* Boot composition only, DPL3 int 0x80 gate; no L4 C dependency. */
-InterruptResult interrupts_register_syscall(uint32_t entry_address);
+InterruptResult interrupts_register_syscall(VirtAddr entry_address);
 /* Boot; PIC masked, add IRQ0/IRQ1 handlers; no sti. */
 InterruptResult interrupts_init_devices(void);
 /* Boot once all required handlers and Core ready; unmask intended lines and enable IF. */

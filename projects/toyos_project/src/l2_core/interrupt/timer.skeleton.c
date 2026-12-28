@@ -16,7 +16,7 @@ void timer_irq(void)
     __builtin_trap();
 }
 
-uint64_t timer_get_ticks(void)
+TickCount timer_get_ticks(void)
 {
     /* TODO(TIMER): timer_get_ticks — Atomic bounded snapshot on 32-bit CPU; never wait in IRQ. */
     __builtin_trap();

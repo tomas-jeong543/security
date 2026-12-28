@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "service_types.h"
 #include "l2_core/core_types.h"
 
@@ -23,10 +24,10 @@ typedef enum {
 
 /* Borrowed target resources prepared by Process Service; no ownership transfer. */
 typedef struct { AddressSpace *space; PhysAddr arena; VirtAddr kernel_stack_top; } LoaderTarget;
-typedef struct { uint32_t entry, initial_user_sp, heap_start, heap_end; } LoaderImage;
+typedef struct { VirtAddr entry, initial_user_sp, heap_start, heap_end; } LoaderImage;
 
 /* Kernel snapshots only; validate header/ranges, argc<=16, prepare BSS/stack/heap; rollback partial mappings before returning failure. */
-LoaderResult loader_prepare(ServicePid caller, const char *path, uint32_t path_length, const char *const *argv, uint32_t argc, LoaderTarget *target, LoaderImage *out);
+LoaderResult loader_prepare(ProcessId caller, const char *path, ByteCount path_length, const char *const *argv, EntryCount argc, LoaderTarget *target, LoaderImage *out);
 /* Spawn rollback or reaper only; target inactive; retire prepared mappings, no PCB mutation. */
 LoaderResult loader_discard(LoaderTarget *target);
 

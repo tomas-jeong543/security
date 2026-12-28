@@ -16,6 +16,10 @@ for path in paths:
         if not target.exists():
             target = src / header
         assert target.exists(), (path, header)
+        if target.resolve() in {(src / "common" / n).resolve() for n in ("values.h", "units.h")}:
+            assert level(path) in (1, 2, 3) or path.parent == src / "common", path
+            continue
+        assert path.parent != src / "common", (path, target)
         a, b = level(path), level(target)
         assert a is None or b in (a, a - 1), (path, target)
 

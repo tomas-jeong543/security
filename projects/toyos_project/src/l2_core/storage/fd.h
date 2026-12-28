@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/storage/inode.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Own per-process descriptor/open-file state and serialized offset; no direct PCB-field or console policy access.
@@ -32,11 +33,11 @@ FdResult fd_close(ProcessId pid, FileDescriptor fd);
 /* Validate live table/slot; value snapshot only, actual I/O revalidates. */
 FdResult fd_kind(ProcessId pid, FileDescriptor fd, FdKind *out);
 /* File FD only; update offset by actual transferred bytes while serialized. */
-FdResult fd_read(ProcessId pid, FileDescriptor fd, void *buffer, uint32_t capacity, uint32_t *done);
+FdResult fd_read(ProcessId pid, FileDescriptor fd, void *buffer, ByteCount capacity, ByteCount *done);
 /* File FD only; append atomic at EOF; update offset by actual result. */
-FdResult fd_write(ProcessId pid, FileDescriptor fd, const void *buffer, uint32_t length, uint32_t *done);
+FdResult fd_write(ProcessId pid, FileDescriptor fd, const void *buffer, ByteCount length, ByteCount *done);
 /* File FD only; validate range and overflow; no data modification. */
-FdResult fd_seek(ProcessId pid, FileDescriptor fd, int32_t offset, uint8_t whence, uint32_t *position);
+FdResult fd_seek(ProcessId pid, FileDescriptor fd, SeekDelta offset, uint8_t whence, ByteOffset *position);
 /* File FD only; copy metadata snapshot. */
 FdResult fd_stat(ProcessId pid, FileDescriptor fd, InodeInfo *out);
 

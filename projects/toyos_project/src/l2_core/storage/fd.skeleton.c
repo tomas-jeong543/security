@@ -45,7 +45,7 @@ FdResult fd_kind(ProcessId pid, FileDescriptor fd, FdKind *out)
     return FD_NOT_IMPLEMENTED;
 }
 
-FdResult fd_read(ProcessId pid, FileDescriptor fd, void *buffer, uint32_t capacity, uint32_t *done)
+FdResult fd_read(ProcessId pid, FileDescriptor fd, void *buffer, ByteCount capacity, ByteCount *done)
 {
     (void)pid;
     (void)fd;
@@ -56,7 +56,7 @@ FdResult fd_read(ProcessId pid, FileDescriptor fd, void *buffer, uint32_t capaci
     return FD_NOT_IMPLEMENTED;
 }
 
-FdResult fd_write(ProcessId pid, FileDescriptor fd, const void *buffer, uint32_t length, uint32_t *done)
+FdResult fd_write(ProcessId pid, FileDescriptor fd, const void *buffer, ByteCount length, ByteCount *done)
 {
     (void)pid;
     (void)fd;
@@ -67,7 +67,7 @@ FdResult fd_write(ProcessId pid, FileDescriptor fd, const void *buffer, uint32_t
     return FD_NOT_IMPLEMENTED;
 }
 
-FdResult fd_seek(ProcessId pid, FileDescriptor fd, int32_t offset, uint8_t whence, uint32_t *position)
+FdResult fd_seek(ProcessId pid, FileDescriptor fd, SeekDelta offset, uint8_t whence, ByteOffset *position)
 {
     (void)pid;
     (void)fd;

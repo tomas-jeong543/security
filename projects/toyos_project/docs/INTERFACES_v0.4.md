@@ -4,6 +4,15 @@
 
 [요구사항](SRS_v0.4.md) · [아키텍처](AD_v0.4.md) · [공통 DD](DD_v0.4.md) · [Bootloader DD](DD_BOOTLOADER_v0.4.md) · [전체 API 시그니처 및 계약 색인](INTERFACE_API_INDEX_v0.4.md) · [시험 계획](TEST_PLAN_v0.4.md)
 
+## TODO-01 공통 자료형 및 소유권
+
+- DT-01~03. src/common/values.h에 주소·ID 8종을 구분했다. 커널 내부에서만 공유하며 UAPI, 부팅 wire 형식과 기존 동작 코드는 그대로 유지한다. 6개 ID의 무효값은 타입별 상수로 예약했다. 초기 후보는 각각 UINT32_MAX다. FD 0과 Block 0은 유효하며 주소는 별도 무효값이 없다. PID 순환 및 IPC generation 배정 시 무효값을 건너뛰고 외부 숫자를 검증한 뒤 래핑한다.
+- DT-04. 바이트, 오프셋, 섹터 수, 페이지 수, 블록 수, 항목 수, 시간과 주파수를 구분한다. 논리 블록 인덱스는 기존 B안대로 정수다. ATA 요청의 SectorCount는 32비트이며 장치 허용 범위 검증 후 축소해야 한다. TickCount는 누적 64비트, TickDuration은 요청용 32비트다.
+- DT-05~06. const는 수정 권한, acquire/put은 참조 생명주기를 의미한다. pcb_bind_execution은 준비한 자원을 빌려 연결한다. scheduler_publish 성공 전까지 생성자가 역순 정리하고, 성공 이후 프로세스 종료 시 Reaper가 반환을 조정한다. 실제 회수는 소유 Manager가 수행한다.
+- DT-07. 공유 객체에만 src/l2_core/lifetime_internal.h의 Lifetime을 0 초기화하여 포함한다. 소유자가 같은 락 또는 IRQ 보호 구간에서 조회와 전이를 직렬화해야 한다. prepare → publish 또는 cancel. destroy 요청 후 신규 acquire 거부, 기존 put 허용. 마지막 put과 매핑 해제 등에서 회수 가능 여부를 재검사한다. 참조 0, pending 및 소유자의 정리 완료가 모두 필요하다. 실제 Manager 연동과 wakeup은 후속 DD 범위다.
+- DT-08. PcbExecution은 값만 전달한다. 실제 주소 공간이 필요하면 보유한 PCB에 pcb_space_acquire → pcb_space_put → pcb_put 순서를 사용한다. 주소 공간 참조가 남아 있으면 파괴를 연기한다. 이 두 함수의 본체는 PCB DD에서 구현할 스텁이다. LoaderTarget은 호출 중에만 유효한 입력 인수다.
+- 검증은 make check-interfaces 및 make test-host. src/common/units.c의 네 함수는 구현 완료되었으며 make practice-units 및 make check-interfaces로 확인한다. 빈 범위는 false, 마지막 바이트가 UINT32_MAX이면 허용한다. 현재 공통 단위 함수는 기본 이미지에 링크하지 않는다. 실제 사용 시 각 관리자와 연결하고 빌드에 포함해야 한다.
+
 ## 1. 목적과 상태
 
 기존 21개 공통 DD 규약, KD/SD/CV 결정, Bootloader DD를 다시 결정하지 않는다.
@@ -11,7 +20,7 @@
 충돌을 초기에 찾아내고 이후 내부 알고리즘을 계약에 맞춰 설계한다.
 
 - 기존 40KiB 이미지, boot12.asm, kernel_entry.asm, 실제 kernel_main(void), 기존 HAL/Core/Shell 코드는 변경하지 않았다.
-- 43개 신규 모듈의 공개·제한 공개 헤더, 278개 C 함수 후보와 TODO 스텁을 구현 위치에 배치했다. PTM/PCB 내부 조정 API는 지정된 호출자만 사용하는 제한 공개 계약이다.
+- 43개 신규 모듈의 공개·제한 공개 헤더, 280개 C 함수 후보와 TODO 스텁을 구현 위치에 배치했다. PTM/PCB 내부 조정 API는 지정된 호출자만 사용하는 제한 공개 계약이다.
 - *.skeleton.c 및 *.skeleton.asm은 현재 기본 빌드에서 제외한다. enum 기반 스텁은 NOT_IMPLEMENTED(-127)를 반환하고 결과 인자를 쓰지 않는다. 아직 구현되지 않은 direct/void 함수는 trap한다. syscall 후보는 E_NOSYS를 반환한다. 따라서 실패를 성공으로 위장하지 않는다.
 - 기존 실행 경로를 마이그레이션할 때 해당 DD 검토, TODO 구현, 테스트 이후에만 실제 소스로 전환한다. 최소 30% 사용자 직접 구현 목표는 유지하되 이 문서가 코드 구현 비율 준수를 주장하지 않는다.
 - 시그니처 후보는 변경 영향 분석을 위한 기준이다. 새로운 정책 승인 또는 동결된 외부 ABI가 아니다. 기존 승인 수치 및 정책이 우선한다.
@@ -66,7 +75,7 @@
 | Scheduler ↔ Paging/Lock | Scheduler가 직접 Paging/Lock을 호출하면 순환. 생성 시 directory PA와 stack top을 PCB에 바인딩, scheduler는 HAL/Context를 사용하고 Lock은 scheduler를 호출한다. |
 | PCB ↔ Context | opaque PCB의 ESP 필드 주소를 외부로 노출하지 않는다. context_switch는 Pcb 참조를 받고 소유자 행위 API를 통해 저장; switch-frame byte layout/저장 시점은 DD-C23에서 확정. |
 | Paging ↔ DF TSS 초기화 | 최종 kernel PD가 생기기 전에 DF의 CR3를 확정할 수 없다. paging_init은 매핑 준비, descriptors_bind_df_directory 후 paging_activate에서 PG/WP를 켜는 두 단계 후보. 기존 IDT/예외 준비 후 PG라는 정책은 유지. |
-| L4 ↔ L2 | ServicePid/ServiceFd/UserVa 등 L3 값 타입으로 경계 분리. UAPI는 32비트 숫자/주소이며 L2 구조를 전송하지 않는다. |
+| L4 ↔ L2 | 커널은 ProcessId/FileDescriptor/VirtAddr 등을 공유하고 L4에서 UAPI 고정 폭 값으로 변환한다. UAPI는 32비트 숫자/주소이며 L2 구조를 전송하지 않는다. |
 | Loader ↔ FD | 최초 User Shell은 아직 user FD가 없다. Loader-only FsImageReader로 독립 파일 참조를 열고 닫음. |
 | ATA ↔ Blocking Lock | L1 ATA는 bounded polling만, L2 Block Manager가 장치 식별·직렬화·cache를 담당한다. BIOS DL과 QEMU ATA device identity 변환/검증은 별도 DD에서 확정. |
 | BootInfo | 확정 3084B/24B entry/512B header/16B DAP를 C static assert로 확인; 목표 kernel_main(const BootInfo*)는 독립 후보, 기존 kernel_main(void)과 동시에 링크하지 않는다. |
@@ -84,7 +93,7 @@ manifest/의존성 그래프를 실제 변경에 맞춰 갱신한다. Bootloader
 
 | 검사 | 결과 |
 |---|---|
-| 독립 32비트 freestanding C header + 스텁 object 컴파일, 공개 symbol 대조 | PASS (43 모듈, 278 함수) |
+| 독립 32비트 freestanding C header + 스텁 object 컴파일, 공개 symbol 대조 | PASS (43 모듈, 280 함수) |
 | 명시적 호출 그래프 인접 계층 및 DAG | PASS (52 노드) |
 | BootInfo/UAPI sizeof/offsetof assertion 및 user header 허용 의존 | PASS |
 | make -n -B all에 placeholder 미포함 | PASS |

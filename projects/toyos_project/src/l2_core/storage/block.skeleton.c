@@ -28,7 +28,7 @@ BlockResult block_free(BlockId block)
     return BLOCK_NOT_IMPLEMENTED;
 }
 
-BlockResult block_read(BlockId block, void *buffer, uint32_t capacity)
+BlockResult block_read(BlockId block, void *buffer, ByteCount capacity)
 {
     (void)block;
     (void)buffer;
@@ -37,7 +37,7 @@ BlockResult block_read(BlockId block, void *buffer, uint32_t capacity)
     return BLOCK_NOT_IMPLEMENTED;
 }
 
-BlockResult block_write(BlockId block, const void *buffer, uint32_t length)
+BlockResult block_write(BlockId block, const void *buffer, ByteCount length)
 {
     (void)block;
     (void)buffer;
@@ -52,7 +52,7 @@ BlockResult block_flush(void)
     return BLOCK_NOT_IMPLEMENTED;
 }
 
-BlockResult block_rebuild_bitmap(const uint8_t *verified_bitmap, uint32_t length)
+BlockResult block_rebuild_bitmap(const uint8_t *verified_bitmap, ByteCount length)
 {
     (void)verified_bitmap;
     (void)length;

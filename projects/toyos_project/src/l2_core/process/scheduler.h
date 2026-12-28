@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/process/pcb.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Own run queues, safe-point preemption, current context and priority changes. No Lock/Paging/Service call.
@@ -20,11 +21,11 @@ typedef enum {
 
 /* Boot before interrupts enabled; create separate idle/kernel context; 8 queues. */
 SchedResult scheduler_init(void);
-/* NEW -> READY commit only after all resources/exit record prepared; no partial exposure. */
+/* NEW -> READY publication transfers cleanup duty to the process lifecycle. Failure leaves creator responsible. */
 SchedResult scheduler_publish(Pcb *pcb);
 /* Bounded snapshot for process context; idle/kernel distinct. */
 SchedResult scheduler_current(ProcessId *out);
-/* Snapshot current pinned execution; caller cannot save long-lived pointer. */
+/* Pointer-free execution snapshot. Address validity is bounded by the pinned execution context. */
 SchedResult scheduler_current_execution(PcbExecution *out);
 /* IRQ-safe, 200Hz; account/aging/need_resched only; no blocking. */
 void scheduler_tick(void);
@@ -33,7 +34,7 @@ void scheduler_irq_return(InterruptFrame *frame);
 /* Process safe point; yield and resume when scheduled. */
 SchedResult scheduler_yield(void);
 /* Process only; overflow-safe wake deadline. */
-SchedResult scheduler_sleep(uint32_t ticks);
+SchedResult scheduler_sleep(TickDuration ticks);
 /* Safe point: no held locks, preempt_count/IRQ depth zero; otherwise defer. */
 SchedResult scheduler_cond_resched(void);
 /* Per-context nesting; IRQ state not changed. */
@@ -55,6 +56,6 @@ SchedResult scheduler_terminate_current(int32_t code);
 /* Reaper; only inactive terminated PCB; exclusive cleanup claim. */
 SchedResult scheduler_take_terminated(Pcb **out);
 /* Process; copy bounded observed entries; no kernel references exposed. */
-SchedResult scheduler_snapshot(PcbSnapshot *out, uint32_t capacity, uint32_t *count);
+SchedResult scheduler_snapshot(PcbSnapshot *out, EntryCount capacity, EntryCount *count);
 
 #endif

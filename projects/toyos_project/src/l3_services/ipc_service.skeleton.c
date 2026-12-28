@@ -4,7 +4,7 @@
  * Unimplemented results preserve all supplied outputs; direct operations trap.
  * This file is checked separately and NEVER linked into the baseline image. */
 
-IpcServiceResult ipc_msg_create(ServicePid caller, ServiceIpcId *out)
+IpcServiceResult ipc_msg_create(ProcessId caller, IpcId *out)
 {
     (void)caller;
     (void)out;
@@ -12,7 +12,7 @@ IpcServiceResult ipc_msg_create(ServicePid caller, ServiceIpcId *out)
     return IPC_SERVICE_NOT_IMPLEMENTED;
 }
 
-IpcServiceResult ipc_msg_send(ServicePid caller, ServiceIpcId id, const void *buffer, uint32_t length, ServiceMode mode)
+IpcServiceResult ipc_msg_send(ProcessId caller, IpcId id, const void *buffer, ByteCount length, ServiceMode mode)
 {
     (void)caller;
     (void)id;
@@ -23,7 +23,7 @@ IpcServiceResult ipc_msg_send(ServicePid caller, ServiceIpcId id, const void *bu
     return IPC_SERVICE_NOT_IMPLEMENTED;
 }
 
-IpcServiceResult ipc_msg_receive(ServicePid caller, ServiceIpcId id, void *buffer, uint32_t capacity, ServiceMode mode, uint32_t *length)
+IpcServiceResult ipc_msg_receive(ProcessId caller, IpcId id, void *buffer, ByteCount capacity, ServiceMode mode, ByteCount *length)
 {
     (void)caller;
     (void)id;
@@ -35,7 +35,7 @@ IpcServiceResult ipc_msg_receive(ServicePid caller, ServiceIpcId id, void *buffe
     return IPC_SERVICE_NOT_IMPLEMENTED;
 }
 
-IpcServiceResult ipc_msg_destroy(ServicePid caller, ServiceIpcId id)
+IpcServiceResult ipc_msg_destroy(ProcessId caller, IpcId id)
 {
     (void)caller;
     (void)id;
@@ -43,7 +43,7 @@ IpcServiceResult ipc_msg_destroy(ServicePid caller, ServiceIpcId id)
     return IPC_SERVICE_NOT_IMPLEMENTED;
 }
 
-IpcServiceResult ipc_shm_create(ServicePid caller, uint32_t length, ServiceIpcId *out)
+IpcServiceResult ipc_shm_create(ProcessId caller, ByteCount length, IpcId *out)
 {
     (void)caller;
     (void)length;
@@ -52,7 +52,7 @@ IpcServiceResult ipc_shm_create(ServicePid caller, uint32_t length, ServiceIpcId
     return IPC_SERVICE_NOT_IMPLEMENTED;
 }
 
-IpcServiceResult ipc_shm_attach(ServicePid caller, ServiceIpcId id, UserVa *out)
+IpcServiceResult ipc_shm_attach(ProcessId caller, IpcId id, VirtAddr *out)
 {
     (void)caller;
     (void)id;
@@ -61,7 +61,7 @@ IpcServiceResult ipc_shm_attach(ServicePid caller, ServiceIpcId id, UserVa *out)
     return IPC_SERVICE_NOT_IMPLEMENTED;
 }
 
-IpcServiceResult ipc_shm_detach(ServicePid caller, ServiceIpcId id, UserVa va)
+IpcServiceResult ipc_shm_detach(ProcessId caller, IpcId id, VirtAddr va)
 {
     (void)caller;
     (void)id;
@@ -70,7 +70,7 @@ IpcServiceResult ipc_shm_detach(ServicePid caller, ServiceIpcId id, UserVa va)
     return IPC_SERVICE_NOT_IMPLEMENTED;
 }
 
-IpcServiceResult ipc_shm_destroy(ServicePid caller, ServiceIpcId id)
+IpcServiceResult ipc_shm_destroy(ProcessId caller, IpcId id)
 {
     (void)caller;
     (void)id;
@@ -78,7 +78,7 @@ IpcServiceResult ipc_shm_destroy(ServicePid caller, ServiceIpcId id)
     return IPC_SERVICE_NOT_IMPLEMENTED;
 }
 
-IpcServiceResult ipc_cleanup_process(ServicePid pid)
+IpcServiceResult ipc_cleanup_process(ProcessId pid)
 {
     (void)pid;
     /* TODO(IPC_SERVICE): ipc_cleanup_process — Reaper before paging/PCB free; cleanup owned and borrowed IPC references. */

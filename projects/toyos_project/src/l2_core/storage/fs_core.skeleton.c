@@ -10,7 +10,7 @@ FsCoreResult fs_core_mount(void)
     return FS_CORE_NOT_IMPLEMENTED;
 }
 
-FsCoreResult fs_core_lookup(const char *path, uint32_t length, InodeId *out)
+FsCoreResult fs_core_lookup(const char *path, ByteCount length, InodeId *out)
 {
     (void)path;
     (void)length;
@@ -19,7 +19,7 @@ FsCoreResult fs_core_lookup(const char *path, uint32_t length, InodeId *out)
     return FS_CORE_NOT_IMPLEMENTED;
 }
 
-FsCoreResult fs_core_create(const char *path, uint32_t length, uint8_t directory, InodeId *out)
+FsCoreResult fs_core_create(const char *path, ByteCount length, uint8_t directory, InodeId *out)
 {
     (void)path;
     (void)length;
@@ -29,7 +29,7 @@ FsCoreResult fs_core_create(const char *path, uint32_t length, uint8_t directory
     return FS_CORE_NOT_IMPLEMENTED;
 }
 
-FsCoreResult fs_core_delete(const char *path, uint32_t length)
+FsCoreResult fs_core_delete(const char *path, ByteCount length)
 {
     (void)path;
     (void)length;
@@ -52,7 +52,7 @@ FsCoreResult fs_core_close_ref(FsOpenFile *file)
     return FS_CORE_NOT_IMPLEMENTED;
 }
 
-FsCoreResult fs_core_read(FsOpenFile *file, uint32_t offset, void *buffer, uint32_t capacity, uint32_t *done)
+FsCoreResult fs_core_read(FsOpenFile *file, ByteOffset offset, void *buffer, ByteCount capacity, ByteCount *done)
 {
     (void)file;
     (void)offset;
@@ -63,7 +63,7 @@ FsCoreResult fs_core_read(FsOpenFile *file, uint32_t offset, void *buffer, uint3
     return FS_CORE_NOT_IMPLEMENTED;
 }
 
-FsCoreResult fs_core_write(FsOpenFile *file, uint32_t offset, uint8_t append, const void *buffer, uint32_t length, uint32_t *done, uint32_t *end)
+FsCoreResult fs_core_write(FsOpenFile *file, ByteOffset offset, uint8_t append, const void *buffer, ByteCount length, ByteCount *done, ByteOffset *end)
 {
     (void)file;
     (void)offset;
@@ -84,7 +84,7 @@ FsCoreResult fs_core_stat(InodeId id, InodeInfo *out)
     return FS_CORE_NOT_IMPLEMENTED;
 }
 
-FsCoreResult fs_core_list(InodeId directory, uint32_t start, DirEntry *out, uint32_t capacity, uint32_t *count)
+FsCoreResult fs_core_list(InodeId directory, uint32_t start, DirEntry *out, EntryCount capacity, EntryCount *count)
 {
     (void)directory;
     (void)start;

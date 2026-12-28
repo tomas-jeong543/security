@@ -58,3 +58,17 @@ rebuild:
 	$(MAKE) clean
 	$(MAKE) all
 -include $(DEPFILES)
+
+.PHONY: check-types practice-units
+check-interfaces: check-types practice-units
+check-types:
+	@mkdir -p build/host
+	python3 tests/check_types.py
+	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc tests/test_lifetime.c -o build/host/test_lifetime
+	./build/host/test_lifetime
+
+# Unit conversion regression tests (also run by check-interfaces).
+practice-units:
+	@mkdir -p build/host
+	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc tests/test_units.c src/common/units.c -o build/host/test_units
+	./build/host/test_units

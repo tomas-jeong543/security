@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/core_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). 16 queues, 16 messages each, 256B max; copies payload; FIFO and atomic block/wakeup.
@@ -24,13 +25,13 @@ typedef enum {
 /* Process; reserve/init/publish queue, return ID only after complete. */
 MsgResult msg_create(ProcessId owner, IpcId *out);
 /* Blocking process; input kernel snapshot valid through call, no raw user pointer. */
-MsgResult msg_send(ProcessId sender, IpcId queue, const void *kernel_data, uint32_t length);
+MsgResult msg_send(ProcessId sender, IpcId queue, const void *kernel_data, ByteCount length);
 /* Process; no sleep, AGAIN if full. */
-MsgResult msg_try_send(ProcessId sender, IpcId queue, const void *kernel_data, uint32_t length);
+MsgResult msg_try_send(ProcessId sender, IpcId queue, const void *kernel_data, ByteCount length);
 /* Blocking process; bounded kernel buffer, insufficient capacity does not dequeue. */
-MsgResult msg_receive(ProcessId receiver, IpcId queue, void *kernel_data, uint32_t capacity, uint32_t *length);
+MsgResult msg_receive(ProcessId receiver, IpcId queue, void *kernel_data, ByteCount capacity, ByteCount *length);
 /* Process; no sleep, AGAIN if empty. */
-MsgResult msg_try_receive(ProcessId receiver, IpcId queue, void *kernel_data, uint32_t capacity, uint32_t *length);
+MsgResult msg_try_receive(ProcessId receiver, IpcId queue, void *kernel_data, ByteCount capacity, ByteCount *length);
 /* Owner only; mark pending, wake waiters with destroyed status, retire after refs gone. */
 MsgResult msg_destroy(ProcessId requester, IpcId queue);
 /* Reaper; terminate calls/owned queues and release refs without harming unrelated live owners. */

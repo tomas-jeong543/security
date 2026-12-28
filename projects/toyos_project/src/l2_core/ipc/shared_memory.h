@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "l2_core/core_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). 256KiB frame pool, shared VA window and attachment tracking; no arbitrary physical pointer exposure.
@@ -23,7 +24,7 @@ typedef enum {
 /* Boot: initialize frame bitmap and descriptor storage; zero before publish/reuse. */
 ShmResult shm_init(void);
 /* Reserve ceil(bytes/page) zeroed frames and descriptor; commit ID on success. */
-ShmResult shm_create(ProcessId owner, uint32_t bytes, IpcId *out);
+ShmResult shm_create(ProcessId owner, ByteCount bytes, IpcId *out);
 /* Process; hold object ref, map into shared window; rollback every partial map on failure. */
 ShmResult shm_attach(ProcessId pid, AddressSpace *space, IpcId id, VirtAddr *va);
 /* Validate attachment, unmap+TLB sync before ref decrement and possible recycle. */

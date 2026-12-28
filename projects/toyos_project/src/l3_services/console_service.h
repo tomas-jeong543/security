@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "service_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). Foreground policy; always coordinate with Process Service; no reverse Process Service call.
@@ -21,14 +22,14 @@ typedef enum {
 /* Boot before user launch; initial kernel console owner. */
 ConsoleServiceResult console_service_init(void);
 /* Authorized shell/process composition; validate current owner and new live PID. */
-ConsoleServiceResult console_service_set_foreground(ServicePid shell, ServicePid foreground);
+ConsoleServiceResult console_service_set_foreground(ProcessId shell, ProcessId foreground);
 /* On exit/fault restore live shell ownership; no input competition. */
-ConsoleServiceResult console_service_restore(ServicePid exiting);
+ConsoleServiceResult console_service_restore(ProcessId exiting);
 /* Process; foreground only; recheck ownership on wake; input kernel buffer. */
-ConsoleServiceResult console_service_read(ServicePid caller, void *buffer, uint32_t capacity, uint32_t *done);
+ConsoleServiceResult console_service_read(ProcessId caller, void *buffer, ByteCount capacity, ByteCount *done);
 /* Process; output kernel snapshot, not user pointer. */
-ConsoleServiceResult console_service_write(const void *buffer, uint32_t length, uint32_t *done);
+ConsoleServiceResult console_service_write(const void *buffer, ByteCount length, ByteCount *done);
 /* Process, validate console access; delegate to L2 clear. */
-ConsoleServiceResult console_service_clear(ServicePid caller);
+ConsoleServiceResult console_service_clear(ProcessId caller);
 
 #endif

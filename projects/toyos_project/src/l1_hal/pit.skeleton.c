@@ -4,7 +4,7 @@
  * Unimplemented results preserve all supplied outputs; direct operations trap.
  * This file is checked separately and NEVER linked into the baseline image. */
 
-PitResult pit_configure(uint32_t hz)
+PitResult pit_configure(FrequencyHz hz)
 {
     (void)hz;
     /* TODO(PIT): pit_configure — Boot, IF off; 200Hz requested by timer; reject unsupported divisor. */

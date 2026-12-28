@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 #include "service_types.h"
 
 /* v0.4 interface candidate (not a runtime implementation). User-facing IPC policy via value IDs; no user pointers, kernel snapshots only.
@@ -23,22 +24,22 @@ typedef enum {
 } IpcServiceResult;
 
 /* Current owner, publish initialized queue only. */
-IpcServiceResult ipc_msg_create(ServicePid caller, ServiceIpcId *out);
+IpcServiceResult ipc_msg_create(ProcessId caller, IpcId *out);
 /* Snapshot input before block; validate max 256B. */
-IpcServiceResult ipc_msg_send(ServicePid caller, ServiceIpcId id, const void *buffer, uint32_t length, ServiceMode mode);
+IpcServiceResult ipc_msg_send(ProcessId caller, IpcId id, const void *buffer, ByteCount length, ServiceMode mode);
 /* Buffer is kernel-owned; bounded; L4 revalidates user copy-out; dequeue only after kernel receive success. */
-IpcServiceResult ipc_msg_receive(ServicePid caller, ServiceIpcId id, void *buffer, uint32_t capacity, ServiceMode mode, uint32_t *length);
+IpcServiceResult ipc_msg_receive(ProcessId caller, IpcId id, void *buffer, ByteCount capacity, ServiceMode mode, ByteCount *length);
 /* Verify owner, mark pending, wake waiters. */
-IpcServiceResult ipc_msg_destroy(ServicePid caller, ServiceIpcId id);
+IpcServiceResult ipc_msg_destroy(ProcessId caller, IpcId id);
 /* Validate size, zero and publish. */
-IpcServiceResult ipc_shm_create(ServicePid caller, uint32_t length, ServiceIpcId *out);
+IpcServiceResult ipc_shm_create(ProcessId caller, ByteCount length, IpcId *out);
 /* Valid current address space, return only user VA; rollback partial map. */
-IpcServiceResult ipc_shm_attach(ServicePid caller, ServiceIpcId id, UserVa *out);
+IpcServiceResult ipc_shm_attach(ProcessId caller, IpcId id, VirtAddr *out);
 /* Validate own attachment and unmap before ref release. */
-IpcServiceResult ipc_shm_detach(ServicePid caller, ServiceIpcId id, UserVa va);
+IpcServiceResult ipc_shm_detach(ProcessId caller, IpcId id, VirtAddr va);
 /* Owner request; preserve live other attachments. */
-IpcServiceResult ipc_shm_destroy(ServicePid caller, ServiceIpcId id);
+IpcServiceResult ipc_shm_destroy(ProcessId caller, IpcId id);
 /* Reaper before paging/PCB free; cleanup owned and borrowed IPC references. */
-IpcServiceResult ipc_cleanup_process(ServicePid pid);
+IpcServiceResult ipc_cleanup_process(ProcessId pid);
 
 #endif

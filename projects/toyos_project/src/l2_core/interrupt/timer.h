@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include "common/values.h"
 
 /* v0.4 interface candidate (not a runtime implementation). PIT tick accounting and Scheduler notification; no hardware register programming outside HAL.
  * Allowed clients/dependencies: see docs/INTERFACES_v0.4.md. */
@@ -19,6 +20,6 @@ TimerResult timer_init(void);
 /* IRQ0, increment tick and notify scheduler; dispatcher handles EOI. */
 void timer_irq(void);
 /* Atomic bounded snapshot on 32-bit CPU; never wait in IRQ. */
-uint64_t timer_get_ticks(void);
+TickCount timer_get_ticks(void);
 
 #endif

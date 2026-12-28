@@ -4,7 +4,7 @@
  * Unimplemented results preserve all supplied outputs; direct operations trap.
  * This file is checked separately and NEVER linked into the baseline image. */
 
-LoaderResult loader_prepare(ServicePid caller, const char *path, uint32_t path_length, const char *const *argv, uint32_t argc, LoaderTarget *target, LoaderImage *out)
+LoaderResult loader_prepare(ProcessId caller, const char *path, ByteCount path_length, const char *const *argv, EntryCount argc, LoaderTarget *target, LoaderImage *out)
 {
     (void)caller;
     (void)path;
