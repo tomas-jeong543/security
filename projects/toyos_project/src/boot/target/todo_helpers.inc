@@ -121,6 +121,8 @@ range_end:    dd 0
 range_cursor: dd 0
 range_best:   dd 0
 
+; Range-only fixture excludes unrelated BIOS load and CRC helpers.
+%ifndef TOYOS_VALIDATE_RANGE_ONLY
 edd_read_block:
     ; TODO-02-2a implemented; targeted execution tests pending.
     ; read_lba/read_pa/read_count remain unchanged across attempts.
@@ -230,3 +232,4 @@ crc32_kernel:
     pop bx
     clc
     ret
+%endif ; TOYOS_VALIDATE_RANGE_ONLY
