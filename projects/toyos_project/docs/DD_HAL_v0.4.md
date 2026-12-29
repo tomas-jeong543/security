@@ -539,6 +539,37 @@ THRE(Transmitter Holding Register Empty) 읽기와 THR write를 짧은 동일 IR
 | TODO-03-4 | Serial/VGA | bounded polling, 초기화, 기존 VGA 및 매핑 계약 |
 | TODO-03-5 | 연동 및 검증 | API index/manifest 정합성, 기존 기능 회귀 및 신규 통합 테스트 |
 
+### 9.1.1 기존 코드 재사용 및 이행 전략 (선택 B)
+
+기존 구현의 동작과 검증 이력을 우선 활용한다. 승인된 HAL DD 계약을 충족하는 코드는 그대로 사용하며, 기존 코드의 의미가 유효하되 구현 기술 또는 타입이 변경되는 경우에만 이행한다. 기존 구현과 신규 API의 동시 정의를 장기 유지하지 않는다. 변경 단위마다 관련 호출부·선언·빌드 manifest·API 색인 및 회귀 검증을 함께 갱신한다.
+
+| 기존 대상 | 재사용 / 이행 범위 | 검증 조건 |
+|---|---|---|
+| port_io.asm | inb/outb의 cdecl 인자 접근, IN/OUT, MOVZX 유지; inw/outw 추가 | HAL-T01 및 기존 IRQ1/VGA |
+| cpu.c | 기존 LIDT, STI/CLI, CR2/CR3 접근, exchange의 의미 유지; 기계적 동작은 NASM으로 이행, C에는 typed wrapper만 유지; 전체 flags 대신 IF token | HAL-T01~03 |
+| atomic.h | GCC relaxed/acquire/release builtin 유지; Exchange의 반환값 및 원자적 갱신 의미 보존 | HAL-T01 및 T11 후속 |
+| pic.c | ICW1~4 설정 및 Slave→Master EOI 순서 재사용; all-masked 초기화, enum, cascade RMW 및 spurious 검사 추가 | HAL-T04~06 |
+| vga_hw.c | 기존 volatile 80×25 셀 접근 및 커서 port 순서 유지 | HAL-T09 및 Console 회귀 |
+| pit/serial skeleton | 공개 enum/API 후보 활용, 실제 C 로직 신규 구현 | HAL-T07~08 |
+| 기존 Interrupt/Keyboard/Console/Shell | 정상 입력과 출력 동작 보존; PIC API 호출부·관련 헤더만 필요한 범위에서 이행 | HAL-T09~10, 기존 baseline |
+
+다음 세부 작업 ID는 기존 TODO-03-1~5의 분해이며 새 요구사항이나 하드웨어 정책을 추가하는 것이 아니다.
+
+| 세부 작업 | 구현 범위 | 검증 추적 |
+|---|---|---|
+| TODO-03-1a | CPU IRQ raw save/disable 및 IF-only token restore | HAL-T02, T11 |
+| TODO-03-1b | CR3 물리 주소 적용/추출, CR0 PG/WP 설정, TLB reload/invalidate | HAL-T03 |
+| TODO-03-1c | 32-bit memory exchange 및 cdecl 보존 | HAL-T01 |
+| TODO-03-1d | descriptor 명령 적용, segment reload, idle/halt, scalar C wrapper, 8/16-bit Port I/O 및 헤더 이행 | HAL-T01~03, T11 |
+| TODO-03-2a | PIC all-masked 초기화 및 mask RMW/cascade 불변조건 | HAL-T04~05 |
+| TODO-03-2b | PIC IRQ7/15 수락 검사, EOI 순서, invalid 입력 및 기존 IRQ1 호출부 이행 | HAL-T05~06 |
+| TODO-03-3a | PIT 0/범위 체크, divisor floor, low/high encoding | HAL-T07 |
+| TODO-03-4a | UART 가용성 probe 및 초기화, bounded polling과 IF 복원 | HAL-T08 |
+| TODO-03-4b | 기존 VGA 셀/커서 유지 및 Console/MMIO 접근 계약 | HAL-T09 |
+| TODO-03-5 | 인터페이스 정합성, baseline/bootloader 회귀 및 HAL TDD GREEN 기록 | HAL-T01~10의 구현 가능 범위; T10~11 전체는 후속 L2 통합 |
+
+각 구현 단위에서 기존 코드의 보존 여부, 변경 이유, 하드웨어 명령의 효과, 호출 규약 및 오류 경로를 검토 기준으로 포함한다. 기존 동작과 신규 목표 모두를 검증하며 초기 RED를 완료 상태로 표시하지 않는다. 전체 시스템 통합 테스트는 L2 컴포넌트 준비 이후 수행한다.
+
 ### 9.2 검증 항목
 
 | ID | 시험 조건 | 기대 결과 |
@@ -555,7 +586,7 @@ THRE(Transmitter Holding Register Empty) 읽기와 THR write를 짧은 동일 IR
 | HAL-T10 | 기존 이미지 부팅 및 신규 통합 kernel | 기존 기능 유지; 신규 예외/tick/IRQ0/IRQ1 처리 조건 충족 |
 | HAL-T11 | Timer IRQ와 Scheduler, Lock 연동 | 정상 EOI 후 switch, blocking 시 token 소유권 유지, IRET 이중 복원 없음 |
 
-제어 register/port trace는 테스트용 stub 또는 에뮬레이터 관측을 사용하고, 실제 CPU 특권 명령을 일반 사용자 모드에서 실행하지 않는다. HAL-T03, T10, T11의 전체 검증은 관련 L2 구현 및 통합 이미지 준비 후 수행한다. 현재 모든 신규 검증 상태는 NOT RUN이다. 실제 실행 후 별도 결과 기록에서 PASS/FAIL/NOT RUN을 구분한다.
+제어 register/port trace는 테스트용 stub 또는 에뮬레이터 관측을 사용하고, 실제 CPU 특권 명령을 일반 사용자 모드에서 실행하지 않는다. HAL-T03, T10, T11의 전체 검증은 관련 L2 구현 및 통합 이미지 준비 후 수행한다. 신규 HAL Host 테스트의 최초 실행 결과는 PASS 2, RED 7, RED_BUILD 4이며 Ring0 실행은 목표 API 미구현으로 RED_BUILD/NOT RUN 상태이다. 최신 기록 및 상세 수용 기준은 TEST_HAL 문서에서 관리한다.
 
 ## 10. 세부 결정 추적
 
