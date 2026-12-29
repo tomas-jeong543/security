@@ -1,0 +1,20 @@
+@startuml
+title IRQ token scope and PIC cascade update
+skinparam shadowing false
+participant "Interrupt Manager\nL2 policy" as I
+participant "PIC HAL\nL1 mechanism" as P
+participant "CPU HAL\nIRQ token" as C
+participant "8259 PIC\nhardware" as H
+I -> P: unmask_irq(10)
+activate P
+P -> C: save_disable()
+C --> P: token (prior IF)
+P -> H: read masks
+P -> H: clear slave bit 2 (IRQ10)
+P -> H: clear master cascade bit 2
+P -> C: restore(token)
+C --> P: prior IF restored
+P --> I: return
+deactivate P
+note over P,C: HAL does not reference PCB or Scheduler.\nToken is local, no global nesting counter.
+@enduml
