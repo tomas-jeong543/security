@@ -4,6 +4,8 @@
 
 [요구사항](SRS_v0.4.md) · [아키텍처](AD_v0.4.md) · [공통 DD](DD_v0.4.md) · [Bootloader DD](DD_BOOTLOADER_v0.4.md) · [전체 API 시그니처 및 계약 색인](INTERFACE_API_INDEX_v0.4.md) · [시험 계획](TEST_PLAN_v0.4.md)
 
+**HAL 목표 계약 (2026-12-29):** [HAL DD](DD_HAL_v0.4.md)의 승인된 정책 및 세부 미결정 사항을 참조한다. 기존 헤더/API 색인은 구현 전 후보이며 HAL 헤더 통합, IRQ token, PIC cascade 및 L2 TSS 소유권 변경은 TODO-03에서 호출부와 함께 이행한다.
+
 ## TODO-01 공통 자료형 및 소유권
 
 - DT-01~03. src/common/values.h에 주소·ID 8종을 구분했다. 커널 내부에서만 공유하며 UAPI, 부팅 wire 형식과 기존 동작 코드는 그대로 유지한다. 6개 ID의 무효값은 타입별 상수로 예약했다. 초기 후보는 각각 UINT32_MAX다. FD 0과 Block 0은 유효하며 주소는 별도 무효값이 없다. PID 순환 및 IPC generation 배정 시 무효값을 건너뛰고 외부 숫자를 검증한 뒤 래핑한다.
