@@ -52,6 +52,10 @@
 | TC-29 | log levels/serial/panic and nonblocking emergency path | QEMU 자동 |
 | TC-30 | make test, CI build/unit, regression; 결과 log + commit/hash 보존 | 자동 + 사용자 선택 직접 시험 |
 
+### 2.1 컴포넌트별 상세 시험
+
+[HAL 상세 테스트 명세](TEST_HAL_v0.4.md)는 SRS의 FR/NFR, 본 문서의 TC-01~30, HAL DD의 계약을 연결하여 HAL-T01~11 및 하위 시험의 입력, 사전 조건, 절차, 기대값과 현재 자동화 범위를 정의한다. HAL 시험은 시스템 TC의 일부를 담당하며 전체 시스템 수용 기준을 대체하지 않는다.
+
 ## 3. 내부 설계 시나리오 추적
 
 [AD §7.3](AD_v0.4.md#73-내부-설계-시나리오-srs-use-case와-구분)의 내부 설계 시나리오와 대응하는 검증 항목이다. 세부 설계는 AD, 검증 목록은 이 문서를 기준으로 한다.
@@ -68,4 +72,4 @@
 
 결과 문서에는 PASS/FAIL/NOT RUN을 구분하고 사용한 command, commit hash, 환경, 기대 결과 및 실제 결과를 남긴다. 이 Test Plan은 시험 설계/계획이며 개별 테스트의 상세 절차와 코드는 구현 단계에서 추가한다. 어느 신규 OS 기능도 이 문서로만 통과했다고 보고하지 않는다.
 
-기존 CI는 `make rebuild` 및 `python3 tests/check_image.py --boot`로 clean build, 이미지 계약, 기본 부팅 표시를 점검한다. `make test` 및 신규 기능의 단위/통합/동시성 시험은 구현 계획이다. [현재 CI 및 문서 검증 기록](VALIDATION_v0.4.md)을 참조한다.
+현재 CI는 기존 clean build, `make test`, legacy boot smoke, TODO-02 Bootloader host/image/range/QEMU test 및 별도의 HAL host/Ring0 TDD 테스트를 실행한다. 개발 브랜치의 HAL RED는 실제 실패로 기록하지만 기존 회귀와 구분한다. 미구현 L2 통합·동시성 시험은 각 상세 테스트 명세에서 계획으로 유지한다. [현재 CI 및 문서 검증 기록](VALIDATION_v0.4.md)을 참조한다.
