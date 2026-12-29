@@ -2,7 +2,7 @@ name: Portfolio checks
 
 on:
   push:
-    branches: [main, toyos/todo-02-1]
+    branches: [main, 'toyos/**']
     paths:
       - 'projects/toyos_project/**'
       - 'projects/Security_Project4/source/**'
@@ -43,7 +43,71 @@ jobs:
           make boot-target-host
           make boot-target-check
           make boot-target-range-test
-          make boot-target-qemu-smoke
+          make boot-target-qemu-check
+  toyos-hal:
+    name: ToyOS HAL TDD (host and Ring0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # During TODO development the full HAL contract may be RED. Main and
+    # explicitly strict runs require GREEN; legacy HAL regression is always strict.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: projects/toyos_project
+      - name: Install HAL toolchain
+        id: toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc binutils make nasm qemu-system-x86 python3
+      - name: Existing HAL regression (required)
+        working-directory: projects/toyos_project
+        run: python3 tests/hal/run_host.py vga atomic
+      - name: HAL host contract
+        id: hal_host
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        continue-on-error: ${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' && vars.TOYOS_HAL_STRICT != 'true' }}
+        working-directory: projects/toyos_project
+        run: |
+          set -o pipefail
+          make test-hal-host 2>&1 | tee hal-host.log
+      - name: HAL Ring0 contract
+        id: hal_ring0
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        continue-on-error: ${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' && vars.TOYOS_HAL_STRICT != 'true' }}
+        working-directory: projects/toyos_project
+        run: |
+          set -o pipefail
+          make test-hal-ring0 QEMU=qemu-system-i386 2>&1 | tee hal-ring0.log
+      - name: HAL TDD summary
+        if: always()
+        env:
+          HOST_OUTCOME: ${{ steps.hal_host.outcome }}
+          RING0_OUTCOME: ${{ steps.hal_ring0.outcome }}
+          STRICT: ${{ github.ref == 'refs/heads/main' || github.base_ref == 'main' || vars.TOYOS_HAL_STRICT == 'true' }}
+        working-directory: projects/toyos_project
+        run: |
+          {
+            echo '## ToyOS HAL TDD'
+            echo "- Strict gate: $STRICT"
+            echo "- Host contract: $HOST_OUTCOME"
+            echo "- Ring0 contract: $RING0_OUTCOME"
+            if [ -f hal-host.log ]; then grep '^HAL host:' hal-host.log || true; fi
+            if [ -f hal-ring0.log ]; then grep -E '^(PASS:|RED|NOT RUN:)' hal-ring0.log || true; fi
+            echo 'A RED contract is not a test pass. Development-only non-blocking checks remain visible.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$HOST_OUTCOME" = failure ] || [ "$RING0_OUTCOME" = failure ]; then
+            echo "::warning::HAL contract RED; see the test logs and summary."
+          fi
+      - name: Upload HAL logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toyos-hal-test-logs
+          path: |
+            projects/toyos_project/hal-host.log
+            projects/toyos_project/hal-ring0.log
+          if-no-files-found: warn
   rvp4:
     name: RVP4 Python regression checks
     runs-on: ubuntu-24.04
