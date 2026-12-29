@@ -61,7 +61,7 @@ flowchart TD
   CPU -.-> HW["x86 CPU / devices"]
   IO -.-> HW
   HW -->|"IRQ/exception entry"| I
-  linkStyle 19 stroke:#7c3aed,stroke-width:2px
+  linkStyle 18 stroke:#7c3aed,stroke-width:2px
 ~~~
 
 | 제공 모듈 | 책임 | 상위 호출자 / 제약 |
