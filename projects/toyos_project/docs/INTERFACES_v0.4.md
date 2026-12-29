@@ -4,7 +4,7 @@
 
 [요구사항](SRS_v0.4.md) · [아키텍처](AD_v0.4.md) · [공통 DD](DD_v0.4.md) · [Bootloader DD](DD_BOOTLOADER_v0.4.md) · [전체 API 시그니처 및 계약 색인](INTERFACE_API_INDEX_v0.4.md) · [시험 계획](TEST_PLAN_v0.4.md)
 
-**HAL 목표 계약 (2026-12-29):** [HAL DD](DD_HAL_v0.4.md)의 승인된 정책 및 세부 미결정 사항을 참조한다. 기존 헤더/API 색인은 구현 전 후보이며 HAL 헤더 통합, IRQ token, PIC cascade 및 L2 TSS 소유권 변경은 TODO-03에서 호출부와 함께 이행한다.
+**HAL 목표 계약 (2026-12-29):** [HAL DD](DD_HAL_v0.4.md)의 승인된 정책 및 M01~M08 확정 사항을 참조한다. 기존 헤더/API 색인은 구현 전 후보이며 HAL 헤더 통합, IRQ token, PIC cascade 및 L2 TSS 소유권 변경은 TODO-03에서 호출부와 함께 이행한다.
 
 ## TODO-01 공통 자료형 및 소유권
 
