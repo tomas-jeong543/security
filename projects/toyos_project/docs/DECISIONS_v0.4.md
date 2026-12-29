@@ -161,3 +161,8 @@ SD-28~39는 사용자가 추천안 일괄 채택. 200Hz/300ms/64MiB는 원 선�
 | 10-A | Real Mode에서 전체 raw CRC32 검증한 뒤 PM 전환 |
 
 기존 6개 핵심 항목과 위 일괄 선택의 정책 모두 확정. 구체 Magic/오류 번호/scratch 후보 주소/함수 이름은 DD의 구현 기본값이며, 실제 build/boot 검증에서 충돌 발생 시 변경을 기록한다. 구현 및 테스트는 별도 작업.
+
+
+## HAL 상세 설계 주요 결정 (2026-12-29)
+
+[HAL DD](DD_HAL_v0.4.md) 참조. HAL-DD-01 B, 02 B, 03 B, 04 E, 05-1 C, 05-2 B, 06 B 확정. 기능별 헤더 통합, NASM 기계적 연산/C 조합 로직, L2 Descriptor 소유권, HAL IRQ token과 L2 선점/IRQ 상태 분리, PIC cascade 및 IRQ 보호 HAL 내부화, PIT 목표 주파수 API, Serial bounded polling. M01~M08 세부 선택 및 구현/시험은 미완료. 기존 인터페이스 후보는 실제 이행 전까지 유지한다.
