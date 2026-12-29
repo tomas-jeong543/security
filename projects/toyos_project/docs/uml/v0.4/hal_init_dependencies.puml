@@ -1,0 +1,30 @@
+@startuml
+title HAL boot prerequisites (partial order)
+skinparam shadowing false
+top to bottom direction
+rectangle "Bootloader / Entry\nIF=0, BootInfo preserved" as B
+rectangle "Minimum VGA / Serial\noptional diagnostic readiness" as V
+rectangle "Runtime GDT/TSS + minimal IDT" as D
+rectangle "PIC all masked" as P
+rectangle "Paging prepare\nvalid kernel PD" as Q
+rectangle "Bind DF TSS to kernel CR3" as F
+rectangle "Activate PG/WP" as A
+rectangle "IRQ handler + Timer/PIT\nL2 readiness" as H
+rectangle "Unmask selected IRQs" as U
+rectangle "Final IF gate\nrequired managers ready" as G
+B --> V
+B --> D
+B --> P
+D --> Q
+Q --> F
+F --> A
+P --> H
+D --> H : minimal IDT ready
+H --> U
+A --> G
+U --> G
+note bottom of G
+  Final orchestration belongs to Kernel Main.
+  Boot reservations released only after copy/replacement.
+end note
+@enduml
