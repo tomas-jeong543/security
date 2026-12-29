@@ -48,9 +48,29 @@ python3 tests/hal/run_host.py pit serial
 
 Host 실행에는 GCC 및 Python 3이 필요하다. Ring0에는 추가로 32-bit freestanding 빌드, NASM, ld, objcopy, QEMU가 필요하다. Ring0는 기존 Bootloader의 stage1/stage2 및 kernel entry를 재사용하며 테스트용 이미지와 object는 build/boot-target/hal-test/ 내부에 생성한다. 기본 os12.img 또는 기존 smoke kernel을 변경하지 않는다. QEMU는 isa-debug-exit을 이용하며 guest code 0x10의 프로세스 종료값 33만 PASS로 인정한다. 실행 timeout은 기본 15초이다.
 
-Host는 build/hal-test/host에 실행 파일을 생성한다. 시험 결과가 하나라도 RED 또는 RED_BUILD이면 nonzero 종료 코드를 반환한다. 기존 baseline make test에는 아직 이 RED suite를 연결하지 않는다. 해당 컴포넌트 Green 및 통합 준비 이후 별도 CI 정책에 따라 포함할 수 있다.
+Host는 build/hal-test/host에 실행 파일을 생성한다. 시험 결과가 하나라도 RED 또는 RED_BUILD이면 nonzero 종료 코드를 반환한다. 기존 baseline make test와 HAL TDD suite는 별도 명령으로 유지한다. GitHub Actions의 기존 Portfolio checks workflow에서 두 종류를 자동 실행한다(§9 참조).
 
-## 4. Host case 명세
+## 4. 전체 테스트 추적 매트릭스 (HAL-T01~T11)
+
+HAL-T01~T11은 상세 설계서의 상위 검증 요구 식별자이다. 각 요구는 실행 환경별 하위 case로 분해된다. Host case는 T04부터 시작하지만 T01~T03이 삭제된 것이 아니며 Ring0 fixture 및 일부 Host atomic case에서 검증한다.
+
+| 요구 ID | 검증 목적 | 실행 case / 환경 | 범위 |
+|---|---|---|---|
+| HAL-T01 | C/NASM ABI, Port I/O, atomic 기본 계약 | atomic-load-store (Host), Ring0 0x26/0x28 및 word I/O 타입 검사 | 부분: 실제 word I/O 및 전체 ABI는 후속 |
+| HAL-T02 | CPU IF 및 중첩 IRQ token | Ring0 0x22 | target 실행 필요 |
+| HAL-T03 | CR0/CR3/TLB 및 supervisor WP | Ring0 0x23~0x25 | target 실행 필요 |
+| HAL-T04 | PIC 초기화 / cascade / mask | PIC-init, PIC-mask (Host) | 자동 |
+| HAL-T05 | PIC 잘못된 IRQ 및 출력 인자 | PIC-invalid (Host) | 자동 |
+| HAL-T06 | 정상·spurious IRQ / EOI | PIC-IRQ (Host) | 자동 |
+| HAL-T07 | PIT divisor / mode / 오류 | PIT-valid, PIT-invalid (Host) | 자동 |
+| HAL-T08 | UART 초기화 / polling / timeout | UART-unready, UART-init, UART-bad, UART-ready, UART-timeout (Host) | 자동 |
+| HAL-T09 | VGA cell / cursor / console 회귀 | VGA-cursor (Host), Ring0 0x27, 기존 Console 회귀 | 부분 자동 / 통합은 후속 |
+| HAL-T10 | 부팅 및 실제 Timer/IRQ1/IRQ0 처리 | 기존 부팅 smoke + 신규 HAL 통합 kernel (후속) | 기존 smoke만 자동 |
+| HAL-T11 | EOI 이후 스케줄링 / Lock / IRQ token 소유권 | L2 통합 시나리오 (후속) | NOT RUN, 통합 구현 전 |
+
+T01~T11은 테스트 요구의 순서이고 아래 Host/Ring0 표는 실행 환경별 상세 분해이다. RED_BUILD 및 NOT RUN을 PASS로 취급하지 않는다.
+
+### 4.1 Host case 명세
 
 | DD 추적 | Case | 주요 자극 | 기대 결과 |
 |---|---|---|---|
@@ -120,3 +140,19 @@ Ring0 test C 파일은 기존 목표 미충족 CPU/Port API에서 컴파일 실�
 4. Ring0 및 실제 통합 테스트의 성공 결과를 별도 기록한다. NOT RUN이나 mock 통과를 실제 하드웨어 검증으로 해석하지 않는다.
 
 테스트 소스: [Host contract](../tests/hal/test_hal_host.c) · [Host runner](../tests/hal/run_host.py) · [Ring0 test kernel](../tests/hal/test_hal_ring0.c) · [Ring0 fixture](../tests/hal/ring0_fixture.asm) · [Ring0 runner](../tests/hal/run_ring0.py).
+
+
+## 9. 기존 GitHub Actions와의 연동
+
+[Portfolio checks workflow](../../../.github/workflows/portfolio-checks.yml)는 `main` 및 `toyos/**` 브랜치 push, 관련 경로의 pull request 및 수동 실행 시 동작한다.
+
+| Job | 자동 검사 | 판정 정책 |
+|---|---|---|
+| ToyOS clean build and boot smoke | 기존 `make rebuild`, `make test`, legacy QEMU smoke | 항상 필수 |
+| 동일 Job — TODO-02 Bootloader | `make boot-target-host`, `make boot-target-check`, `make boot-target-range-test`, `make boot-target-qemu-check` | 항상 필수 |
+| ToyOS HAL TDD | 기존 VGA/atomic 회귀, `make test-hal-host`, `make test-hal-ring0` | VGA/atomic 필수; 개발 브랜치에서는 전체 HAL RED를 경고로 기록, main 및 main 대상 PR은 필수 |
+| RVP4 Python regression | 기존 Python 검사 | 기존 정책 유지 |
+
+TODO-02의 host 검사는 CRC/image fixture 및 BootInfo import 검증, image check는 구조 검증, range test는 실제 Stage1로 진입한 실모드 범위 검사, qemu-check는 정상 부팅과 헤더/CRC 오류 경로 검사이다. TODO-02 구현 이후 미구현 상태 E7F를 기대하는 study smoke를 실제 성공·오류 경로 검사로 교체한다. validate_range 시험용 이미지에서는 관련 없는 EDD/CRC helper를 제외하며 운영 Stage2에는 영향을 주지 않는다.
+
+개발 브랜치에서는 초기 RED가 기존 회귀 검사를 막지 않도록 HAL host/Ring0 step의 실패를 명시적으로 경고로 기록한다. Actions step summary와 `toyos-hal-test-logs` artifact에 실제 결과를 보존한다. 저장소 변수 `TOYOS_HAL_STRICT=true`를 설정하거나 main 또는 main 대상 PR에서 실행하면 HAL RED도 CI 실패로 처리한다. 각 테스트는 원래의 nonzero 종료값을 유지한다. CI 성공 표시만으로 HAL GREEN을 주장하지 않는다.
