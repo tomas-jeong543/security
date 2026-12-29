@@ -1,20 +1,29 @@
 @startuml
-title IRQ token scope and PIC cascade update
+title Nested IRQ token scopes (IF only)
 skinparam shadowing false
-participant "Interrupt Manager\nL2 policy" as I
-participant "PIC HAL\nL1 mechanism" as P
-participant "CPU HAL\nIRQ token" as C
-participant "8259 PIC\nhardware" as H
-I -> P: unmask_irq(10)
-activate P
-P -> C: save_disable()
-C --> P: token (prior IF)
-P -> H: read masks
-P -> H: clear slave bit 2 (IRQ10)
-P -> H: clear master cascade bit 2
-P -> C: restore(token)
-C --> P: prior IF restored
-P --> I: return
-deactivate P
-note over P,C: HAL does not reference PCB or Scheduler.\nToken is local, no global nesting counter.
+participant "Outer scope (L2)" as O
+participant "CPU HAL (L1)" as H
+participant "Inner scope (L2)" as I
+O -> H: save_disable()
+H --> O: outer token (IF=1)
+O -> I: nested operation
+I -> H: save_disable()
+H --> I: inner token (IF=0)
+I -> H: restore(inner)
+note over I,H: IF remains 0
+I --> O: return
+O -> H: restore(outer)
+note over O,H: IF returns to 1
+newpage PIC cascade update
+participant "Interrupt Manager (L2)" as M
+participant "PIC HAL (L1)" as P
+participant "8259 PIC" as D
+M -> P: unmask_irq(10)
+P -> H: save_disable()
+H --> P: prior IF token
+P -> D: read masks
+P -> D: clear slave IRQ10 bit
+P -> D: clear master cascade bit
+P -> H: restore(token)
+P --> M: PIC_OK
 @enduml
