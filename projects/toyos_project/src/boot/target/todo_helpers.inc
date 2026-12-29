@@ -139,12 +139,51 @@ edd_read_block:
     ret
 
 load_kernel:
-    ; TODO-02-2b: remaining=BOOT_KERNEL_SECTORS, LBA and PA from config.
-    ; count=min(chunk, remaining, sectors to physical 64KiB boundary).
-    ; call edd_read_block and advance ONLY on success.
-    mov al, BOOT_ERR_TODO
+    ; TODO-02-2b implemented; targeted execution tests pending.
+    mov word [load_remaining], BOOT_KERNEL_SECTORS
+    mov dword [read_lba], BOOT_KERNEL_LBA
+    mov dword [read_pa], BOOT_KERNEL_LOAD_ADDR
+.loop:
+    cmp word [load_remaining], 0
+    je .success
+
+    mov eax, BOOT_CHUNK_SECTORS
+    movzx ecx, word [load_remaining]
+    mov edx, [read_pa]
+    and edx, 0xFFFF
+    neg edx
+    add edx, 0x10000
+    shr edx, 9
+
+    ; Minimum of chunk limit, remaining sectors and boundary limit.
+    cmp eax, ecx
+    jbe .check_boundary
+    mov eax, ecx
+.check_boundary:
+    cmp eax, edx
+    jbe .save_count
+    mov eax, edx
+.save_count:
+    mov [read_count], ax
+
+    call edd_read_block
+    jc .failed
+
+    ; Commit the completed transfer only on success.
+    movzx eax, word [read_count]
+    add [read_lba], eax
+    sub [load_remaining], ax
+    shl eax, 9
+    add [read_pa], eax
+    jmp .loop
+.success:
+    clc
+    ret
+.failed:
     stc
     ret
+
+load_remaining: dw 0
 
 crc32_kernel:
     ; TODO-02-3: EAX=physical start, ECX=raw byte length.
