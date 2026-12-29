@@ -75,3 +75,10 @@ practice-units:
 
 # Isolated TODO-02 target; default all remains the legacy image.
 include boot_target.mk
+
+# Independent TODO-03 TDD suites: RED until the new HAL contract is implemented.
+.PHONY: test-hal-host test-hal-ring0
+test-hal-host:
+	python3 tests/hal/run_host.py --cc "$(CC)"
+test-hal-ring0:
+	python3 tests/hal/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
