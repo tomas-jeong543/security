@@ -72,3 +72,6 @@ practice-units:
 	@mkdir -p build/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc tests/test_units.c src/common/units.c -o build/host/test_units
 	./build/host/test_units
+
+# Isolated TODO-02 target; default all remains the legacy image.
+include boot_target.mk

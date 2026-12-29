@@ -2,7 +2,7 @@ name: Portfolio checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, toyos/todo-02-1]
     paths:
       - 'projects/toyos_project/**'
       - 'projects/Security_Project4/source/**'
@@ -37,6 +37,13 @@ jobs:
           make rebuild
           make test
           python3 tests/check_image.py --boot
+      - name: Build and test TODO-02 range validator
+        working-directory: projects/toyos_project
+        run: |
+          make boot-target-host
+          make boot-target-check
+          make boot-target-range-test
+          make boot-target-qemu-smoke
   rvp4:
     name: RVP4 Python regression checks
     runs-on: ubuntu-24.04

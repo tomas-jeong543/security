@@ -7,10 +7,14 @@
 /* Approved Bootloader DD wire layout; 32-bit compiler alignment is checked explicitly.
  * Magic values are implementation defaults in the DD. The build must eventually
  * generate matching NASM/linker constants from one authoritative input. */
+#ifdef TOYOS_BOOT_TARGET
+#include <boot_config.h>
+#else
 #define BOOT_INFO_MAGIC UINT32_C(0x46494254)
 #define BOOT_KERNEL_MAGIC UINT32_C(0x4e524b54)
 #define BOOT_INFO_VERSION 1u
 #define BOOT_INFO_MAX_ENTRIES 128u
+#endif
 typedef struct __attribute__((packed, aligned(4))) {
     uint64_t base, length;
     uint32_t type, attributes;
@@ -34,5 +38,10 @@ _Static_assert(sizeof(BootE820Entry)==24 && offsetof(BootE820Entry, attributes)=
 _Static_assert(sizeof(BootInfo)==3084 && offsetof(BootInfo, entries)==12 && offsetof(BootInfo, boot_drive)==8, "BootInfo ABI");
 _Static_assert(sizeof(BootKernelHeader)==512 && offsetof(BootKernelHeader, crc32)==8, "kernel header ABI");
 _Static_assert(sizeof(BootDiskAddressPacket)==16 && offsetof(BootDiskAddressPacket, starting_lba)==8, "DAP ABI");
+#ifdef TOYOS_BOOT_TARGET
+_Static_assert(sizeof(BootInfo)==BOOT_INFO_WIRE_BYTES && offsetof(BootInfo, entries)==BOOT_INFO_HEADER_BYTES, "generated BootInfo ABI");
+_Static_assert(sizeof(BootE820Entry)==BOOT_E820_ENTRY_BYTES && sizeof(BootDiskAddressPacket)==BOOT_DAP_BYTES, "generated BIOS ABI");
+_Static_assert(sizeof(BootKernelHeader)==BOOT_SECTOR_BYTES, "generated header ABI");
+#endif
 
 #endif

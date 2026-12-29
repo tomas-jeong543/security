@@ -23,7 +23,10 @@ for path in paths:
         a, b = level(path), level(target)
         assert a is None or b in (a, a - 1), (path, target)
 
-objects = sorted((root / "build").rglob("*.o"))
+# The isolated boot smoke target intentionally has duplicate entry/main symbols.
+# Its own link validates them; do not mix target and baseline object graphs.
+objects = sorted(p for p in (root / "build").rglob("*.o")
+                 if p.relative_to(root / "build").parts[0] != "boot-target")
 if objects:
     owners, dependencies = {}, {}
     for obj in objects:
