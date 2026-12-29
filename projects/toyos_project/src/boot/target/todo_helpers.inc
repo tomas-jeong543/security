@@ -186,9 +186,47 @@ load_kernel:
 load_remaining: dw 0
 
 crc32_kernel:
-    ; TODO-02-3: EAX=physical start, ECX=raw byte length.
-    ; CRC32/ISO-HDLC bitwise; 32-bit accumulator and remaining,
-    ; manage real-mode windows, preserve DS. Return EAX=CRC, CF clear.
-    mov al, BOOT_ERR_TODO
-    stc
+    ; TODO-02-3 implemented; targeted execution tests pending.
+    ; Input range was validated by Stage 2; EAX=PA, ECX=raw byte length.
+    ; CRC32/ISO-HDLC reflected, return EAX=CRC and CF clear.
+    push bx
+    push si
+    push es
+
+    mov edx, eax
+    and dx, 0x000F
+    mov si, dx
+    shr eax, 4
+    mov es, ax
+    mov eax, 0xFFFFFFFF
+.byte_loop:
+    test ecx, ecx
+    jz .finish
+    movzx edx, byte [es:si]
+    xor eax, edx
+
+    mov bl, 8
+.bit_loop:
+    shr eax, 1
+    jnc .next_bit
+    xor eax, 0xEDB88320
+.next_bit:
+    dec bl
+    jnz .bit_loop
+
+    ; Keep the physical cursor contiguous across 64KiB offset wrap.
+    inc si
+    jnz .advance
+    mov bx, es
+    add bx, 0x1000
+    mov es, bx
+.advance:
+    dec ecx
+    jmp .byte_loop
+.finish:
+    xor eax, 0xFFFFFFFF
+    pop es
+    pop si
+    pop bx
+    clc
     ret
