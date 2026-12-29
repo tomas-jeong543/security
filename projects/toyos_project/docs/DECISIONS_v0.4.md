@@ -165,4 +165,4 @@ SD-28~39는 사용자가 추천안 일괄 채택. 200Hz/300ms/64MiB는 원 선�
 
 ## HAL 상세 설계 주요 결정 (2026-12-29)
 
-[HAL DD](DD_HAL_v0.4.md) 참조. HAL-DD-01 B, 02 B, 03 B, 04 E, 05-1 C, 05-2 B, 06 B 확정. 기능별 헤더 통합, NASM 기계적 연산/C 조합 로직, L2 Descriptor 소유권, HAL IRQ token과 L2 선점/IRQ 상태 분리, PIC cascade 및 IRQ 보호 HAL 내부화, PIT 목표 주파수 API, Serial bounded polling. M01~M08 세부 선택 및 구현/시험은 미완료. 기존 인터페이스 후보는 실제 이행 전까지 유지한다.
+[HAL DD](DD_HAL_v0.4.md) 참조. HAL-DD-01 B, 02 B, 03 B, 04 E, 05-1 C, 05-2 B, 06 B 확정. 기능별 헤더 통합, NASM 기계적 연산/C 조합 로직, L2 Descriptor 소유권, HAL IRQ token과 L2 선점/IRQ 상태 분리, PIC cascade 및 IRQ 보호 HAL 내부화, PIT 목표 주파수 API, Serial bounded polling. M01~M08도 B/B/A/A/B/A/B/A로 확정: IF-only token, PIC enum, spurious 검사, PIT mode 2 및 내림, COM1 115200 8N1, 100000 polling, VGA 호출자 검증. 구현/시험은 미완료. 기존 인터페이스 후보는 실제 이행 전까지 유지한다.
