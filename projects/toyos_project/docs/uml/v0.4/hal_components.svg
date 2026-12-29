@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" role="img"><title>HAL 컴포넌트와 의존 관계</title><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,4.5 L0,9z" fill="#35577a"/></marker><marker id="purple" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9z" fill="#7950b5"/></marker></defs><rect width="1260" height="720" fill="#ffffff"/>
+<text x="34" y="43" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="29" font-weight="700" fill="#19354c">HAL 컴포넌트와 의존 관계</text>
+<text x="34" y="74" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">상위 계층은 정책을, HAL은 하드웨어 조작을 소유한다.</text>
+<text x="34" y="118" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#19354c">L2 CORE</text>
+<rect x="80" y="134" width="340" height="88" rx="10" fill="#eaf1f8" stroke="#a9bdcc" stroke-width="1.5"/>
+<text x="250" y="171.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">Descriptor / Paging</text>
+<text x="250" y="198.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">Scheduler / Lock</text>
+<rect x="470" y="134" width="340" height="88" rx="10" fill="#eaf1f8" stroke="#a9bdcc" stroke-width="1.5"/>
+<text x="640" y="171.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">Interrupt Manager</text>
+<text x="640" y="198.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">Timer Manager</text>
+<rect x="860" y="134" width="340" height="88" rx="10" fill="#eaf1f8" stroke="#a9bdcc" stroke-width="1.5"/>
+<text x="1030" y="171.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">Console / Panic</text>
+<text x="1030" y="198.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">로그 형식·오류 정책</text>
+<path d="M250,222 L250,306" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="264" y="256" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5c7082">제어·동기화</text>
+<path d="M640,222 L640,306" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="654" y="256" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5c7082">IRQ 설정 / 주파수</text>
+<path d="M1030,222 L1030,306" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="1044" y="256" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5c7082">출력 요청</text>
+<text x="34" y="288" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#16785a">L1 HAL</text>
+<rect x="80" y="306" width="340" height="94" rx="10" fill="#e7f4ee" stroke="#83bba7" stroke-width="1.5"/>
+<text x="250" y="346.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">CPU / IRQ / Atomic</text>
+<text x="250" y="373.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">CR3·PG/WP·IF·descriptor</text>
+<rect x="470" y="306" width="340" height="94" rx="10" fill="#e7f4ee" stroke="#83bba7" stroke-width="1.5"/>
+<text x="640" y="346.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">PIC / PIT</text>
+<text x="640" y="373.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">IRQ mask·cascade·주파수</text>
+<rect x="860" y="306" width="340" height="94" rx="10" fill="#e7f4ee" stroke="#83bba7" stroke-width="1.5"/>
+<text x="1030" y="346.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">VGA / Serial</text>
+<text x="1030" y="373.15" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">cell / 1-byte 출력</text>
+<path d="M640,400 L640,462" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M1030,400 L1030,440 L830,440 L830,462" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M470,353 L420,353" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="445" y="334" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#5c7082">IF 보호</text>
+<rect x="520" y="462" width="430" height="64" rx="10" fill="#e7f4ee" stroke="#83bba7" stroke-width="1.5"/>
+<text x="735" y="500.65" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">Port I/O — 8/16 bit</text>
+<text x="965" y="504" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5c7082">ATA는 후속 DD</text>
+<path d="M250,400 L250,580" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M735,526 L735,580" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="34" y="566" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#19354c">HARDWARE</text>
+<rect x="80" y="580" width="340" height="60" rx="10" fill="#f2f3f5" stroke="#a9bdcc" stroke-width="1.5"/>
+<text x="250" y="616.65" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">x86 CPU</text>
+<rect x="520" y="580" width="680" height="60" rx="10" fill="#f2f3f5" stroke="#a9bdcc" stroke-width="1.5"/>
+<text x="860" y="616.65" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">PIC / PIT / VGA / UART / I/O devices</text>
+<text x="34" y="684" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">점선 화살표: 호출자 → 제공자  ·  IRQ/exception 하드웨어 진입은 별도 Dispatch 경로이며 일반 상향 호출이 아니다.</text>
+</svg>
