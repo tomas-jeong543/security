@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 670" width="1160" height="670" role="img"><title>IRQ 토큰의 중첩 저장과 복원</title><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L9,4.5 L0,9z" fill="#35577a"/></marker><marker id="purple" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9z" fill="#7950b5"/></marker></defs><rect width="1160" height="670" fill="#ffffff"/>
+<text x="34" y="43" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="29" font-weight="700" fill="#19354c">IRQ 토큰의 중첩 저장과 복원</text>
+<text x="34" y="74" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">IF만 저장·복원한다. HAL은 전역 중첩 카운터나 PCB를 갖지 않는다.</text>
+<rect x="47" y="104" width="316" height="58" rx="10" fill="#eaf1f8" stroke="#a9bdcc" stroke-width="1.5"/>
+<text x="205" y="139.65" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">외부 임계구역 (L2)</text>
+<path d="M205,162 L205,600" stroke="#b0bdc9" stroke-width="2" fill="none" stroke-dasharray="7 5" />
+<rect x="422" y="104" width="316" height="58" rx="10" fill="#e7f4ee" stroke="#a9bdcc" stroke-width="1.5"/>
+<text x="580" y="139.65" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">CPU HAL (L1)</text>
+<path d="M580,162 L580,600" stroke="#b0bdc9" stroke-width="2" fill="none" stroke-dasharray="7 5" />
+<rect x="797" y="104" width="316" height="58" rx="10" fill="#eaf1f8" stroke="#a9bdcc" stroke-width="1.5"/>
+<text x="955" y="139.65" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#19354c">내부 임계구역 (L2)</text>
+<path d="M955,162 L955,600" stroke="#b0bdc9" stroke-width="2" fill="none" stroke-dasharray="7 5" />
+<path d="M205,204 L580,204" stroke="#35577a" stroke-width="2" fill="none"  marker-end="url(#arrow)"/>
+<text x="392.5" y="194" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#233b4b">save_disable()</text>
+<path d="M580,250 L205,250" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="392.5" y="240" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#233b4b">outer token: IF=1</text>
+<path d="M205,297 L955,297" stroke="#35577a" stroke-width="2" fill="none"  marker-end="url(#arrow)"/>
+<text x="580" y="287" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#233b4b">내부 작업 호출</text>
+<path d="M955,344 L580,344" stroke="#35577a" stroke-width="2" fill="none"  marker-end="url(#arrow)"/>
+<text x="767.5" y="334" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#233b4b">save_disable()</text>
+<path d="M580,388 L955,388" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="767.5" y="378" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#233b4b">inner token: IF=0</text>
+<path d="M955,436 L580,436" stroke="#35577a" stroke-width="2" fill="none"  marker-end="url(#arrow)"/>
+<text x="767.5" y="426" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#233b4b">restore(inner)</text>
+<text x="592" y="460" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="700" fill="#16785a">IF=0 유지</text>
+<path d="M955,500 L205,500" stroke="#35577a" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="580" y="490" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#233b4b">return</text>
+<path d="M205,548 L580,548" stroke="#35577a" stroke-width="2" fill="none"  marker-end="url(#arrow)"/>
+<text x="392.5" y="538" text-anchor="middle" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#233b4b">restore(outer)</text>
+<text x="592" y="572" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="16" font-weight="700" fill="#16785a">IF=1 복원</text>
+<text x="34" y="639" text-anchor="start" font-family="Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5c7082">불변조건: 토큰은 LIFO / one-shot으로 사용. Context Switch의 문맥·선점 상태는 L2에서 따로 관리.</text>
+</svg>
