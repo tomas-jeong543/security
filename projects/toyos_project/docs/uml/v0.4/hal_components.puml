@@ -14,7 +14,8 @@ package "L2 Core — policy / ownership" {
  S ..> D : update ESP0
  L ..> S : block / wake
  I ..> T : IRQ0 event
- T ..> S : tick / resched
+ T ..> S : tick / resched request
+ I ..> S : safe point after EOI
 }
 package "L1 HAL — mechanism only" {
  component "CPU / IRQ / Atomic" as CPU
