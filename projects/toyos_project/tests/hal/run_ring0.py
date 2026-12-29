@@ -1,0 +1,79 @@
+"""Build an isolated Ring0 HAL test image using the existing TODO-02 bootloader."""
+import argparse
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+BUILD = ROOT / "build/boot-target/hal-test"
+HAL = ROOT / "src/l1_hal"
+
+def run(cmd):
+    subprocess.run([str(x) for x in cmd], cwd=ROOT, check=True)
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--qemu", default="qemu-system-i386")
+    p.add_argument("--cc", default="gcc")
+    p.add_argument("--nasm", default="nasm")
+    p.add_argument("--timeout", type=float, default=15)
+    args = p.parse_args()
+    BUILD.mkdir(parents=True, exist_ok=True)
+    flags = ["-m32", "-march=i386", "-mpreferred-stack-boundary=2", "-mincoming-stack-boundary=2",
+             "-std=c11", "-ffreestanding", "-fno-pie", "-fno-pic", "-fno-stack-protector",
+             "-fno-asynchronous-unwind-tables", "-Wall", "-Wextra", "-Werror", "-Isrc"]
+    # Compile the actual target contract first, even where QEMU is absent.
+    test_obj = BUILD / "test_hal_ring0.bin.o"
+    try:
+        run([args.cc, *flags, "-c", ROOT/"tests/hal/test_hal_ring0.c", "-o", test_obj])
+    except subprocess.CalledProcessError:
+        print("RED BUILD: target CPU API not ready or test kernel compilation failed")
+        return 1
+    for executable in (args.nasm, args.qemu):
+        if not shutil.which(executable):
+            print("NOT RUN: missing tool:", executable)
+            return 2
+    try:
+        run(["make", "boot-target-config", "build/boot-target/stage1.bin",
+             "build/boot-target/stage2.bin", "build/boot-target/kernel_entry.o"])
+        for name in ("boot_config.h", "boot_config.inc", "boot_config.ld", "stage1.bin", "stage2.bin"):
+            shutil.copyfile(ROOT/"build/boot-target"/name, BUILD/name)
+        objects = [test_obj, ROOT/"build/boot-target/kernel_entry.o"]
+        asm_sources = sorted(HAL.glob("*.asm")) + [ROOT/"tests/hal/ring0_fixture.asm"]
+        c_sources = [x for x in sorted(HAL.glob("cpu*.c")) if not x.name.endswith(".skeleton.c")]
+        c_sources.append(HAL/"vga_hw.c")
+        for i, src in enumerate(asm_sources):
+            obj = BUILD/f"asm-{i}.bin.o"
+            run([args.nasm, "-f", "elf32", src, "-o", obj])
+            objects.append(obj)
+        for i, src in enumerate(c_sources):
+            obj = BUILD/f"c-{i}.bin.o"
+            run([args.cc, *flags, "-c", src, "-o", obj])
+            objects.append(obj)
+        run(["ld", "-m", "elf_i386", "-T", "src/boot/target/linker.ld", *objects, "-o", BUILD/"kernel.elf"])
+        run(["objcopy", "-O", "binary", BUILD/"kernel.elf", BUILD/"kernel.bin"])
+        run([sys.executable, "tools/boot_target_image.py", "pack", BUILD])
+    except subprocess.CalledProcessError:
+        print("RED BUILD: target image or HAL symbol/link failure")
+        return 1
+    img = (BUILD/"os12-target.img").relative_to(ROOT)
+    try:
+        result = subprocess.run([args.qemu, "-machine", "pc", "-m", "32M", "-display", "none",
+                                 "-serial", "none", "-monitor", "none", "-no-reboot", "-no-shutdown",
+                                 "-drive", f"format=raw,file={img},if=ide,snapshot=on", "-boot", "c",
+                                 "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04"],
+                                cwd=ROOT, timeout=args.timeout)
+    except subprocess.TimeoutExpired:
+        print("RED: QEMU timeout (boot failure, unexpected halt or test did not finish)")
+        return 1
+    if result.returncode == 33:
+        print("PASS: Ring0 HAL fixture")
+        return 0
+    print(f"RED: QEMU exit={result.returncode}; expected 33 (guest success 0x10)")
+    if result.returncode > 0 and result.returncode & 1:
+        print(f"Guest status candidate: 0x{result.returncode >> 1:02X}")
+    return 1
+
+if __name__ == "__main__":
+    sys.exit(main())
