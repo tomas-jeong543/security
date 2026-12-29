@@ -122,11 +122,20 @@ range_cursor: dd 0
 range_best:   dd 0
 
 edd_read_block:
-    ; TODO-02-2a: read_lba/read_pa/read_count already populated.
-    ; call edd_read_once, at most BOOT_READ_ATTEMPTS including first;
-    ; unchanged request across retries, no reset. Return CF/AL.
-    mov al, BOOT_ERR_TODO
+    ; TODO-02-2a implemented; targeted execution tests pending.
+    ; read_lba/read_pa/read_count remain unchanged across attempts.
+    mov cx, BOOT_READ_ATTEMPTS
+.retry:
+    call edd_read_once
+    jnc .success
+    sub cx, 1
+    jnz .retry
+.failed:
+    mov al, BOOT_ERR_READ
     stc
+    ret
+.success:
+    clc
     ret
 
 load_kernel:
