@@ -83,6 +83,8 @@ report:
     hlt
     jmp .halt
 
+; This standalone image tests validate_range only, not the EDD loader.
+%define TOYOS_VALIDATE_RANGE_ONLY 1
 %include "todo_helpers.inc"
 
 single:
