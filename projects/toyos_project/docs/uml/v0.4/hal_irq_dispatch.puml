@@ -1,0 +1,34 @@
+@startuml
+title IRQ acceptance, EOI and safe-point dispatch
+skinparam shadowing false
+start
+:Interrupt Manager validates IRQ;
+if (valid IRQ / output?) then (yes)
+ :PIC HAL accept_irq;
+ if (IRQ7 or IRQ15?) then (yes)
+   :Read corresponding PIC ISR bit7;
+   if (ISR bit7 clear?) then (spurious)
+     if (IRQ15?) then (yes)
+       :Master EOI only;
+     else (IRQ7)
+       :No EOI;
+     endif
+     :accepted = false;
+     :Skip handler and normal EOI;
+     stop
+   else (normal)
+   endif
+ endif
+ :accepted = true;
+ :L2 handler;
+ :For IRQ0 record tick/resched request;
+ :Normal EOI (slave then master if slave);
+ :L2 safe point after EOI;
+ :IRQ return / IRET;
+ stop
+else (no)
+ :PIC_INVALID_ARG; no I/O or output mutation;
+ :L2 diagnoses invalid input;
+ stop
+endif
+@enduml
