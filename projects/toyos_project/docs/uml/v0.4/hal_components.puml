@@ -1,0 +1,46 @@
+@startuml
+title ToyOS v0.4 — HAL component dependencies
+skinparam componentStyle rectangle
+skinparam shadowing false
+top to bottom direction
+package "L2 Core — policy / ownership" {
+ component "Descriptor Manager\nGDT/TSS owner" as D
+ component "Paging / PTM\naddress spaces" as P
+ component "Scheduler / Context\npreemption and switch" as S
+ component "Lock Manager\nwait / ownership" as L
+ component "Interrupt / Exception\nIDT and dispatch" as I
+ component "Timer Manager\ntick accounting" as T
+ component "Console / Panic\nformat and diagnostics" as C
+ S ..> D : update ESP0
+ L ..> S : block / wake
+ I ..> T : IRQ0 event
+ T ..> S : tick / resched
+}
+package "L1 HAL — mechanism only" {
+ component "CPU / IRQ / Atomic" as CPU
+ component "PIC\nmask / cascade / EOI" as PIC
+ component "PIT\nfrequency" as PIT
+ component "VGA / Serial\noutput primitives" as VGA
+ component "Port I/O\n8/16 bit" as IO
+ PIC ..> CPU : IRQ scope
+ PIC ..> IO
+ PIT ..> IO
+ VGA ..> IO
+}
+D ..> CPU : LGDT / LTR / segments
+P ..> CPU : CR3 / INVLPG / PG-WP
+S ..> CPU : CPU state
+L ..> CPU : IRQ / atomic
+I ..> CPU : LIDT / IF
+I ..> PIC : mask / EOI
+T ..> PIT : configure
+C ..> VGA : output
+rectangle "x86 CPU / devices" as HW
+CPU ..> HW
+IO ..> HW
+HW -[#7c3aed]-> I : IRQ/exception entry
+legend right
+Dashed arrow: caller -> required service
+Purple arrow: hardware entry, not a reverse API
+endlegend
+@enduml
