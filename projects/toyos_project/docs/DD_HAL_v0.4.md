@@ -527,6 +527,8 @@ THRE(Transmitter Holding Register Empty) 읽기와 THR write를 짧은 동일 IR
 
 ## 9. 구현 단위와 검증 명세
 
+테스트 우선 구현을 위한 독립 실행 코드와 case별 판정 기준은 [HAL 테스트 설계 및 RED 기준](TEST_HAL_v0.4.md)에 정의한다. 해당 문서에는 실행 환경별 시험 범위 및 최초 실행 결과를 기록한다.
+
 ### 9.1 작업 분해
 
 | 작업 ID | 대상 | 완료 조건 |
