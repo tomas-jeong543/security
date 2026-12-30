@@ -1,18 +1,23 @@
 [
   {
     "header": "src/l1_hal/cpu_control.h",
-    "source": "src/l1_hal/cpu_control.skeleton.c",
+    "source": "src/l1_hal/cpu_descriptor.asm",
     "functions": [
+      "cpu_load_gdt",
+      "cpu_load_idt",
+      "cpu_load_tr",
+      "cpu_load_segments",
       "cpu_idle_wait",
-      "cpu_halt_forever",
-      "cpu_set_tss_esp0"
+      "cpu_halt_forever"
     ],
     "result": null
   },
   {
     "header": "src/l1_hal/port_io_ext.h",
-    "source": "src/l1_hal/port_io_ext.skeleton.c",
+    "source": "src/l1_hal/port_io.asm",
     "functions": [
+      "inb",
+      "outb",
       "inw",
       "outw"
     ],
