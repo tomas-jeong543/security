@@ -72,7 +72,7 @@ def main():
     img = (build/"os12-target.img").relative_to(ROOT)
     try:
         result = subprocess.run([args.qemu, "-machine", "pc", "-m", "32M", "-display", "none",
-                                 "-serial", "none", "-monitor", "none", "-no-reboot", "-no-shutdown",
+                                 "-serial", "null", "-monitor", "none", "-no-reboot", "-no-shutdown",
                                  "-drive", f"format=raw,file={img},if=ide,snapshot=on", "-boot", "c",
                                  "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04"],
                                 cwd=ROOT, timeout=args.timeout)
