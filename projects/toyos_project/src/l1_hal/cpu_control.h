@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include "common/values.h"
 
-/* v0.4 interface candidate (not a runtime implementation). CPU privileged primitives and descriptor loading. Ring 0 only; no scheduling policy.
+/* v0.4 runtime interface. CPU privileged primitives and descriptor loading. Ring 0 only; no scheduling policy.
  * Allowed clients/dependencies: see docs/INTERFACES_v0.4.md. */
 /* Borrow validated descriptor through return; referenced GDT remains live until replaced. */
 void cpu_load_gdt(const void *descriptor);
@@ -17,7 +17,5 @@ void cpu_load_segments(uint16_t code, uint16_t data);
 void cpu_idle_wait(void);
 /* Disable interrupts and halt; panic/boot safe. */
 _Noreturn void cpu_halt_forever(void);
-/* Installed runtime TSS, validated stack; IF off during switch. */
-void cpu_set_tss_esp0(VirtAddr stack_top);
 
 #endif
