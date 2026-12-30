@@ -1,4 +1,5 @@
 [BITS 32]
+section .text
 
 global inb
 global outb
@@ -30,4 +31,20 @@ outb:
     
     ret
 
+; 16-bit port I/O, cdecl; EAX and EDX are caller-saved.
+global inw
+global outw
 
+inw:
+    mov dx, [esp + 4]
+    in ax, dx
+    movzx eax, ax
+    ret
+
+outw:
+    mov dx, [esp + 4]
+    mov ax, [esp + 8]
+    out dx, ax
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
