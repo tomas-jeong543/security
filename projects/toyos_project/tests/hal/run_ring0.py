@@ -76,7 +76,7 @@ def main():
     progress.unlink(missing_ok=True)
     try:
         result = subprocess.run([args.qemu, "-machine", "pc", "-m", "32M", "-display", "none",
-                                 "-serial", "null", "-monitor", "none", "-no-reboot", "-no-shutdown",
+                                 "-serial", "null", "-monitor", "none", "-no-reboot",
                                  "-drive", f"format=raw,file={img},if=ide,snapshot=on", "-boot", "c",
                                  "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04",
                                  "-d", "int,cpu_reset,guest_errors", "-D", str(trace),
@@ -88,6 +88,11 @@ def main():
             print(result.stdout.decode(errors="replace"))
     except subprocess.TimeoutExpired:
         print("RED: QEMU timeout (boot failure, unexpected halt or test did not finish)")
+        if progress.exists():
+            import re
+            guest = re.search(r"F([0-9A-F]{2})\n$", progress.read_text(errors="replace"))
+            if guest:
+                print(f"Guest completed with status 0x{guest.group(1)}; QEMU host exit failed")
         print(f"QEMU trace: {trace}")
         if progress.exists():
             print("Guest progress:", progress.read_text(errors="replace"))
