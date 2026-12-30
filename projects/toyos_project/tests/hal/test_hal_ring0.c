@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include "common/values.h"
 #include "l1_hal/cpu.h"
+#include "l1_hal/cpu_control.h"
+#include "l1_hal/port_io_ext.h"
 #include "l1_hal/port_io.h"
 #include "l1_hal/atomic.h"
 #include "l1_hal/vga_hw.h"

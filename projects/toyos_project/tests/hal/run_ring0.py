@@ -22,8 +22,9 @@ def main():
     group.add_argument("--irq-only", action="store_true", help="Run HAL-T02 independently of unfinished HAL APIs")
     group.add_argument("--paging-only", action="store_true", help="Run original HAL-T03 independently of unfinished HAL APIs")
     group.add_argument("--atomic-only", action="store_true", help="Run original HAL-T01-b/c independently of unfinished HAL APIs")
+    group.add_argument("--descriptor-only", action="store_true", help="Run HAL-T01-d independently")
     args = p.parse_args()
-    build = BUILD / "irq-only" if args.irq_only else BUILD / "paging-only" if args.paging_only else BUILD / "atomic-only" if args.atomic_only else BUILD
+    build = BUILD / "irq-only" if args.irq_only else BUILD / "paging-only" if args.paging_only else BUILD / "atomic-only" if args.atomic_only else BUILD / "descriptor-only" if args.descriptor_only else BUILD
     build.mkdir(parents=True, exist_ok=True)
     flags = ["-m32", "-march=i386", "-mpreferred-stack-boundary=2", "-mincoming-stack-boundary=2",
              "-std=c11", "-ffreestanding", "-fno-pie", "-fno-pic", "-fno-stack-protector",
@@ -37,7 +38,7 @@ def main():
     # Compile the actual target contract first, even where QEMU is absent.
     test_obj = build / "test_hal_ring0.bin.o"
     try:
-        run([args.cc, *flags, "-c", ROOT/"tests/hal/test_hal_ring0.c", "-o", test_obj])
+        run([args.cc, *flags, "-c", ROOT/("tests/hal/test_descriptor_ring0.c" if args.descriptor_only else "tests/hal/test_hal_ring0.c"), "-o", test_obj])
     except subprocess.CalledProcessError:
         print("RED BUILD: target CPU API not ready or test kernel compilation failed")
         return 1
@@ -82,6 +83,7 @@ def main():
         print("PASS: Ring0 HAL-T02 IRQ fixture" if args.irq_only else
               "PASS: Ring0 HAL-T03 paging fixture (T03-a through T03-d)" if args.paging_only else
               "PASS: Ring0 HAL-T01 atomic fixture (T01-b/c)" if args.atomic_only else
+              "PASS: Ring0 HAL-T01-d descriptor fixture" if args.descriptor_only else
               "PASS: Ring0 HAL fixture")
         return 0
     print(f"RED: QEMU exit={result.returncode}; expected 33 (guest success 0x10)")

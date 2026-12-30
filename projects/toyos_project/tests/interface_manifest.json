@@ -3,9 +3,6 @@
     "header": "src/l1_hal/cpu_control.h",
     "source": "src/l1_hal/cpu_control.skeleton.c",
     "functions": [
-      "cpu_load_gdt",
-      "cpu_load_tr",
-      "cpu_load_segments",
       "cpu_idle_wait",
       "cpu_halt_forever",
       "cpu_set_tss_esp0"

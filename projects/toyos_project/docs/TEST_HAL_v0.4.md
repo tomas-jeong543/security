@@ -367,3 +367,9 @@ TODO-02의 host 검사는 CRC/image fixture 및 BootInfo import 검증, image ch
 - `cpu_atomic.asm`: 사용자 구현 그대로 cdecl32 exchange를 제공하며, 이전 `cpu.c`의 GCC exchange 정의를 제거한다. EAX 반환 및 EDX 주소 사용, 메모리 XCHG의 암묵적 LOCK을 이용한다.
 - `atomic.h`: 기존 GCC relaxed/acquire/release load/store를 유지한다. 대상은 유효하고 자연 정렬된 일반 RAM의 32-bit word이다.
 - `make test-hal-atomic-host`는 기존 T01-a를 실행한다. `make test-hal-atomic-ring0`는 기존 T01-b/c를 동일 test_atomic 함수 및 ABI fixture에서 분리 실행하며 CI 필수 gate에 포함한다. 전체 HAL-T01 및 동시성 검증 완료를 의미하지 않는다.
+
+## 13. TODO-03-1d-1 descriptor checkpoint
+
+- Actual NASM GDT/IDT/TR and segment reload; old C IDT definition removed.
+- Independent T01-d fixture reuses the original setup and additionally checks ES/FS/GS. Run `make test-hal-descriptor-ring0 QEMU=qemu-system-i386`. CI required gate; execution result is recorded by Actions, not assumed here.
+- Idle, halt, word I/O and TSS esp0 remain outside this checkpoint.

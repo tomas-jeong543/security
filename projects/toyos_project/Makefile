@@ -109,3 +109,7 @@ test-hal-atomic-host:
 	python3 tests/hal/run_host.py atomic --cc "$(CC)"
 test-hal-atomic-ring0:
 	python3 tests/hal/run_ring0.py --atomic-only --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
+
+.PHONY: test-hal-descriptor-ring0
+test-hal-descriptor-ring0:
+	python3 tests/hal/run_ring0.py --descriptor-only --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
