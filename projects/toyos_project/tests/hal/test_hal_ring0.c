@@ -18,6 +18,26 @@ static _Noreturn void finish(unsigned code)
     for (;;) __asm__ volatile("cli; hlt");
 }
 #define CHECK(condition, code) do { if (!(condition)) finish(code); } while (0)
+#if !defined(HAL_IRQ_ONLY) && !defined(HAL_PAGING_ONLY)
+static void test_atomic(void)
+{
+    CHECK(hal_check_abi() == 0, 0x26);
+    unsigned word = 5;
+    CHECK(cpu_atomic_exchange(&word, 9) == 5 && word == 9, 0x26);
+    atomic_store_release(&word, 20);
+    CHECK(atomic_load_acquire(&word) == 20, 0x26);
+}
+#endif
+
+#ifdef HAL_ATOMIC_ONLY
+_Noreturn void kernel_main(const void *boot_info)
+{
+    (void)boot_info;
+    /* Bootloader enters protected mode with IF off. No descriptor/port API dependency. */
+    test_atomic();
+    finish(0x10);
+}
+#else
 typedef struct __attribute__((packed)) { uint16_t limit; uint32_t base; } TablePtr;
 typedef struct __attribute__((packed)) {
     uint16_t low, selector; uint8_t zero, attr; uint16_t high;
@@ -198,11 +218,7 @@ _Noreturn void kernel_main(const void *boot_info)
 #ifdef HAL_PAGING_ONLY
     test_paging();
 #elif !defined(HAL_IRQ_ONLY)
-    CHECK(hal_check_abi() == 0, 0x26);
-    unsigned word = 5;
-    CHECK(cpu_atomic_exchange(&word, 9) == 5 && word == 9, 0x26);
-    atomic_store_release(&word, 20);
-    CHECK(atomic_load_acquire(&word) == 20, 0x26);
+    test_atomic();
     test_port_byte();
     test_paging();
     vga_hw_write(0, 0x1F41); vga_hw_write(1999, 0x2E5A);
@@ -212,3 +228,4 @@ _Noreturn void kernel_main(const void *boot_info)
 #endif
     finish(0x10);
 }
+#endif /* HAL_ATOMIC_ONLY */

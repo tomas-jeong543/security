@@ -102,3 +102,10 @@ test-hal-paging-host:
 	./build/hal-test/host/paging-wrapper
 test-hal-paging-ring0:
 	python3 tests/hal/run_ring0.py --paging-only --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
+
+# TODO-03-1c: original HAL-T01 atomic host and isolated Ring0 checks.
+.PHONY: test-hal-atomic-host test-hal-atomic-ring0
+test-hal-atomic-host:
+	python3 tests/hal/run_host.py atomic --cc "$(CC)"
+test-hal-atomic-ring0:
+	python3 tests/hal/run_ring0.py --atomic-only --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"

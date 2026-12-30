@@ -361,3 +361,9 @@ TODO-02의 host 검사는 CRC/image fixture 및 BootInfo import 검증, image ch
 - `cpu_paging.asm`: CR0/CR2 읽기, 사용자 구현 CR3 읽기/설정/재적재, PG/WP 설정 및 INVLPG. 기존 CR2/CR3 reload 인라인 구현을 제거했다.
 - `cpu_paging_wrapper.c`: CR3 base mask와 물리/선형 주소의 scalar cdecl 경계. 이미 구현한 CPU control 후보 다섯 개는 skeleton/manifest에서 제거하고 공개 선언을 cpu.h로 통합했다.
 - 로컬 Host wrapper, 기존 IRQ wrapper, baseline Host, Interface, BootInfo, 32-bit 커널 C 및 독립 Ring0 C fixture 컴파일은 통과했다. 로컬 NASM/QEMU 미설치로 실제 Ring0 판정은 CI 필수 gate에서 수행한다. 전체 HAL RED와 혼동하지 않는다.
+
+## 12. TODO-03-1c 구현 체크포인트
+
+- `cpu_atomic.asm`: 사용자 구현 그대로 cdecl32 exchange를 제공하며, 이전 `cpu.c`의 GCC exchange 정의를 제거한다. EAX 반환 및 EDX 주소 사용, 메모리 XCHG의 암묵적 LOCK을 이용한다.
+- `atomic.h`: 기존 GCC relaxed/acquire/release load/store를 유지한다. 대상은 유효하고 자연 정렬된 일반 RAM의 32-bit word이다.
+- `make test-hal-atomic-host`는 기존 T01-a를 실행한다. `make test-hal-atomic-ring0`는 기존 T01-b/c를 동일 test_atomic 함수 및 ABI fixture에서 분리 실행하며 CI 필수 gate에 포함한다. 전체 HAL-T01 및 동시성 검증 완료를 의미하지 않는다.

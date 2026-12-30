@@ -21,8 +21,9 @@ def main():
     group = p.add_mutually_exclusive_group()
     group.add_argument("--irq-only", action="store_true", help="Run HAL-T02 independently of unfinished HAL APIs")
     group.add_argument("--paging-only", action="store_true", help="Run original HAL-T03 independently of unfinished HAL APIs")
+    group.add_argument("--atomic-only", action="store_true", help="Run original HAL-T01-b/c independently of unfinished HAL APIs")
     args = p.parse_args()
-    build = BUILD / "irq-only" if args.irq_only else BUILD / "paging-only" if args.paging_only else BUILD
+    build = BUILD / "irq-only" if args.irq_only else BUILD / "paging-only" if args.paging_only else BUILD / "atomic-only" if args.atomic_only else BUILD
     build.mkdir(parents=True, exist_ok=True)
     flags = ["-m32", "-march=i386", "-mpreferred-stack-boundary=2", "-mincoming-stack-boundary=2",
              "-std=c11", "-ffreestanding", "-fno-pie", "-fno-pic", "-fno-stack-protector",
@@ -31,6 +32,8 @@ def main():
         flags.append("-DHAL_IRQ_ONLY")
     elif args.paging_only:
         flags.append("-DHAL_PAGING_ONLY")
+    elif args.atomic_only:
+        flags.append("-DHAL_ATOMIC_ONLY")
     # Compile the actual target contract first, even where QEMU is absent.
     test_obj = build / "test_hal_ring0.bin.o"
     try:
@@ -78,6 +81,7 @@ def main():
     if result.returncode == 33:
         print("PASS: Ring0 HAL-T02 IRQ fixture" if args.irq_only else
               "PASS: Ring0 HAL-T03 paging fixture (T03-a through T03-d)" if args.paging_only else
+              "PASS: Ring0 HAL-T01 atomic fixture (T01-b/c)" if args.atomic_only else
               "PASS: Ring0 HAL fixture")
         return 0
     print(f"RED: QEMU exit={result.returncode}; expected 33 (guest success 0x10)")
