@@ -27,4 +27,17 @@ cpu_load_segments:
     mov gs, dx
     mov ss, dx
     ret
+global cpu_idle_wait, cpu_halt_forever
+; IF initially clear; STI interrupt shadow extends through HLT.
+cpu_idle_wait:
+    sti
+    hlt
+    ret
+
+cpu_halt_forever:
+    cli
+.halt:
+    hlt
+    jmp .halt
+
 section .note.GNU-stack noalloc noexec nowrite progbits
