@@ -16,6 +16,8 @@ hal_trigger_wp_fault:
     ret
 hal_page_fault:
     push eax
+    mov al, 'H'
+    out 0xE9, al
     ; #PF frame: after saved EAX, error code at ESP+4 and EIP at ESP+8
     cmp dword [esp+8], hal_trigger_wp_fault
     jne hal_unexpected_exception
@@ -23,6 +25,8 @@ hal_page_fault:
     mov [hal_fault_error], eax
     inc dword [hal_fault_count]
     mov dword [esp+8], hal_trigger_wp_fault.wp_resume
+    mov al, 'R'
+    out 0xE9, al
     pop eax
     add esp, 4
     iretd
