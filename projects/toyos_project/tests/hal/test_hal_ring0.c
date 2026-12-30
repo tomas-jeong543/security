@@ -24,8 +24,9 @@ typedef struct __attribute__((packed)) {
 } Gate;
 _Static_assert(sizeof(TablePtr) == 6, "descriptor pointer size");
 _Static_assert(sizeof(Gate) == 8, "gate size");
-static uint64_t gdt[5] __attribute__((aligned(8)));
 static Gate idt[256];
+#ifndef HAL_IRQ_ONLY
+static uint64_t gdt[5] __attribute__((aligned(8)));
 static uint32_t tss[26], df_tss[26];
 static uint8_t df_stack[4096] __attribute__((aligned(16)));
 static uint32_t directory[1024] __attribute__((aligned(4096)));
@@ -40,6 +41,7 @@ static uint64_t tss_desc(uint32_t base)
     return 103u | ((uint64_t)(base & 0xFFFFFFu) << 16)
            | ((uint64_t)0x89 << 40) | ((uint64_t)(base >> 24) << 56);
 }
+#endif
 static void gate(unsigned vector, void (*entry)(void))
 {
     uint32_t p = (uint32_t)(uintptr_t)entry;
@@ -51,6 +53,7 @@ static uint32_t flags(void)
     return value;
 }
 static unsigned iff(void) { return !!(flags() & 0x200); }
+#ifndef HAL_IRQ_ONLY
 static uint32_t raw_cr0(void)
 {
     uint32_t value; __asm__ volatile("mov %%cr0, %0" : "=r"(value)); return value;
@@ -92,6 +95,19 @@ static void setup_tables(void)
     CHECK(observed.limit == idtr.limit && observed.base == idtr.base, 0x21);
 }
 
+#else
+static void setup_tables(void)
+{
+    /* Bootloader already installed a valid flat GDT. Use a test-owned IDT,
+       independent of the not-yet-implemented Descriptor Manager. */
+    for (unsigned i = 0; i < 256; ++i) gate(i, hal_unexpected_exception);
+    TablePtr idtr = {sizeof idt - 1, (uint32_t)(uintptr_t)idt}, observed;
+    __asm__ volatile("lidt %0" :: "m"(idtr) : "memory");
+    __asm__ volatile("sidt %0" : "=m"(observed));
+    CHECK(observed.limit == idtr.limit && observed.base == idtr.base, 0x22);
+}
+#endif
+
 static void test_irq(void)
 {
     cpu_irq_disable();
@@ -109,6 +125,7 @@ static void test_irq(void)
     cpu_irq_restore(outer); CHECK(iff() == 1, 0x22);
     cpu_irq_disable();
 }
+#ifndef HAL_IRQ_ONLY
 _Static_assert(__builtin_types_compatible_p(__typeof__(&inw), uint16_t (*)(uint16_t)), "inw contract");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&outw), void (*)(uint16_t, uint16_t)), "outw contract");
 
@@ -148,6 +165,7 @@ static void test_paging(void)
     CHECK(hal_fault_count == 1 && (hal_fault_error & 7) == 3, 0x25);
     CHECK(cpu_read_cr2() == 0x400000 && *alias == 0x12345678, 0x25);
 }
+#endif
 _Noreturn void kernel_main(const void *boot_info)
 {
     (void)boot_info;
@@ -156,6 +174,7 @@ _Noreturn void kernel_main(const void *boot_info)
                      "Nd"((uint16_t)0x21), "Nd"((uint16_t)0xA1));
     setup_tables();
     test_irq();
+#ifndef HAL_IRQ_ONLY
     CHECK(hal_check_abi() == 0, 0x26);
     unsigned word = 5;
     CHECK(cpu_atomic_exchange(&word, 9) == 5 && word == 9, 0x26);
@@ -167,5 +186,6 @@ _Noreturn void kernel_main(const void *boot_info)
     CHECK(vga_hw_read(0) == 0x1F41 && vga_hw_read(1999) == 0x2E5A, 0x27);
     volatile uint16_t *vga = (volatile uint16_t *)0xB8000;
     CHECK(vga[0] == 0x1F41 && vga[1999] == 0x2E5A, 0x27);
+#endif
     finish(0x10);
 }

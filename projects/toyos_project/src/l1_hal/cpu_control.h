@@ -23,8 +23,6 @@ void cpu_set_cr3(PhysAddr physical_directory);
 void cpu_enable_paging_wp(void);
 /* Invalidate current address translation only; caller owns mapping synchronization. */
 void cpu_invlpg(VirtAddr linear_address);
-/* Clear IF; prefer legacy save/restore for temporary scopes. */
-void cpu_irq_disable(void);
 /* IF initially off; atomically allow IRQ and HLT without lost wakeup. */
 void cpu_idle_wait(void);
 /* Disable interrupts and halt; panic/boot safe. */

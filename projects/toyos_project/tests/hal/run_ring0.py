@@ -18,13 +18,17 @@ def main():
     p.add_argument("--cc", default="gcc")
     p.add_argument("--nasm", default="nasm")
     p.add_argument("--timeout", type=float, default=15)
+    p.add_argument("--irq-only", action="store_true", help="Run HAL-T02 independently of unfinished HAL APIs")
     args = p.parse_args()
-    BUILD.mkdir(parents=True, exist_ok=True)
+    build = BUILD / "irq-only" if args.irq_only else BUILD
+    build.mkdir(parents=True, exist_ok=True)
     flags = ["-m32", "-march=i386", "-mpreferred-stack-boundary=2", "-mincoming-stack-boundary=2",
              "-std=c11", "-ffreestanding", "-fno-pie", "-fno-pic", "-fno-stack-protector",
              "-fno-asynchronous-unwind-tables", "-Wall", "-Wextra", "-Werror", "-Isrc"]
+    if args.irq_only:
+        flags.append("-DHAL_IRQ_ONLY")
     # Compile the actual target contract first, even where QEMU is absent.
-    test_obj = BUILD / "test_hal_ring0.bin.o"
+    test_obj = build / "test_hal_ring0.bin.o"
     try:
         run([args.cc, *flags, "-c", ROOT/"tests/hal/test_hal_ring0.c", "-o", test_obj])
     except subprocess.CalledProcessError:
@@ -38,26 +42,26 @@ def main():
         run(["make", "boot-target-config", "build/boot-target/stage1.bin",
              "build/boot-target/stage2.bin", "build/boot-target/kernel_entry.o"])
         for name in ("boot_config.h", "boot_config.inc", "boot_config.ld", "stage1.bin", "stage2.bin"):
-            shutil.copyfile(ROOT/"build/boot-target"/name, BUILD/name)
+            shutil.copyfile(ROOT/"build/boot-target"/name, build/name)
         objects = [test_obj, ROOT/"build/boot-target/kernel_entry.o"]
         asm_sources = sorted(HAL.glob("*.asm")) + [ROOT/"tests/hal/ring0_fixture.asm"]
         c_sources = [x for x in sorted(HAL.glob("cpu*.c")) if not x.name.endswith(".skeleton.c")]
         c_sources.append(HAL/"vga_hw.c")
         for i, src in enumerate(asm_sources):
-            obj = BUILD/f"asm-{i}.bin.o"
+            obj = build/f"asm-{i}.bin.o"
             run([args.nasm, "-f", "elf32", src, "-o", obj])
             objects.append(obj)
         for i, src in enumerate(c_sources):
-            obj = BUILD/f"c-{i}.bin.o"
+            obj = build/f"c-{i}.bin.o"
             run([args.cc, *flags, "-c", src, "-o", obj])
             objects.append(obj)
-        run(["ld", "-m", "elf_i386", "-T", "src/boot/target/linker.ld", *objects, "-o", BUILD/"kernel.elf"])
-        run(["objcopy", "-O", "binary", BUILD/"kernel.elf", BUILD/"kernel.bin"])
-        run([sys.executable, "tools/boot_target_image.py", "pack", BUILD])
+        run(["ld", "-m", "elf_i386", "-T", "src/boot/target/linker.ld", *objects, "-o", build/"kernel.elf"])
+        run(["objcopy", "-O", "binary", build/"kernel.elf", build/"kernel.bin"])
+        run([sys.executable, "tools/boot_target_image.py", "pack", build])
     except subprocess.CalledProcessError:
         print("RED BUILD: target image or HAL symbol/link failure")
         return 1
-    img = (BUILD/"os12-target.img").relative_to(ROOT)
+    img = (build/"os12-target.img").relative_to(ROOT)
     try:
         result = subprocess.run([args.qemu, "-machine", "pc", "-m", "32M", "-display", "none",
                                  "-serial", "none", "-monitor", "none", "-no-reboot", "-no-shutdown",
@@ -68,7 +72,7 @@ def main():
         print("RED: QEMU timeout (boot failure, unexpected halt or test did not finish)")
         return 1
     if result.returncode == 33:
-        print("PASS: Ring0 HAL fixture")
+        print("PASS: Ring0 HAL-T02 IRQ fixture" if args.irq_only else "PASS: Ring0 HAL fixture")
         return 0
     print(f"RED: QEMU exit={result.returncode}; expected 33 (guest success 0x10)")
     if result.returncode > 0 and result.returncode & 1:

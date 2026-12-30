@@ -63,6 +63,11 @@ jobs:
       - name: Existing HAL regression (required)
         working-directory: projects/toyos_project
         run: python3 tests/hal/run_host.py vga atomic
+      - name: TODO-03-1a IRQ contract (required)
+        working-directory: projects/toyos_project
+        run: |
+          make test-hal-irq-host
+          make test-hal-irq-ring0 QEMU=qemu-system-i386
       - name: HAL host contract
         id: hal_host
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
@@ -122,3 +127,4 @@ jobs:
         run: |
           python3 -m compileall -q .
           python3 -m unittest -v test_rvp4
+

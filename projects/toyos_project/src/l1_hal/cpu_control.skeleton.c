@@ -58,12 +58,6 @@ void cpu_invlpg(VirtAddr linear_address)
     __builtin_trap();
 }
 
-void cpu_irq_disable(void)
-{
-    /* TODO(DIRECT): cpu_irq_disable — Clear IF; prefer legacy save/restore for temporary scopes. */
-    __builtin_trap();
-}
-
 void cpu_idle_wait(void)
 {
     /* TODO(DIRECT): cpu_idle_wait — IF initially off; atomically allow IRQ and HLT without lost wakeup. */

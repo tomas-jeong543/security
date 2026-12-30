@@ -11,7 +11,6 @@
       "cpu_set_cr3",
       "cpu_enable_paging_wp",
       "cpu_invlpg",
-      "cpu_irq_disable",
       "cpu_idle_wait",
       "cpu_halt_forever",
       "cpu_set_tss_esp0"

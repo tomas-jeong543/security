@@ -82,3 +82,13 @@ test-hal-host:
 	python3 tests/hal/run_host.py --cc "$(CC)"
 test-hal-ring0:
 	python3 tests/hal/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
+
+
+# TODO-03-1a: separate wrapper test and real Ring0 IRQ gate.
+.PHONY: test-hal-irq-host test-hal-irq-ring0
+test-hal-irq-host:
+	@mkdir -p build/hal-test/host
+	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc tests/hal/test_irq_wrapper.c src/l1_hal/cpu_irq_wrapper.c -o build/hal-test/host/irq-wrapper
+	./build/hal-test/host/irq-wrapper
+test-hal-irq-ring0:
+	python3 tests/hal/run_ring0.py --irq-only --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"

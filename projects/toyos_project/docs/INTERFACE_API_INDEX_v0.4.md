@@ -2,7 +2,18 @@
 
 [인터페이스 통합 규약](INTERFACES_v0.4.md) · 기존 [AD](AD_v0.4.md) · [DD](DD_v0.4.md).
 
-아래 모든 신규 시그니처는 비교·컴파일 검증 가능한 목표 Skeleton이며 실제 구현/ABI 확정은 아니다. 계약 영문 주석은 헤더와 동기화한다.
+별도 구현 완료로 표시하지 않은 신규 시그니처는 비교·컴파일 검증 가능한 목표 Skeleton이며 실제 구현/ABI 확정은 아니다. 계약 영문 주석은 헤더와 동기화한다.
+
+## src/l1_hal/cpu.h — TODO-03-1a 구현
+
+Ring0, same execution context, LIFO token ownership.
+
+| 시그니처 | 계약 |
+|---|---|
+| `IrqState cpu_irq_save_disable(void)` | Save normalized IF (0/1), then clear IF. |
+| `void cpu_irq_restore(IrqState state)` | Restore only IF from a valid, unconsumed token. |
+| `void cpu_irq_enable(void)` | Set IF. |
+| `void cpu_irq_disable(void)` | Clear IF. |
 
 ## src/l1_hal/cpu_control.h
 
@@ -20,7 +31,6 @@ CPU privileged primitives and descriptor loading. Ring 0 only; no scheduling pol
 | `void cpu_set_cr3(PhysAddr physical_directory)` | Valid aligned directory, IF off at switch; flushes nonglobal TLB. |
 | `void cpu_enable_paging_wp(void)` | Valid CR3/IDT, enable PG and WP; supervisor RO becomes enforced. |
 | `void cpu_invlpg(VirtAddr linear_address)` | Invalidate current address translation only; caller owns mapping synchronization. |
-| `void cpu_irq_disable(void)` | Clear IF; prefer legacy save/restore for temporary scopes. |
 | `void cpu_idle_wait(void)` | IF initially off; atomically allow IRQ and HLT without lost wakeup. |
 | `_Noreturn void cpu_halt_forever(void)` | Disable interrupts and halt; panic/boot safe. |
 | `void cpu_set_tss_esp0(VirtAddr stack_top)` | Installed runtime TSS, validated stack; IF off during switch. |

@@ -118,7 +118,7 @@ SRS는 WHAT 및 시스템 수용 기준을, DD는 HOW 및 컴포넌트 계약을
 
 **목적:** HAL이 저장 이전의 IF 상태를 잃어버리거나 중첩 임계구역 종료 시 IRQ를 조기 활성화하는 오류를 검출한다.
 
-**사전 조건:** Ring0, GDT/IDT/TSS 준비 완료. fixture가 직접 Master/Slave IMR에 0xFF를 기록하여 실제 장치 IRQ를 마스킹한다. 관찰은 HAL의 반환값뿐 아니라 PUSHFD/POP으로 읽은 실제 EFLAGS bit 9를 사용한다.
+**사전 조건:** Ring0, 유효 GDT/IDT 준비 완료(전체 HAL fixture는 TSS 포함; 독립 IRQ 시험은 boot GDT와 시험용 IDT 사용). fixture가 직접 Master/Slave IMR에 0xFF를 기록하여 실제 장치 IRQ를 마스킹한다. 관찰은 HAL의 반환값뿐 아니라 PUSHFD/POP으로 읽은 실제 EFLAGS bit 9를 사용한다.
 
 | 하위 ID | 실행 절차 | 기대 IF / 토큰 |
 |---|---|---|
@@ -127,6 +127,8 @@ SRS는 WHAT 및 시스템 수용 기준을, DD는 HOW 및 컴포넌트 계약을
 | T02-c | restore(inner) → restore(outer) → cpu_irq_disable | IF=0 → IF=1 → IF=0 |
 
 각 단계의 관찰값이 일치해야 PASS. 하나라도 불일치하면 guest 0x22. 이 시험은 IRQ token과 실제 IF 상태를 검증하며 NMI 차단, Scheduler 선점 정책, idle의 STI/HLT 동작은 검증하지 않는다. 실제 IRQ context와 token ownership의 검증은 T11에서 수행한다.
+
+**TODO-03-1a 독립 실행:** `make test-hal-irq-host`는 실제 C wrapper와 scalar raw 대역을 연결하여 3회 저장·복원의 값 전달 및 중첩 동작을 검증한다. 하드웨어 IF 검증은 아니다. `make test-hal-irq-ring0 QEMU=qemu-system-i386`는 기존 T02-a~c와 독립 IDT를 사용하여 실제 IF를 검증한다. 두 명령은 Portfolio checks의 필수 gate이며 전체 HAL RED와 분리된다. QEMU exit 33만 Ring0 PASS로 간주한다.
 
 ### 5.3 HAL-T03 — Paging, CR0.WP 및 TLB
 
@@ -344,3 +346,10 @@ Ring0 test C 파일은 기존 목표 미충족 CPU/Port API에서 컴파일 실�
 TODO-02의 host 검사는 CRC/image fixture 및 BootInfo import 검증, image check는 구조 검증, range test는 실제 Stage1로 진입한 실모드 범위 검사, qemu-check는 정상 부팅과 헤더/CRC 오류 경로 검사이다. TODO-02 구현 이후 미구현 상태 E7F를 기대하는 study smoke를 실제 성공·오류 경로 검사로 교체한다. validate_range 시험용 이미지에서는 관련 없는 EDD/CRC helper를 제외하며 운영 Stage2에는 영향을 주지 않는다.
 
 개발 브랜치에서는 초기 RED가 기존 회귀 검사를 막지 않도록 HAL host/Ring0 step의 실패를 명시적으로 경고로 기록한다. Actions step summary와 `toyos-hal-test-logs` artifact에 실제 결과를 보존한다. 저장소 변수 `TOYOS_HAL_STRICT=true`를 설정하거나 main 또는 main 대상 PR에서 실행하면 HAL RED도 CI 실패로 처리한다. 각 테스트는 원래의 nonzero 종료값을 유지한다. CI 성공 표시만으로 HAL GREEN을 주장하지 않는다.
+
+## 10. TODO-03-1a 구현 체크포인트
+
+- `cpu_irq.asm`은 IF 저장/정규화, IF-only 복원 및 STI/CLI를 구현한다. 기존 `cpu.c`와 이름이 같은 NASM 파일은 Makefile의 object 이름 충돌을 발생시키므로 별도 이름을 사용한다.
+- `cpu_irq_wrapper.c`는 C 구조체 ABI와 scalar NASM ABI 사이의 변환만 수행한다. 순수 C wrapper를 독립적으로 Host에서 시험할 수 있다. 기존 `cpu.c`의 나머지 primitive는 후속 TODO까지 유지한다.
+- `cpu_irq_disable`은 실제 구현으로 이전하여 skeleton과 manifest에서 제거했다. 나머지 CPU control 헤더/스텁은 TODO-03-1b~d까지 유지한다.
+- 구현 전용 Host wrapper 시험 및 기존 Host/Interface/BootInfo 검사는 통과했고, IRQ 전용 Ring0 C fixture의 32-bit 컴파일도 성공했다. 로컬 환경에 NASM/QEMU가 없어 실제 Ring0 실행은 CI gate에서 판정한다. 전체 HAL은 아직 PASS가 아니다.
