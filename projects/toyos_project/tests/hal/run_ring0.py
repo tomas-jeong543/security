@@ -72,12 +72,15 @@ def main():
     img = (build/"os12-target.img").relative_to(ROOT)
     trace = (build/"qemu-trace.log").relative_to(ROOT)
     trace.unlink(missing_ok=True)
+    progress = (build/"qemu-progress.log").relative_to(ROOT)
+    progress.unlink(missing_ok=True)
     try:
         result = subprocess.run([args.qemu, "-machine", "pc", "-m", "32M", "-display", "none",
                                  "-serial", "null", "-monitor", "none", "-no-reboot", "-no-shutdown",
                                  "-drive", f"format=raw,file={img},if=ide,snapshot=on", "-boot", "c",
                                  "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04",
-                                 "-d", "int,cpu_reset,guest_errors", "-D", str(trace)],
+                                 "-d", "int,cpu_reset,guest_errors", "-D", str(trace),
+                                 "-debugcon", f"file:{progress}"],
                                 cwd=ROOT, timeout=args.timeout, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 start_new_session=True)
@@ -86,6 +89,8 @@ def main():
     except subprocess.TimeoutExpired:
         print("RED: QEMU timeout (boot failure, unexpected halt or test did not finish)")
         print(f"QEMU trace: {trace}")
+        if progress.exists():
+            print("Guest progress:", progress.read_text(errors="replace"))
         if trace.exists():
             with trace.open("rb") as log:
                 log.seek(max(0, trace.stat().st_size - 4096))
