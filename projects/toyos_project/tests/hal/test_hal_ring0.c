@@ -13,8 +13,13 @@ extern void hal_page_fault(void);
 extern void hal_trigger_wp_fault(void);
 extern unsigned hal_check_abi(void);
 extern volatile uint32_t hal_fault_count, hal_fault_error;
+static void mark(uint8_t c)
+{
+    __asm__ volatile("outb %0, $0xe9" :: "a"(c));
+}
 static _Noreturn void finish(unsigned code)
 {
+    mark('F');
     /* Independent QEMU oracle: do not depend on the tested I/O implementation. */
     __asm__ volatile("outl %0, %1" :: "a"(code), "Nd"((uint16_t)0xF4));
     for (;;) __asm__ volatile("cli; hlt");
@@ -202,7 +207,9 @@ static void test_paging(void)
     CHECK(*alias == page_a[0], 0x24);
     test_pt[0] = addr(page_a) | 1; /* present, supervisor RO */
     cpu_invlpg((VirtAddr){0x400000});
+    mark('W');
     hal_trigger_wp_fault();
+    mark('P');
     CHECK(hal_fault_count == 1 && (hal_fault_error & 7) == 3, 0x25);
     CHECK(cpu_read_cr2() == 0x400000 && *alias == 0x12345678, 0x25);
 }
@@ -222,7 +229,9 @@ _Noreturn void kernel_main(const void *boot_info)
 #elif !defined(HAL_IRQ_ONLY)
     test_atomic();
     test_port_byte();
+    mark('I');
     test_paging();
+    mark('V');
     vga_hw_write(0, 0x1F41); vga_hw_write(1999, 0x2E5A);
     CHECK(vga_hw_read(0) == 0x1F41 && vga_hw_read(1999) == 0x2E5A, 0x27);
     volatile uint16_t *vga = (volatile uint16_t *)0xB8000;
