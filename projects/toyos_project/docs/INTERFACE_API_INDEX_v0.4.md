@@ -15,6 +15,20 @@ Ring0, same execution context, LIFO token ownership.
 | `void cpu_irq_enable(void)` | Set IF. |
 | `void cpu_irq_disable(void)` | Clear IF. |
 
+## src/l1_hal/cpu.h — TODO-03-1b 구현
+
+Ring0, 32-bit non-PAE Paging; valid directory, mapping and execution context supplied by L2.
+
+| 시그니처 | 계약 |
+|---|---|
+| `uint32_t cpu_read_cr0(void)` | Read CR0 without modification. |
+| `unsigned cpu_read_cr2(void)` | Read page-fault linear address without modification. |
+| `PhysAddr cpu_read_cr3(void)` | Return active directory physical base (mask low 12 bits). |
+| `void cpu_set_cr3(PhysAddr directory)` | Valid aligned directory, IF off; non-global TLB invalidation. |
+| `void cpu_reload_cr3(void)` | Reload current CR3, preserving its value. |
+| `void cpu_enable_paging_wp(void)` | Valid CR3/IDT; set PG/WP, preserve other CR0 bits. |
+| `void cpu_invlpg(VirtAddr address)` | Invalidate translation for the linear address; caller owns mapping synchronization. |
+
 ## src/l1_hal/cpu_control.h
 
 CPU privileged primitives and descriptor loading. Ring 0 only; no scheduling policy.
@@ -26,11 +40,6 @@ CPU privileged primitives and descriptor loading. Ring 0 only; no scheduling pol
 | `void cpu_load_gdt(const void *descriptor)` | Borrow validated descriptor through return; referenced GDT remains live until replaced. |
 | `void cpu_load_tr(uint16_t selector)` | Valid TSS descriptor, Boot only, IF disabled. |
 | `void cpu_load_segments(uint16_t code, uint16_t data)` | Reload runtime selectors with safe far transfer; Boot only. |
-| `uint32_t cpu_read_cr0(void)` | Read CR0, nonblocking. |
-| `PhysAddr cpu_read_cr3(void)` | Read active directory physical address, nonblocking. |
-| `void cpu_set_cr3(PhysAddr physical_directory)` | Valid aligned directory, IF off at switch; flushes nonglobal TLB. |
-| `void cpu_enable_paging_wp(void)` | Valid CR3/IDT, enable PG and WP; supervisor RO becomes enforced. |
-| `void cpu_invlpg(VirtAddr linear_address)` | Invalidate current address translation only; caller owns mapping synchronization. |
 | `void cpu_idle_wait(void)` | IF initially off; atomically allow IRQ and HLT without lost wakeup. |
 | `_Noreturn void cpu_halt_forever(void)` | Disable interrupts and halt; panic/boot safe. |
 | `void cpu_set_tss_esp0(VirtAddr stack_top)` | Installed runtime TSS, validated stack; IF off during switch. |

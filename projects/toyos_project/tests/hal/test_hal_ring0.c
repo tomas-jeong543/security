@@ -25,10 +25,12 @@ typedef struct __attribute__((packed)) {
 _Static_assert(sizeof(TablePtr) == 6, "descriptor pointer size");
 _Static_assert(sizeof(Gate) == 8, "gate size");
 static Gate idt[256];
-#ifndef HAL_IRQ_ONLY
+#if !defined(HAL_IRQ_ONLY) && !defined(HAL_PAGING_ONLY)
 static uint64_t gdt[5] __attribute__((aligned(8)));
 static uint32_t tss[26], df_tss[26];
 static uint8_t df_stack[4096] __attribute__((aligned(16)));
+#endif
+#ifndef HAL_IRQ_ONLY
 static uint32_t directory[1024] __attribute__((aligned(4096)));
 static uint32_t identity_pt[1024] __attribute__((aligned(4096)));
 static uint32_t test_pt[1024] __attribute__((aligned(4096)));
@@ -36,6 +38,8 @@ static uint32_t page_a[1024] __attribute__((aligned(4096)));
 static uint32_t page_b[1024] __attribute__((aligned(4096)));
 
 static uint32_t addr(const void *p) { return (uint32_t)(uintptr_t)p; }
+#endif
+#if !defined(HAL_IRQ_ONLY) && !defined(HAL_PAGING_ONLY)
 static uint64_t tss_desc(uint32_t base)
 {
     return 103u | ((uint64_t)(base & 0xFFFFFFu) << 16)
@@ -47,18 +51,22 @@ static void gate(unsigned vector, void (*entry)(void))
     uint32_t p = (uint32_t)(uintptr_t)entry;
     idt[vector] = (Gate){(uint16_t)p, 8, 0, 0x8E, (uint16_t)(p >> 16)};
 }
+#ifndef HAL_PAGING_ONLY
 static uint32_t flags(void)
 {
     uint32_t value; __asm__ volatile("pushfl; popl %0" : "=r"(value) :: "memory");
     return value;
 }
 static unsigned iff(void) { return !!(flags() & 0x200); }
+#endif
 #ifndef HAL_IRQ_ONLY
 static uint32_t raw_cr0(void)
 {
     uint32_t value; __asm__ volatile("mov %%cr0, %0" : "=r"(value)); return value;
 }
+#endif
 
+#if !defined(HAL_IRQ_ONLY) && !defined(HAL_PAGING_ONLY)
 static void setup_tables(void)
 {
     /* Test-owned flat GDT, TSS and fail-stop IDT, not production Descriptor Manager. */
@@ -101,13 +109,21 @@ static void setup_tables(void)
     /* Bootloader already installed a valid flat GDT. Use a test-owned IDT,
        independent of the not-yet-implemented Descriptor Manager. */
     for (unsigned i = 0; i < 256; ++i) gate(i, hal_unexpected_exception);
+#ifdef HAL_PAGING_ONLY
+    gate(14, hal_page_fault);
+#endif
     TablePtr idtr = {sizeof idt - 1, (uint32_t)(uintptr_t)idt}, observed;
     __asm__ volatile("lidt %0" :: "m"(idtr) : "memory");
     __asm__ volatile("sidt %0" : "=m"(observed));
+#ifdef HAL_PAGING_ONLY
+    CHECK(observed.limit == idtr.limit && observed.base == idtr.base, 0x23);
+#else
     CHECK(observed.limit == idtr.limit && observed.base == idtr.base, 0x22);
+#endif
 }
 #endif
 
+#ifndef HAL_PAGING_ONLY
 static void test_irq(void)
 {
     cpu_irq_disable();
@@ -125,7 +141,8 @@ static void test_irq(void)
     cpu_irq_restore(outer); CHECK(iff() == 1, 0x22);
     cpu_irq_disable();
 }
-#ifndef HAL_IRQ_ONLY
+#endif
+#if !defined(HAL_IRQ_ONLY) && !defined(HAL_PAGING_ONLY)
 _Static_assert(__builtin_types_compatible_p(__typeof__(&inw), uint16_t (*)(uint16_t)), "inw contract");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&outw), void (*)(uint16_t, uint16_t)), "outw contract");
 
@@ -136,6 +153,8 @@ static void test_port_byte(void)
     CHECK(inb(0x3FF) == 0x5A, 0x28);
     outb(0x3FF, old);
 }
+#endif
+#ifndef HAL_IRQ_ONLY
 static void test_paging(void)
 {
     /* Identity map first 4 MiB (kernel, stacks, descriptor tables, VGA).
@@ -173,8 +192,12 @@ _Noreturn void kernel_main(const void *boot_info)
     __asm__ volatile("outb %0, %1; outb %0, %2" :: "a"((uint8_t)0xFF),
                      "Nd"((uint16_t)0x21), "Nd"((uint16_t)0xA1));
     setup_tables();
+#ifndef HAL_PAGING_ONLY
     test_irq();
-#ifndef HAL_IRQ_ONLY
+#endif
+#ifdef HAL_PAGING_ONLY
+    test_paging();
+#elif !defined(HAL_IRQ_ONLY)
     CHECK(hal_check_abi() == 0, 0x26);
     unsigned word = 5;
     CHECK(cpu_atomic_exchange(&word, 9) == 5 && word == 9, 0x26);

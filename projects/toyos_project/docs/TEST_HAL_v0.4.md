@@ -145,6 +145,8 @@ SRS는 WHAT 및 시스템 수용 기준을, DD는 HOW 및 컴포넌트 계약을
 
 비정상 예외는 0x2F, CPU 리셋/정지는 timeout으로 실패한다. 테스트 page table은 HAL 명령의 관찰을 위한 fixture이며 운영 PTM, frame allocator, Ring3 fault 정책의 검증을 대체하지 않는다.
 
+**TODO-03-1b 독립 실행:** `make test-hal-paging-host`는 실제 C wrapper와 scalar raw 대역으로 CR3 하위 비트 마스킹 및 PhysAddr/VirtAddr 전달을 검사한다. `make test-hal-paging-ring0 QEMU=qemu-system-i386`는 기존 T03-a~d 시험 본문을 그대로 사용하고, Bootloader의 flat GDT와 시험용 IDT/#PF handler를 사용하므로 미구현 descriptor 및 word I/O API에 의존하지 않는다. 두 명령은 Portfolio checks의 필수 gate이다. QEMU exit 33만 Ring0 PASS로 판정한다.
+
 ### 5.4 HAL-T04 — PIC 초기화와 마스크 불변조건
 
 **목적:** 잘못된 vector remap, 활성화 전 IRQ 전달, 다른 장치의 mask 손실 또는 slave cascade 누락을 검출한다. 환경은 Host의 모의 IMR과 IF이다.
@@ -353,3 +355,9 @@ TODO-02의 host 검사는 CRC/image fixture 및 BootInfo import 검증, image ch
 - `cpu_irq_wrapper.c`는 C 구조체 ABI와 scalar NASM ABI 사이의 변환만 수행한다. 순수 C wrapper를 독립적으로 Host에서 시험할 수 있다. 기존 `cpu.c`의 나머지 primitive는 후속 TODO까지 유지한다.
 - `cpu_irq_disable`은 실제 구현으로 이전하여 skeleton과 manifest에서 제거했다. 나머지 CPU control 헤더/스텁은 TODO-03-1b~d까지 유지한다.
 - 구현 전용 Host wrapper 시험 및 기존 Host/Interface/BootInfo 검사는 통과했고, IRQ 전용 Ring0 C fixture의 32-bit 컴파일도 성공했다. 로컬 환경에 NASM/QEMU가 없어 실제 Ring0 실행은 CI gate에서 판정한다. 전체 HAL은 아직 PASS가 아니다.
+
+## 11. TODO-03-1b 구현 체크포인트
+
+- `cpu_paging.asm`: CR0/CR2 읽기, 사용자 구현 CR3 읽기/설정/재적재, PG/WP 설정 및 INVLPG. 기존 CR2/CR3 reload 인라인 구현을 제거했다.
+- `cpu_paging_wrapper.c`: CR3 base mask와 물리/선형 주소의 scalar cdecl 경계. 이미 구현한 CPU control 후보 다섯 개는 skeleton/manifest에서 제거하고 공개 선언을 cpu.h로 통합했다.
+- 로컬 Host wrapper, 기존 IRQ wrapper, baseline Host, Interface, BootInfo, 32-bit 커널 C 및 독립 Ring0 C fixture 컴파일은 통과했다. 로컬 NASM/QEMU 미설치로 실제 Ring0 판정은 CI 필수 gate에서 수행한다. 전체 HAL RED와 혼동하지 않는다.

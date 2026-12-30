@@ -92,3 +92,13 @@ test-hal-irq-host:
 	./build/hal-test/host/irq-wrapper
 test-hal-irq-ring0:
 	python3 tests/hal/run_ring0.py --irq-only --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
+
+
+# TODO-03-1b: typed paging wrapper checks and original HAL-T03 Ring0 gate.
+.PHONY: test-hal-paging-host test-hal-paging-ring0
+test-hal-paging-host:
+	@mkdir -p build/hal-test/host
+	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc tests/hal/test_paging_wrapper.c src/l1_hal/cpu_paging_wrapper.c -o build/hal-test/host/paging-wrapper
+	./build/hal-test/host/paging-wrapper
+test-hal-paging-ring0:
+	python3 tests/hal/run_ring0.py --paging-only --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"

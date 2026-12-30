@@ -6,11 +6,6 @@
       "cpu_load_gdt",
       "cpu_load_tr",
       "cpu_load_segments",
-      "cpu_read_cr0",
-      "cpu_read_cr3",
-      "cpu_set_cr3",
-      "cpu_enable_paging_wp",
-      "cpu_invlpg",
       "cpu_idle_wait",
       "cpu_halt_forever",
       "cpu_set_tss_esp0"

@@ -13,16 +13,6 @@ void cpu_load_gdt(const void *descriptor);
 void cpu_load_tr(uint16_t selector);
 /* Reload runtime selectors with safe far transfer; Boot only. */
 void cpu_load_segments(uint16_t code, uint16_t data);
-/* Read CR0, nonblocking. */
-uint32_t cpu_read_cr0(void);
-/* Read active directory physical address, nonblocking. */
-PhysAddr cpu_read_cr3(void);
-/* Valid aligned directory, IF off at switch; flushes nonglobal TLB. */
-void cpu_set_cr3(PhysAddr physical_directory);
-/* Valid CR3/IDT, enable PG and WP; supervisor RO becomes enforced. */
-void cpu_enable_paging_wp(void);
-/* Invalidate current address translation only; caller owns mapping synchronization. */
-void cpu_invlpg(VirtAddr linear_address);
 /* IF initially off; atomically allow IRQ and HLT without lost wakeup. */
 void cpu_idle_wait(void);
 /* Disable interrupts and halt; panic/boot safe. */

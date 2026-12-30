@@ -26,38 +26,6 @@ void cpu_load_segments(uint16_t code, uint16_t data)
     __builtin_trap();
 }
 
-uint32_t cpu_read_cr0(void)
-{
-    /* TODO(DIRECT): cpu_read_cr0 — Read CR0, nonblocking. */
-    __builtin_trap();
-}
-
-PhysAddr cpu_read_cr3(void)
-{
-    /* TODO(DIRECT): cpu_read_cr3 — Read active directory physical address, nonblocking. */
-    __builtin_trap();
-}
-
-void cpu_set_cr3(PhysAddr physical_directory)
-{
-    (void)physical_directory;
-    /* TODO(DIRECT): cpu_set_cr3 — Valid aligned directory, IF off at switch; flushes nonglobal TLB. */
-    __builtin_trap();
-}
-
-void cpu_enable_paging_wp(void)
-{
-    /* TODO(DIRECT): cpu_enable_paging_wp — Valid CR3/IDT, enable PG and WP; supervisor RO becomes enforced. */
-    __builtin_trap();
-}
-
-void cpu_invlpg(VirtAddr linear_address)
-{
-    (void)linear_address;
-    /* TODO(DIRECT): cpu_invlpg — Invalidate current address translation only; caller owns mapping synchronization. */
-    __builtin_trap();
-}
-
 void cpu_idle_wait(void)
 {
     /* TODO(DIRECT): cpu_idle_wait — IF initially off; atomically allow IRQ and HLT without lost wakeup. */
