@@ -20,6 +20,9 @@ static void mark(uint8_t c)
 static _Noreturn void finish(unsigned code)
 {
     mark('F');
+    mark("0123456789ABCDEF"[(code >> 4) & 15]);
+    mark("0123456789ABCDEF"[code & 15]);
+    mark('\n');
     /* Independent QEMU oracle: do not depend on the tested I/O implementation. */
     __asm__ volatile("outl %0, %1" :: "a"(code), "Nd"((uint16_t)0xF4));
     for (;;) __asm__ volatile("cli; hlt");
