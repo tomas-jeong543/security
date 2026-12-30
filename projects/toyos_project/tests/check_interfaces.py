@@ -48,7 +48,10 @@ with tempfile.TemporaryDirectory() as tmp:
         assert header.is_file() and source.is_file(), e
         run(CC, *FLAGS, "-x", "c", "-fsyntax-only", "-", input=f'#include "{header}"\n')
         obj = str(Path(tmp) / f"{i}.o")
-        run(CC, *FLAGS, "-c", str(source), "-o", obj)
+        if source.suffix == ".asm":
+            run(os.environ.get("NASM", "nasm"), "-f", "elf32", str(source), "-o", obj)
+        else:
+            run(CC, *FLAGS, "-c", str(source), "-o", obj)
         nm = run("nm", "-g", "--defined-only", obj)
         actual = {line.split()[-1] for line in nm.splitlines() if len(line.split()) == 3}
         assert set(e["functions"]) == actual, (source, set(e["functions"]) ^ actual)
