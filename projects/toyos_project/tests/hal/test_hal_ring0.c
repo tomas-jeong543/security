@@ -176,6 +176,29 @@ static void test_irq(void)
 _Static_assert(__builtin_types_compatible_p(__typeof__(&inw), uint16_t (*)(uint16_t)), "inw contract");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&outw), void (*)(uint16_t, uint16_t)), "outw contract");
 
+/* Independent word-I/O oracle: QEMU PC PCI configuration mechanism #1. */
+static void test_port_word(void)
+{
+    uint32_t saved;
+    uint32_t config = 0x80000000u;
+    uint16_t expected;
+    __asm__ volatile("inl %%dx, %%eax" : "=a"(saved) : "d"((uint16_t)0xCF8));
+    __asm__ volatile("outl %%eax, %%dx" :: "a"(config), "d"((uint16_t)0xCF8));
+    __asm__ volatile("inw %%dx, %%ax" : "=a"(expected) : "d"((uint16_t)0xCFC));
+    uint16_t actual = inw(0xCFC);
+    __asm__ volatile("outl %%eax, %%dx" :: "a"(saved), "d"((uint16_t)0xCF8));
+    CHECK(expected != 0xFFFF && actual == expected, 0x29);
+
+    /* fw_cfg selector is a word port; signature is read independently. */
+    outw(0x510, 0);
+    const char signature[] = "QEMU";
+    for (unsigned i = 0; i < 4; ++i) {
+        uint8_t byte;
+        __asm__ volatile("inb %%dx, %%al" : "=a"(byte) : "d"((uint16_t)0x511));
+        CHECK(byte == (uint8_t)signature[i], 0x29);
+    }
+}
+
 static void test_port_byte(void)
 {
     uint8_t old = inb(0x3FF);
@@ -233,6 +256,8 @@ _Noreturn void kernel_main(const void *boot_info)
     test_atomic();
     test_port_byte();
     mark('I');
+    test_port_word();
+    mark('O');
     test_paging();
     mark('V');
     vga_hw_write(0, 0x1F41); vga_hw_write(1999, 0x2E5A);
