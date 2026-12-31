@@ -42,7 +42,7 @@ The conceptual class diagrams denote C structs and function/interface responsibi
 
 ## Interrupt / Exception (TODO-04)
 
-[구현 중심 상세 설계](../../DD_INTERRUPT_v0.4.md). SVG로 바로 읽고, 필요하면 PUML 원본을 수정한다. C 모듈·구조체 책임/ABI 개념도이며 C++ 상속이 아니다.
+[Interrupt / Exception 상세 설계서](../../DD_INTERRUPT_v0.4.md). SVG로 바로 읽고, 필요하면 PUML 원본을 수정한다. C 모듈·구조체 책임/ABI 개념도이며 C++ 상속이 아니다.
 
 | Diagram | SVG | Editable PUML |
 |---|---|---|

@@ -72,4 +72,6 @@
 
 결과 문서에는 PASS/FAIL/NOT RUN을 구분하고 사용한 command, commit hash, 환경, 기대 결과 및 실제 결과를 남긴다. 이 Test Plan은 시험 설계/계획이며 개별 테스트의 상세 절차와 코드는 구현 단계에서 추가한다. 어느 신규 OS 기능도 이 문서로만 통과했다고 보고하지 않는다.
 
+[Interrupt / Exception 검증 항목](TEST_INTERRUPT_v0.4.md)은 상세 설계의 IE-T01~13과 SRS/시스템 TC의 연계를 정의한다. 현재는 검증 계획이며 실행 결과가 아니다.
+
 현재 CI는 기존 clean build, `make test`, legacy boot smoke, TODO-02 Bootloader host/image/range/QEMU test 및 별도의 HAL host/Ring0 TDD 테스트를 실행한다. 개발 브랜치의 HAL RED는 실제 실패로 기록하지만 기존 회귀와 구분한다. 미구현 L2 통합·동시성 시험은 각 상세 테스트 명세에서 계획으로 유지한다. [현재 CI 및 문서 검증 기록](VALIDATION_v0.4.md)을 참조한다.
