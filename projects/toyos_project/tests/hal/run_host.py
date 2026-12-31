@@ -27,7 +27,6 @@ def main():
     build = ROOT / "build/hal-test/host"
     build.mkdir(parents=True, exist_ok=True)
     passed = failed = blocked = 0
-    typed = "IrqState" in (HAL / "cpu.h").read_text()
     for group in (["pic"] if args.pic_mask_only else (args.groups or GROUPS)):
         source, cases = GROUPS[group]
         if args.pic_mask_only:
@@ -37,13 +36,10 @@ def main():
                "-Wno-unused-function", "-I" + str(ROOT / "src"), "-DTEST_" + group.upper()]
         if args.pic_mask_only:
             cmd.append("-DTEST_PIC_MASK_ONLY")
-        if typed:
-            cmd.append("-DTYPED_IRQ")
+        cmd.append("-DTYPED_IRQ")
         cmd += [str(TEST)]
         if source:
             real = HAL / source
-            if not real.exists():
-                real = HAL / source.replace(".c", ".skeleton.c")
             cmd.append(str(real))
         cmd += ["-o", str(output)]
         cp = subprocess.run(cmd, capture_output=True, text=True)

@@ -1,8 +1,9 @@
 {
-  "src/l1_hal/cpu_control.h": [],
-  "src/l1_hal/port_io_ext.h": [],
-  "src/l1_hal/pic_control.h": [
-    "src/l1_hal/port_io.h"
+  "src/l1_hal/cpu.h": [],
+  "src/l1_hal/port_io.h": [],
+  "src/l1_hal/pic.h": [
+    "src/l1_hal/port_io.h",
+    "src/l1_hal/cpu.h"
   ],
   "src/l1_hal/pit.h": [
     "src/l1_hal/port_io.h"
@@ -12,19 +13,17 @@
     "src/l1_hal/cpu.h"
   ],
   "src/l1_hal/ata.h": [
-    "src/l1_hal/port_io.h",
-    "src/l1_hal/port_io_ext.h"
+    "src/l1_hal/port_io.h"
   ],
   "src/l2_core/memory/physical_layout.h": [],
   "src/l2_core/memory/ptm.h": [
     "src/l2_core/sync/lock.h",
-    "src/l1_hal/cpu_control.h",
     "src/l1_hal/cpu.h"
   ],
   "src/l2_core/memory/paging.h": [
     "src/l2_core/memory/ptm.h",
     "src/l2_core/memory/physical_layout.h",
-    "src/l1_hal/cpu_control.h"
+    "src/l1_hal/cpu.h"
   ],
   "src/l2_core/memory/heap.h": [
     "src/l2_core/sync/lock.h",
@@ -36,14 +35,13 @@
   ],
   "src/l2_core/process/context_switch.h": [
     "src/l2_core/process/pcb.h",
-    "src/l1_hal/cpu_control.h"
+    "src/l1_hal/cpu.h"
   ],
   "src/l2_core/process/scheduler.h": [
     "src/l2_core/process/pcb.h",
     "src/l2_core/process/context_switch.h",
     "src/l2_core/process/wait_queue.h",
-    "src/l1_hal/cpu.h",
-    "src/l1_hal/cpu_control.h"
+    "src/l1_hal/cpu.h"
   ],
   "src/l2_core/process/wait_queue.h": [
     "src/l1_hal/cpu.h"
@@ -60,9 +58,7 @@
     "src/l1_hal/atomic.h"
   ],
   "src/l2_core/interrupt/interrupt_control.h": [
-    "src/l1_hal/cpu_control.h",
     "src/l1_hal/cpu.h",
-    "src/l1_hal/pic_control.h",
     "src/l1_hal/pic.h",
     "src/l2_core/interrupt/timer.h",
     "src/l2_core/interrupt/fault.h",
@@ -71,7 +67,7 @@
     "src/l2_core/console/console_io.h"
   ],
   "src/l2_core/interrupt/descriptors.h": [
-    "src/l1_hal/cpu_control.h"
+    "src/l1_hal/cpu.h"
   ],
   "src/l2_core/interrupt/fault.h": [
     "src/l2_core/process/scheduler.h",
@@ -87,7 +83,7 @@
     "src/l2_core/console.h",
     "src/l1_hal/vga_hw.h",
     "src/l1_hal/serial.h",
-    "src/l1_hal/cpu_control.h"
+    "src/l1_hal/cpu.h"
   ],
   "src/l2_core/console/console_io.h": [
     "src/l2_core/console.h",
@@ -221,11 +217,6 @@
   "user/include/toyos_shell.h": [
     "user/include/toyos_runtime.h",
     "user/include/toyos_syscall.h"
-  ],
-  "src/l1_hal/cpu.h": [],
-  "src/l1_hal/port_io.h": [],
-  "src/l1_hal/pic.h": [
-    "src/l1_hal/port_io.h"
   ],
   "src/l1_hal/atomic.h": [],
   "src/l1_hal/vga_hw.h": [

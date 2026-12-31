@@ -613,3 +613,8 @@ enum 수치, 내부 raw 함수 명칭, CR3의 PWT/PCD=0, UART scratch 검사 및
 | 초기화 선행 관계 | [Dependency](uml/v0.4/hal_init_dependencies.svg) | [PlantUML](uml/v0.4/hal_init_dependencies.puml) |
 
 기술 참고 규격: [Intel 64 and IA-32 Architectures Software Developer’s Manual](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) (system programming 및 instruction set), [Intel 8259A datasheet](https://www.cs.cmu.edu/~410/doc/8259A.pdf), [8254 timer register 및 mode 설명](https://cdrdv2-public.intel.com/334658/7th-gen-core-family-mobile-u-y-processor-lines-i-o-datasheet-vol-1.pdf), [TI PC16550D datasheet (Rev. C)](https://www.mouser.com/datasheet/2/405/pc16550d-443503.pdf). 제품의 하드웨어 설정에 대한 설계 기준이며 ToyOS 자체의 구현 완료 또는 검증을 의미하지 않는다.
+
+
+### TODO-03-5 인터페이스 통합 반영
+
+HAL-DD-01에 따라 공개 헤더는 `cpu.h`, `port_io.h`, `pic.h`로 통합한다. 중복 후보 헤더/소스는 제거하고 CPU ASM/C wrapper 구현 단위 및 기존 PIC 오류 계약은 유지한다. Manifest는 실제 object별 공개 심볼과 private ASM 경계를 구분하며, 의존성 그래프는 canonical 헤더만 참조한다. Host/Ring0 aggregate를 모든 브랜치의 필수 CI gate로 사용한다. 실제 검증 결과는 해당 커밋의 CI 및 로컬 실행에서 확인한다.

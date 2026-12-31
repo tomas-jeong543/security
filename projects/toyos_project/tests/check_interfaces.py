@@ -40,13 +40,22 @@ def visit(node, active):
 for header in GRAPH:
     visit(header, set())
 
-# Every header self-contained, all 32-bit skeleton objects compiled and symbols checked.
+# Every header self-contained; runtime and remaining candidate objects checked.
 seen = set()
+checked_headers = set()
 with tempfile.TemporaryDirectory() as tmp:
     for i, e in enumerate(MANIFEST):
         header, source = ROOT / e["header"], ROOT / e["source"]
         assert header.is_file() and source.is_file(), e
-        run(CC, *FLAGS, "-x", "c", "-fsyntax-only", "-", input=f'#include "{header}"\n')
+        if header not in checked_headers:
+            run(CC, *FLAGS, "-x", "c", "-fsyntax-only", "-", input=f'#include "{header}"\n')
+            checked_headers.add(header)
+        # A manifest public symbol must also be declared by its own public header.
+        # Private assembly symbols remain internal to their C wrappers.
+        public = e["functions"]
+        probe = f'#include "{header}"\n' + "\n".join(
+            f'__typeof__(&{name}) probe_{name};' for name in public)
+        run(CC, *FLAGS, "-x", "c", "-fsyntax-only", "-", input=probe)
         obj = str(Path(tmp) / f"{i}.o")
         if source.suffix == ".asm":
             run(os.environ.get("NASM", "nasm"), "-f", "elf32", str(source), "-o", obj)
@@ -54,15 +63,18 @@ with tempfile.TemporaryDirectory() as tmp:
             run(CC, *FLAGS, "-c", str(source), "-o", obj)
         nm = run("nm", "-g", "--defined-only", obj)
         actual = {line.split()[-1] for line in nm.splitlines() if len(line.split()) == 3}
-        assert set(e["functions"]) == actual, (source, set(e["functions"]) ^ actual)
+        expected = set(e["functions"]) | set(e.get("private_symbols", []))
+        assert expected == actual, (source, expected ^ actual)
         assert not (seen & actual), ("duplicate target symbol", source, seen & actual)
         seen |= actual
         if e["header"].startswith("user/"):
             for inc in re.findall(r'^\s*#\s*include\s*"([^"]+)"', source.read_text() + "\n" + header.read_text(), re.M):
                 assert inc == "l4_syscall/uapi.h" or (ROOT / "user/include" / inc).is_file(), inc
+    # All canonical HAL headers coexist and match the approved public signatures.
+    run(CC, *FLAGS, "-fsyntax-only", str(ROOT / "tests/hal/test_hal_interfaces.c"))
     # Wire layouts also checked on a single independent TU.
     run(CC, *FLAGS, "-x", "c", "-fsyntax-only", "-", input='#include "l2_core/memory/boot_info.h"\n#include "l4_syscall/uapi.h"\n')
     # Canonical runtime symbol may be in baseline too: candidate kernel_main must stay excluded.
     recipe = run("make", "-n", "-B", "all")
     assert ".skeleton.c" not in recipe and ".skeleton.o" not in recipe, "placeholder entered baseline build"
-print(f"Interface check PASS: {len(MANIFEST)} modules, {len(seen)} 32-bit symbols, {len(GRAPH)} call-graph nodes; candidate ABI layout assertions")
+print(f"Interface check PASS: {len(MANIFEST)} objects, {len(seen)} 32-bit symbols, {len(GRAPH)} call-graph nodes; candidate ABI layout assertions")

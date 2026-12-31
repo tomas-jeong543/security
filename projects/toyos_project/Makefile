@@ -76,12 +76,14 @@ practice-units:
 # Isolated TODO-02 target; default all remains the legacy image.
 include boot_target.mk
 
-# Independent TODO-03 TDD suites: RED until the new HAL contract is implemented.
+# TODO-03-5 mandatory aggregate suites; isolated targets remain for debugging.
 .PHONY: test-hal-host test-hal-ring0
 test-hal-host:
 	python3 tests/hal/run_host.py --cc "$(CC)"
+	$(MAKE) test-hal-irq-host test-hal-paging-host test-hal-pic-dispatch-host
 test-hal-ring0:
 	python3 tests/hal/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
+	$(MAKE) test-hal-descriptor-ring0 QEMU="$(QEMU)"
 
 
 # TODO-03-1a: separate wrapper test and real Ring0 IRQ gate.
@@ -120,9 +122,10 @@ test-hal-pic-mask-host:
 	python3 tests/hal/run_host.py --pic-mask-only --cc "$(CC)"
 
 # TODO-03-2b: required complete PIC host contract and legacy IRQ1 dispatch.
-.PHONY: test-hal-pic-host
-test-hal-pic-host:
+.PHONY: test-hal-pic-host test-hal-pic-dispatch-host
+test-hal-pic-host: test-hal-pic-dispatch-host
 	python3 tests/hal/run_host.py pic --cc "$(CC)"
+test-hal-pic-dispatch-host:
 	@mkdir -p build/hal-test/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc tests/hal/test_pic_dispatch.c src/l2_core/irq_dispatch.c -o build/hal-test/host/pic-dispatch
 	./build/hal-test/host/pic-dispatch

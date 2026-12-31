@@ -4,7 +4,7 @@
 **대상 설계:** [HAL 상세 설계서](DD_HAL_v0.4.md) · [공통 DD](DD_v0.4.md)  
 **대상 구현:** TODO-03 / L1 HAL  
 **기준 개정:** 2026-12-29  
-**상태:** 테스트 우선 작성(RED), HAL 구현 및 Ring0 실행 검증 전
+**상태:** 초기 RED 기록을 보존하고 TODO-03-5에서 구현된 HAL의 필수 검증으로 전환
 
 ## 1. 목적과 범위
 
@@ -31,7 +31,7 @@ flowchart TD
 
 Host 대역은 port 주소와 값, 읽기·쓰기 횟수, PIC ISR 선택, UART THRE 응답 시점 및 IF save/restore 횟수를 기록한다. PIC의 정상/가짜 IRQ는 ISR 값을 제어하여 재현하고 UART의 최종 검사 성공 및 timeout은 LSR의 준비 시점을 조정하여 재현한다. 각 case는 별도 프로세스로 실행되므로 UART의 정적 초기화 상태가 다른 case로 누출되지 않는다.
 
-PIT/Serial은 각각 TODO-03-3a 및 TODO-03-4a부터 실제 pit.c 및 serial.c를 사용한다. 실제 소스가 생성되면 자동으로 실제 소스를 선택한다. PIC/CPU 목표 헤더가 없거나 함수 타입이 불일치하는 경우는 RED_BUILD이다. 실제 함수 동작을 실행하지 않은 컴파일 오류는 동작 검증 성공으로 간주하지 않는다.
+PIT/Serial은 각각 TODO-03-3a 및 TODO-03-4a부터 실제 pit.c 및 serial.c를 사용한다. TODO-03-5 이후 Host runner는 실제 소스만 컴파일하며 Skeleton fallback을 허용하지 않는다. PIC/CPU 목표 헤더가 없거나 함수 타입이 불일치하는 경우는 RED_BUILD이다. 실제 함수 동작을 실행하지 않은 컴파일 오류는 동작 검증 성공으로 간주하지 않는다.
 
 ## 3. 실행 방법
 
@@ -315,7 +315,7 @@ T11-a/b의 test trace는 event ID와 task ID를, T11-c/d는 token 획득·소비
 ## 6. 실행 판정과 범위
 
 - Host runner는 위 실제 case들을 컴파일하여 개별 프로세스에서 실행한다. assertion 실패 및 5초 timeout은 RED, 컴파일/link 실패는 RED_BUILD이다.
-- Ring0 단일 image는 0x21(descriptor), 0x22(IRQ), 0x23(paging), 0x24(TLB), 0x25(WP), 0x26(ABI/atomic), 0x27(VGA), 0x28(byte I/O), 0x2F(unexpected exception) 중 첫 실패의 guest code를 보고한다. 전부 끝난 경우에만 guest 0x10/QEMU exit 33으로 PASS. 현재 fixture는 목표 API 부족으로 RED_BUILD이며 Ring0 CPU 동작은 NOT RUN이다.
+- Ring0 단일 image는 0x21(descriptor), 0x22(IRQ), 0x23(paging), 0x24(TLB), 0x25(WP), 0x26(ABI/atomic), 0x27(VGA), 0x28(byte I/O), 0x2F(unexpected exception) 중 첫 실패의 guest code를 보고한다. 전부 끝난 경우에만 guest 0x10/QEMU exit 33으로 PASS. 초기 RED에서는 목표 API 부족으로 RED_BUILD였으며, 현재는 실제 Ring0 fixture를 필수 실행한다.
 - T10-c~f 및 T11 전체는 신규 L2 통합 시나리오로 아직 테스트 코드가 존재하지 않는다. T01·T09·T10의 부분 통과를 상위 요구 전체 PASS로 확대 해석하지 않는다.
 - 기존 CI Run #58에서는 baseline/Bootloader/RVP4가 성공했고 Host 전체는 PASS 2, RED 7, RED_BUILD 4이며 Ring0는 RED_BUILD였다. 개발 브랜치의 non-blocking HAL 결과를 포함한 CI workflow 성공은 HAL GREEN을 의미하지 않는다.
 
@@ -352,12 +352,12 @@ Ring0 test C 파일은 기존 목표 미충족 CPU/Port API에서 컴파일 실�
 |---|---|---|
 | ToyOS clean build and boot smoke | 기존 `make rebuild`, `make test`, legacy QEMU smoke | 항상 필수 |
 | 동일 Job — TODO-02 Bootloader | `make boot-target-host`, `make boot-target-check`, `make boot-target-range-test`, `make boot-target-qemu-check` | 항상 필수 |
-| ToyOS HAL TDD | 기존 VGA/atomic 회귀, `make test-hal-host`, `make test-hal-ring0` | VGA/atomic 및 전체 Ring0 필수; 개발 브랜치에서는 전체 Host RED를 경고로 기록, main 및 main 대상 PR은 필수 |
+| ToyOS HAL TDD | `make test-hal-host`, `make test-hal-ring0` | 모든 브랜치 필수; Host wrapper 및 IRQ1 dispatch, 별도 descriptor fixture 포함 |
 | RVP4 Python regression | 기존 Python 검사 | 기존 정책 유지 |
 
 TODO-02의 host 검사는 CRC/image fixture 및 BootInfo import 검증, image check는 구조 검증, range test는 실제 Stage1로 진입한 실모드 범위 검사, qemu-check는 정상 부팅과 헤더/CRC 오류 경로 검사이다. TODO-02 구현 이후 미구현 상태 E7F를 기대하는 study smoke를 실제 성공·오류 경로 검사로 교체한다. validate_range 시험용 이미지에서는 관련 없는 EDD/CRC helper를 제외하며 운영 Stage2에는 영향을 주지 않는다.
 
-개발 브랜치에서는 초기 RED가 기존 회귀 검사를 막지 않도록 전체 HAL Host step의 실패를 명시적으로 경고로 기록한다. TODO-03-4b부터 전체 Ring0는 필수 게이트이며 T09-c를 포함한다. Actions step summary와 `toyos-hal-test-logs` artifact에 실제 결과를 보존한다. 저장소 변수 `TOYOS_HAL_STRICT=true`를 설정하거나 main 또는 main 대상 PR에서 실행하면 HAL RED도 CI 실패로 처리한다. 각 테스트는 원래의 nonzero 종료값을 유지한다. CI 성공 표시만으로 HAL GREEN을 주장하지 않는다.
+TODO-03-5부터 모든 브랜치에서 전체 Host/Ring0 검증을 필수로 실행한다. Host aggregate는 기존 13개 case와 IRQ/Paging C wrapper 및 IRQ1 dispatch 검증을 포함한다. Ring0 aggregate는 기존 full fixture와 별도 descriptor/TSS fixture를 포함한다. 중복되는 개별 실행은 CI에서 제거하고 디버깅용 Make target은 유지한다. 정적 인터페이스 검사는 통합 헤더와 실제 CPU/Port/PIC object, 공개 선언 및 타입, private raw 심볼을 검증한다. Actions summary와 로그 artifact를 유지하며 실패 시 CI를 실패 처리한다. ATA와 미구현 L2의 Skeleton 및 T10~11 후속 통합 범위는 유지한다.
 
 ## 10. TODO-03-1a 구현 체크포인트
 

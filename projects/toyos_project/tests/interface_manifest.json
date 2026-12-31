@@ -1,6 +1,6 @@
 [
   {
-    "header": "src/l1_hal/cpu_control.h",
+    "header": "src/l1_hal/cpu.h",
     "source": "src/l1_hal/cpu_descriptor.asm",
     "functions": [
       "cpu_load_gdt",
@@ -13,7 +13,63 @@
     "result": null
   },
   {
-    "header": "src/l1_hal/port_io_ext.h",
+    "header": "src/l1_hal/cpu.h",
+    "source": "src/l1_hal/cpu_irq.asm",
+    "functions": [
+      "cpu_irq_enable",
+      "cpu_irq_disable"
+    ],
+    "private_symbols": [
+      "irq_save_disable_raw",
+      "irq_restore_raw"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l1_hal/cpu.h",
+    "source": "src/l1_hal/cpu_irq_wrapper.c",
+    "functions": [
+      "cpu_irq_save_disable",
+      "cpu_irq_restore"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l1_hal/cpu.h",
+    "source": "src/l1_hal/cpu_paging.asm",
+    "functions": [
+      "cpu_read_cr0",
+      "cpu_read_cr2",
+      "cpu_reload_cr3",
+      "cpu_enable_paging_wp"
+    ],
+    "private_symbols": [
+      "cpu_read_cr3_raw",
+      "cpu_set_cr3_raw",
+      "cpu_invlpg_raw"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l1_hal/cpu.h",
+    "source": "src/l1_hal/cpu_paging_wrapper.c",
+    "functions": [
+      "cpu_read_cr3",
+      "cpu_set_cr3",
+      "cpu_invlpg"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l1_hal/cpu.h",
+    "source": "src/l1_hal/cpu_atomic.asm",
+    "functions": [
+      "cpu_atomic_exchange"
+    ],
+    "result": null
+  },
+  {
+    "header": "src/l1_hal/port_io.h",
     "source": "src/l1_hal/port_io.asm",
     "functions": [
       "inb",
@@ -24,15 +80,18 @@
     "result": null
   },
   {
-    "header": "src/l1_hal/pic_control.h",
-    "source": "src/l1_hal/pic_control.skeleton.c",
+    "header": "src/l1_hal/pic.h",
+    "source": "src/l1_hal/pic.c",
     "functions": [
       "pic_init_masked",
       "pic_mask_irq",
       "pic_unmask_irq",
-      "pic_read_mask"
+      "pic_read_mask",
+      "pic_accept_irq",
+      "pic_eoi",
+      "pic_init_keyboard_only"
     ],
-    "result": null
+    "result": "PicResult"
   },
   {
     "header": "src/l1_hal/pit.h",

@@ -1,9 +1,10 @@
 #ifndef PORT_IO_H
 #define PORT_IO_H
-#include "port_io_ext.h"
-//하드웨어에서 i/o입력을 1바이트 받는 함수    
-unsigned char inb(unsigned short port);
-//하드웨어에서 i/o출력을 1바이트 내보내는 함수    
-void outb(unsigned short port, unsigned char value);
+#include <stdint.h>
 
+/* Ring0 byte and word port I/O; no device policy. */
+uint8_t inb(uint16_t port);
+void outb(uint16_t port, uint8_t value);
+uint16_t inw(uint16_t port);
+void outw(uint16_t port, uint16_t value);
 #endif

@@ -4,69 +4,57 @@
 
 별도 구현 완료로 표시하지 않은 신규 시그니처는 비교·컴파일 검증 가능한 목표 Skeleton이며 실제 구현/ABI 확정은 아니다. 계약 영문 주석은 헤더와 동기화한다.
 
-## src/l1_hal/cpu.h — TODO-03-1a 구현
+## src/l1_hal/cpu.h — TODO-03-5 통합
 
-Ring0, same execution context, LIFO token ownership.
+Ring0 only. L2 owns scheduling, page mappings, and runtime GDT/TSS.
+Internal scalar ASM symbols are private to C wrappers.
 
 | 시그니처 | 계약 |
 |---|---|
 | `IrqState cpu_irq_save_disable(void)` | Save normalized IF (0/1), then clear IF. |
-| `void cpu_irq_restore(IrqState state)` | Restore only IF from a valid, unconsumed token. |
+| `void cpu_irq_restore(IrqState state)` | Restore IF from an unconsumed token in the same execution context, LIFO. |
 | `void cpu_irq_enable(void)` | Set IF. |
 | `void cpu_irq_disable(void)` | Clear IF. |
-
-## src/l1_hal/cpu.h — TODO-03-1b 구현
-
-Ring0, 32-bit non-PAE Paging; valid directory, mapping and execution context supplied by L2.
-
-| 시그니처 | 계약 |
-|---|---|
+| `void cpu_load_gdt(const void *descriptor)` | Borrow validated descriptor through return; referenced GDT remains live. |
+| `void cpu_load_idt(const void *descriptor)` | Apply validated IDTR; referenced IDT remains live. |
+| `void cpu_load_tr(uint16_t selector)` | Valid TSS descriptor, Boot only, IF disabled. |
+| `void cpu_load_segments(uint16_t code, uint16_t data)` | Reload runtime selectors with safe far transfer; Boot only. |
 | `uint32_t cpu_read_cr0(void)` | Read CR0 without modification. |
 | `unsigned cpu_read_cr2(void)` | Read page-fault linear address without modification. |
 | `PhysAddr cpu_read_cr3(void)` | Return active directory physical base (mask low 12 bits). |
 | `void cpu_set_cr3(PhysAddr directory)` | Valid aligned directory, IF off; non-global TLB invalidation. |
 | `void cpu_reload_cr3(void)` | Reload current CR3, preserving its value. |
 | `void cpu_enable_paging_wp(void)` | Valid CR3/IDT; set PG/WP, preserve other CR0 bits. |
-| `void cpu_invlpg(VirtAddr address)` | Invalidate translation for the linear address; caller owns mapping synchronization. |
-
-## src/l1_hal/cpu_control.h
-
-CPU privileged primitives and descriptor loading. Ring 0 only; no scheduling policy.
-
-의도된 의존: none; CPU
-
-| 시그니처 | 계약 |
-|---|---|
-| `void cpu_load_gdt(const void *descriptor)` | Borrow validated descriptor through return; referenced GDT remains live until replaced. |
-| `void cpu_load_tr(uint16_t selector)` | Valid TSS descriptor, Boot only, IF disabled. |
-| `void cpu_load_segments(uint16_t code, uint16_t data)` | Reload runtime selectors with safe far transfer; Boot only. |
-| `void cpu_idle_wait(void)` | IF initially off; atomically allow IRQ and HLT without lost wakeup. |
+| `void cpu_invlpg(VirtAddr address)` | Invalidate translation; caller owns mapping synchronization. |
+| `unsigned cpu_atomic_exchange(volatile unsigned *address, unsigned value)` | Atomic exchange on naturally aligned normal RAM; return previous value. |
+| `void cpu_idle_wait(void)` | IF initially off; STI/HLT avoids lost wakeup. |
 | `_Noreturn void cpu_halt_forever(void)` | Disable interrupts and halt; panic/boot safe. |
-| `void cpu_set_tss_esp0(VirtAddr stack_top)` | Installed runtime TSS, validated stack; IF off during switch. |
 
-## src/l1_hal/port_io_ext.h
+## src/l1_hal/port_io.h — TODO-03-5 통합
 
-Word I/O for ATA PIO; existing inb/outb remain in port_io.h.
-
-의도된 의존: none; CPU
+Ring0 byte/word I/O; device policy remains in device HAL.
 
 | 시그니처 | 계약 |
 |---|---|
-| `uint16_t inw(uint16_t port)` | Ring 0 I/O port word read; bounded. |
-| `void outw(uint16_t port, uint16_t value)` | Ring 0 I/O port word write; bounded. |
+| `uint8_t inb(uint16_t port)` | Read byte. |
+| `void outb(uint16_t port, uint8_t value)` | Write byte. |
+| `uint16_t inw(uint16_t port)` | Read word. |
+| `void outw(uint16_t port, uint16_t value)` | Write word. |
 
-## src/l1_hal/pic_control.h
+## src/l1_hal/pic.h — TODO-03-5 통합
 
-8259 PIC mechanism, not interrupt policy.
-
-의도된 의존: port_io
+8259 PIC mechanism; L2 owns interrupt policy.
+의도된 의존: port_io, cpu
 
 | 시그니처 | 계약 |
 |---|---|
-| `void pic_init_masked(void)` | Remap to 0x20/0x28, all lines masked until Core enables them. |
-| `void pic_mask_irq(uint8_t irq)` | Caller verifies line 0..15; serialize mask read/modify/write. |
-| `void pic_unmask_irq(uint8_t irq)` | Caller verifies line and cascade readiness; IF state unchanged. |
-| `uint16_t pic_read_mask(void)` | Return mask snapshot, caller protects related updates. |
+| `void pic_init_masked(void)` | IF off; remap 0x20/0x28; all masked. |
+| `PicResult pic_mask_irq(uint8_t irq)` | Reject IRQ >15 or IRQ2; protect RMW and cascade; restore IF. |
+| `PicResult pic_unmask_irq(uint8_t irq)` | Same validation; HAL manages cascade and IF. |
+| `uint16_t pic_read_mask(void)` | Protected mask snapshot, master low byte. |
+| `PicResult pic_accept_irq(uint8_t irq, bool *accepted)` | Reject invalid IRQ/null output without mutation; handle spurious IRQ7/15. |
+| `PicResult pic_eoi(uint8_t irq)` | Reject invalid IRQ; slave then master as required. |
+| `void pic_init_keyboard_only(void)` | Legacy baseline compatibility; IF off, only IRQ1 enabled. |
 
 ## src/l1_hal/pit.h — TODO-03-3a 구현
 
@@ -105,7 +93,7 @@ VGA text-mode 80×25 cells, memory-mapped at 0xB8000. Each cell contains an 8-bi
 
 ATA PIO command mechanism; L2 owns serialization and FS-device binding.
 
-의도된 의존: port_io, port_io_ext
+의도된 의존: port_io
 
 | 시그니처 | 계약 |
 |---|---|
