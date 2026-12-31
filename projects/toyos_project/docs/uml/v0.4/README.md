@@ -42,14 +42,14 @@ The conceptual class diagrams denote C structs and function/interface responsibi
 
 ## Interrupt / Exception (TODO-04)
 
-[상세 설계](../../DD_INTERRUPT_v0.4.md). 아래는 PlantUML 원본; GitHub 표시용 핵심 구조/dispatcher flow는 DD 본문 Mermaid 참조. C 모듈·구조체 책임/ABI 개념도이며 C++ 상속이 아니다.
+[구현 중심 상세 설계](../../DD_INTERRUPT_v0.4.md). SVG로 바로 읽고, 필요하면 PUML 원본을 수정한다. C 모듈·구조체 책임/ABI 개념도이며 C++ 상속이 아니다.
 
-| Diagram | Source |
-|---|---|
-| 컴포넌트·계층 의존성 | [PUML](interrupt_components.puml) |
-| Frame·자료구조 소유권 | [PUML](interrupt_frame.puml) |
-| 부팅 초기화 Activity | [PUML](interrupt_init.puml) |
-| 제한적 중첩 IRQ Sequence | [PUML](interrupt_irq_sequence.puml) |
-| Exception / DF Activity | [PUML](interrupt_fault.puml) |
+| Diagram | SVG | Editable PUML |
+|---|---|---|
+| 컴포넌트·계층 의존성 | [보기](interrupt_components.svg) | [PUML](interrupt_components.puml) |
+| Frame·자료구조 소유권 | [보기](interrupt_frame.svg) | [PUML](interrupt_frame.puml) |
+| 부팅 초기화 Activity | [보기](interrupt_init.svg) | [PUML](interrupt_init.puml) |
+| 제한적 중첩 IRQ Sequence | [보기](interrupt_irq_sequence.svg) | [PUML](interrupt_irq_sequence.puml) |
+| Exception / DF Activity | [보기](interrupt_fault.svg) | [PUML](interrupt_fault.puml) |
 
-PlantUML 설치 환경에서 `plantuml -tsvg interrupt_*.puml`로 확대 가능한 SVG 렌더링. 현 커밋은 PUML 소스만 제공한다.
+SVG는 PUML의 의미를 유지하여 Graphviz 및 Python sequence renderer로 다시 그린 별도 표시용 도식이다. PlantUML 직접 렌더 결과는 아니다. 수정 시 양쪽을 동기화한다. 재생성: `python3 render_interrupt_diagrams.py` (Graphviz dot 및 Python 3 필요). PlantUML 원본 자체는 별도 디렉터리에서 `plantuml -tsvg interrupt_*.puml`로 렌더 가능하다.
