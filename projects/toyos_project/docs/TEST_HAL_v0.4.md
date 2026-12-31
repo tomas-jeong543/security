@@ -279,6 +279,8 @@ T08-d~f에서 모의 LSR 읽기와 THR 쓰기 시 IF=0이 아닌 경우 즉시 �
 
 0x1F41의 하위 byte 0x41은 문자 A, 상위 byte 0x1F는 속성 값이다. 1999는 마지막 유효 위치이며 범위 밖 index는 HAL에서 검증하는 것이 아닌 호출자 전제 조건이므로 invalid index로 실제 메모리를 건드리는 시험을 하지 않는다. 신규 Console/HAL 통합 경로의 화면 회귀는 해당 L2 구현 후 재시험한다.
 
+**TODO-03-4b 필수 게이트:** 기존 `vga_hw.c` 동작은 변경하지 않는다. `make test-hal-vga-host`는 T09-a/b를, 기존 `make test-hal-ring0`는 Paging 활성화 이후 fixture의 하위 4MiB identity mapping에서 T09-c를 실행하며 두 step 모두 CI 필수이다. 기존 `make test` 및 QEMU legacy smoke는 T09-d를 검증한다. 로컬 Host VGA PASS=1, RED=0, RED_BUILD=0; baseline keyboard/console/shell 회귀 및 32-bit VGA·Ring0 C 컴파일 통과. 실제 운영 L2 Paging의 0xB8000 supervisor R/W 매핑 및 Console 동기화는 해당 L2 구현 후 재검증한다. NASM/QEMU가 없는 로컬에서 Ring0 실행 결과는 추정하지 않는다.
+
 ### 5.10 HAL-T10 — 실제 부팅, PIT/IRQ/키보드 통합 (계획 + 기존 baseline)
 
 **목적:** 개별 HAL 함수가 성공하더라도 초기화 순서나 PIC/IDT/PIT 연결이 어긋나 실제 IRQ가 전달되지 않는 문제를 검증한다.
@@ -350,12 +352,12 @@ Ring0 test C 파일은 기존 목표 미충족 CPU/Port API에서 컴파일 실�
 |---|---|---|
 | ToyOS clean build and boot smoke | 기존 `make rebuild`, `make test`, legacy QEMU smoke | 항상 필수 |
 | 동일 Job — TODO-02 Bootloader | `make boot-target-host`, `make boot-target-check`, `make boot-target-range-test`, `make boot-target-qemu-check` | 항상 필수 |
-| ToyOS HAL TDD | 기존 VGA/atomic 회귀, `make test-hal-host`, `make test-hal-ring0` | VGA/atomic 필수; 개발 브랜치에서는 전체 HAL RED를 경고로 기록, main 및 main 대상 PR은 필수 |
+| ToyOS HAL TDD | 기존 VGA/atomic 회귀, `make test-hal-host`, `make test-hal-ring0` | VGA/atomic 및 전체 Ring0 필수; 개발 브랜치에서는 전체 Host RED를 경고로 기록, main 및 main 대상 PR은 필수 |
 | RVP4 Python regression | 기존 Python 검사 | 기존 정책 유지 |
 
 TODO-02의 host 검사는 CRC/image fixture 및 BootInfo import 검증, image check는 구조 검증, range test는 실제 Stage1로 진입한 실모드 범위 검사, qemu-check는 정상 부팅과 헤더/CRC 오류 경로 검사이다. TODO-02 구현 이후 미구현 상태 E7F를 기대하는 study smoke를 실제 성공·오류 경로 검사로 교체한다. validate_range 시험용 이미지에서는 관련 없는 EDD/CRC helper를 제외하며 운영 Stage2에는 영향을 주지 않는다.
 
-개발 브랜치에서는 초기 RED가 기존 회귀 검사를 막지 않도록 HAL host/Ring0 step의 실패를 명시적으로 경고로 기록한다. Actions step summary와 `toyos-hal-test-logs` artifact에 실제 결과를 보존한다. 저장소 변수 `TOYOS_HAL_STRICT=true`를 설정하거나 main 또는 main 대상 PR에서 실행하면 HAL RED도 CI 실패로 처리한다. 각 테스트는 원래의 nonzero 종료값을 유지한다. CI 성공 표시만으로 HAL GREEN을 주장하지 않는다.
+개발 브랜치에서는 초기 RED가 기존 회귀 검사를 막지 않도록 전체 HAL Host step의 실패를 명시적으로 경고로 기록한다. TODO-03-4b부터 전체 Ring0는 필수 게이트이며 T09-c를 포함한다. Actions step summary와 `toyos-hal-test-logs` artifact에 실제 결과를 보존한다. 저장소 변수 `TOYOS_HAL_STRICT=true`를 설정하거나 main 또는 main 대상 PR에서 실행하면 HAL RED도 CI 실패로 처리한다. 각 테스트는 원래의 nonzero 종료값을 유지한다. CI 성공 표시만으로 HAL GREEN을 주장하지 않는다.
 
 ## 10. TODO-03-1a 구현 체크포인트
 

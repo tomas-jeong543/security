@@ -89,6 +89,18 @@ Bounded emergency serial I/O; no heap/lock.
 | `SerialResult serial_init(void)` | Boot only, IF off; configure COM1; unavailable device returns an error. |
 | `SerialResult serial_try_write(uint8_t byte)` | Bounded polling only; IRQ/panic safe, no waiting on locks. |
 
+## src/l1_hal/vga_hw.h — TODO-03-4b 기존 구현 재사용
+
+VGA text-mode 80×25 cells, memory-mapped at 0xB8000. Each cell contains an 8-bit attribute (high) and 8-bit character (low). After paging, preserve the supervisor writable mapping. L2 Console validates 0..1999 and serializes compound cell/cursor operations.
+
+의도된 의존: port_io
+
+| 시그니처 | 계약 |
+|---|---|
+| `void vga_hw_write(unsigned index, unsigned short cell)` | Store a complete 16-bit cell; caller ensures valid index. |
+| `unsigned short vga_hw_read(unsigned index)` | Read a complete 16-bit cell; caller ensures valid index. |
+| `void vga_hw_cursor(unsigned index)` | Write CRTC low/high cursor bytes; caller ensures valid index and serialization. |
+
 ## src/l1_hal/ata.h
 
 ATA PIO command mechanism; L2 owns serialization and FS-device binding.

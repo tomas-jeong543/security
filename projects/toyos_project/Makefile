@@ -136,3 +136,8 @@ test-hal-pit-host:
 .PHONY: test-hal-serial-host
 test-hal-serial-host:
 	python3 tests/hal/run_host.py serial --cc "$(CC)"
+
+# TODO-03-4b: existing HAL-T09 cursor contract.
+.PHONY: test-hal-vga-host
+test-hal-vga-host:
+	python3 tests/hal/run_host.py vga --cc "$(CC)"

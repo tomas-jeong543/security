@@ -431,7 +431,7 @@ void vga_hw_cursor(unsigned index);
 | Cursor | 0x3D4 index port, 0x3D5 data port; index 0x0F에 위치 하위 byte, 0x0E에 상위 byte 기록 |
 | 범위 | 0..1999를 호출자가 검증; HAL에서 추가 오류 enum을 도입하지 않음 |
 
-Paging 이후 VGA MMIO가 동일 선형 주소에서 접근 가능하도록 명시적으로 매핑한다. VGA의 hardware cursor 설정과 셀 접근의 조합은 L2 Console의 동기화 영역에서 수행한다.
+Paging 이후 VGA MMIO가 동일 선형 주소에서 접근 가능하도록 명시적으로 매핑한다. VGA의 hardware cursor 설정과 셀 접근의 조합은 L2 Console의 동기화 영역에서 수행한다. TODO-03-4b는 기존 vga_hw.c를 재사용하고 공개 헤더의 호출자 전제 및 API manifest를 명시한다. HAL-T09의 cursor 및 Paging 활성화 이후 MMIO 시험은 CI 필수 검증으로 유지한다. 실제 L2 Paging 매핑 및 Console 동기화 보장은 해당 컴포넌트 구현에서 검증한다.
 
 ### 7.3 Serial UART
 

@@ -52,6 +52,16 @@
     "result": "SerialResult"
   },
   {
+    "header": "src/l1_hal/vga_hw.h",
+    "source": "src/l1_hal/vga_hw.c",
+    "functions": [
+      "vga_hw_write",
+      "vga_hw_read",
+      "vga_hw_cursor"
+    ],
+    "result": null
+  },
+  {
     "header": "src/l1_hal/ata.h",
     "source": "src/l1_hal/ata.skeleton.c",
     "functions": [

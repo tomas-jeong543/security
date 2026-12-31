@@ -60,9 +60,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc binutils make nasm qemu-system-x86 python3
-      - name: Existing HAL regression (required)
+      - name: Existing atomic regression (required)
         working-directory: projects/toyos_project
-        run: python3 tests/hal/run_host.py vga atomic
+        run: python3 tests/hal/run_host.py atomic
       - name: TODO-03-1a IRQ contract (required)
         working-directory: projects/toyos_project
         run: |
@@ -93,6 +93,9 @@ jobs:
       - name: TODO-03-4a UART contract (required)
         working-directory: projects/toyos_project
         run: make test-hal-serial-host
+      - name: TODO-03-4b VGA cursor contract (required)
+        working-directory: projects/toyos_project
+        run: make test-hal-vga-host
       - name: HAL host contract
         id: hal_host
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
@@ -101,10 +104,9 @@ jobs:
         run: |
           set -o pipefail
           make test-hal-host 2>&1 | tee hal-host.log
-      - name: HAL Ring0 contract
+      - name: HAL Ring0 contract (required, includes VGA MMIO)
         id: hal_ring0
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        continue-on-error: ${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' && vars.TOYOS_HAL_STRICT != 'true' }}
         working-directory: projects/toyos_project
         run: |
           set -o pipefail
@@ -119,7 +121,7 @@ jobs:
         run: |
           {
             echo '## ToyOS HAL TDD'
-            echo "- Strict gate: $STRICT"
+            echo "- Full Host strict gate: $STRICT (Ring0 always required)"
             echo "- Host contract: $HOST_OUTCOME"
             echo "- Ring0 contract: $RING0_OUTCOME"
             if [ -f hal-host.log ]; then grep '^HAL host:' hal-host.log || true; fi
