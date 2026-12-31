@@ -1,81 +1,197 @@
-# ToyOS v0.4 — Interrupt / Exception 검증 항목
+# ToyOS v0.4 — Interrupt / Exception 테스트 케이스 명세서
 
-상태: TDD Host/ABI 및 Ring0 fixture 구축 · 구현 전 RED · 통합 의존 케이스 미완료.  
-참조: [상세 설계](DD_INTERRUPT_v0.4.md) · [SRS](SRS_v0.4.md) · [Test Plan](TEST_PLAN_v0.4.md)
+- 대상: TODO-04, INT-DESC / INT-CTRL / INT-ENTRY / INT-TIME / INT-FAULT / INT-LOG
+- 참조: [SRS v0.4](SRS_v0.4.md) · [상세 설계 v0.4](DD_INTERRUPT_v0.4.md) · [상위 Test Plan](TEST_PLAN_v0.4.md)
+- 상태: TDD 작성 완료(Host 20개, ABI 1개, Ring0 통합 fixture 1개); 구현 전 RED. 미작성 통합시험은 §5 참조.
 
-## 세부 검증 항목
+## 1. 시험 환경 및 판정 규칙
 
-본 표는 상세 설계 계약에 대응하는 검증 목표이며 실행 결과가 아니다. 시스템 TC 번호는 [Test Plan](TEST_PLAN_v0.4.md)을 유지한다. IE-T는 세부 시험 식별자 초안이다.
-
-| IE-T | 근거 | 입력/관찰 합격 조건 | 방식 |
-|---|---|---|---|
-| 01 | FR-07/08, DD-C23 | GDT 7개 encode byte 비교, GDTR limit 55, TSS104, TR busy/CS/DS 확인, invalid stack 실패 | Host+Ring0 |
-| 02 | FR-07/08, AD §2/4 | IDT gate size8, IDTR limit2047, #DF selector, IRQ DPL0, 0x80 absent until registered then DPL3, invalid input unchanged | Host+Ring0 |
-| 03 | FR-07, KD-03 | 실제 #UD/#GP, IRQ에서 vector/error 및 register canary, CPL0 frame tail 미접근, IRETD 복귀 가능 시험 handler로 확인 | Ring0; Ring3 후속 |
-| 04 | FR-02, NFR-03, HAL-T | IRQ0/1 handler 정확히 1회; accept→handler→EOI, IRQ7/15 spurious EOI 규약, IRQ2 불변식 오류 | Host mock+Ring0 |
-| 05 | FR-07/28, IE-04 | accepted IRQ3/15 미등록 시 mask→log→EOI, 재호출 차단 및 PIC 오류 panic | Host mock+QEMU |
-| 06 | FR-14/15, NFR-03 | IRQ1 실행 중 IRQ0 강제 유도: depth=2, timer nesting 없음, EOI0→EOI1, depth0 전 switch 금지; IF 보존 | Host event trace+QEMU |
-| 07 | FR-14, IE-06 | low wrap, high change 사이 reader retry, fallback IF 보존, 초기 tick0, 실제 IRQ0 N회 → tick N | Host+QEMU |
-| 08 | FR-07/28, TC-09 | #PF CR2/error/EIP/CPL 기록, CPL0 tail 미읽기; PF log 후 halt, 다른 vector에 CR2 invalid | Host+QEMU (실제 PG 후속 연동) |
-| 09 | FR-07, CV-05 | guard fault 전달 실패 → DF 전용 stack/CR3/marker, reboot 없이 halt; 일반 frame/lock 호출 없음 | QEMU, Paging 연동 필수 |
-| 10 | FR-28, NFR-03/07 | VGA 경계·Serial timeout/양쪽 장애·재진입 → bounded 시도 후 halt | Host mock+QEMU |
-| 11 | FR-02/03, NFR-05/10, TC-02/12/30 | 기존 Shell·keyboard 입력/queue, boot/QEMU smoke, HAL/Bootloader 회귀 및 API/Manifest/DAG 검사 | CI |
-| 12 | FR-07/08/17, TC-10/15/20 | Ring3 fault만 terminate, 다음 task 실행, off-stack cleanup, syscall gate 및 stack tail 검증 | 후속 Ring3/Scheduler/Paging 통합 |
-| 13 | FR-14/15, TC-18/19 | 5ms nominal tick, safe-point/lock-held/preempt_count 조건과 중첩 후 EOI 완료→실제 전환 | 후속 Scheduler 통합 |
-
-시험 설계 규약: 각 세부 케이스는 정상/경계/실패 입력, expected enum/output/order와 Mock port trace, QEMU isolated image 성공/실패 marker 및 timeout을 정의한다. Interrupt / Exception 단독 검증에서는 Host와 실제 Ring0 실행을 요구하고 이전 HAL 필수 게이트를 유지한다. 후속 의존 케이스는 DEFERRED로 구분하며 PASS로 오인하지 않는다. CI 연동 및 실행 명령은 아래 실행 환경 절을 참조한다.
-
-
-## 실행 환경 및 케이스 (TODO-04 TDD)
-
-기존 SRS/ DD 추적표의 ID를 유지하고 하위 실행 케이스를 추가한다. 테스트는 실제 L2 소스(미구현 시 skeleton)를 링크하며, Host에서는 L1과 키보드의 장치 동작만 대체한다. 초기화 상태가 선행되는 케이스는 실패 시 그 단계에서 종료한다. 따라서 선행 모듈 RED는 후속 기능 자체의 실패라는 증거가 아니다.
-
-| 케이스 | 입력 및 합격 기준 | 추적 |
+| 구분 | 시험 대상 및 방법 | 합격 조건 |
 |---|---|---|
-| desc-invalid | binding 전 NOT_READY, 정렬 오류/스택 중첩 INVALID_ARG, HAL 적용 0회 | IE-T01 |
-| desc-layout | GDT 5개 고정 entry의 40B 완전 비교, TSS limit/base/access 및 초기 필드, GDTR55, GST 순서, PD invalid→불변, valid→갱신, 중복 init 거절 | IE-T01 |
-| ctrl-order | 초기화 전 early/devices/start 모두 NOT_READY, IF=0, IMR=FFFF | IE-T02 |
-| ctrl-gates | 32 exception gates, DF task gate, 나머지 absent, syscall 0 거절/유효 주소 DPL3, IRQ 16개, start 전 FFFF/IF0 → FFFC/IF1 | IE-T02 |
-| irq0/irq1 | accept→타이머/키보드→EOI, tick 또는 handler 정확히 1회, IF=0 | IE-T04 |
-| unregistered | IRQ3 실제 요청: mask→로그→EOI, mask 설정 | IE-T05 |
-| spurious7/spurious15 | HAL accept=false 이후 handler/추가 EOI 0 | IE-T04, HAL-T |
-| nested | IRQ1에서 IF=1 확인, IRQ0 모의 중첩, EOI0→EOI1, 복귀 IF=0, tick1 | IE-T06 |
-| irq2/accept-error | cascade 또는 실패 enum → halt, 정상 handler/EOI 0 | IE-T05 |
-| timer/timer-fail | 초기 0, PIT200, 100회 tick, IF 보존, 중복 초기화/설정 실패 후 재시도 | IE-T07 |
-| timer-rollover | high3/lowFFFFFFFF→4:0, 읽기 중 IRQ wrap 및 재시도, 연속 불일치 인위 유도 후 fallback 1회, IF 복원 | IE-T07 |
-| log/log-fail | NULL 무출력, UART 성공/timeout, 200B 입력→160B, VGA 1840~1999/0x4F, IF 보존 | IE-T10 |
-| panic | UART timeout, 699B reason, 512B 이내 출력 후 IF0 halt | IE-T10 |
-| fault/fault-ud | #PF CR2 0xDEAD0000 먼저 읽고 1회 halt, #UD CR2 미접근 | IE-T08 |
-| ring0 | 실제 SGDT/STR/CS/DS 및 TSS busy, SIDT/DF gate, 실제 UD2/#GP 오류 코드와 EAX canary 및 복귀, PIT IRQ0 4회 이상과 tick 일치 | IE-T01/02/03/07 |
-| abi | C 32-bit offset 전수/size68, entry table48, 공개 시그니처 및 legacy 헤더 동시 포함 | IE-T03/11 |
+| Host | 실제 L2 후보 소스(미구현 시 skeleton), HAL/키보드 Mock 및 ASM 주소 stand-in. 케이스마다 독립 프로세스에서 실행 | 모든 CHECK 통과, 종료 코드 0, 3초 이내; `PASS <case>` 출력 |
+| ABI | GCC 32-bit freestanding, 헤더 및 정적 assert 검사 | 컴파일 오류/경고 0, 종료 코드 0 |
+| Ring0 | BIOS 부팅 이미지, QEMU i386/32MiB, 실제 HAL·L2·ASM. 복귀 가능한 CPU 예외만 시험 dispatcher로 처리 | 20초 이내 I/O 0xF4에 0x10 기록 → QEMU 종료 코드 33 |
+| 회귀 | 기존 Bootloader/HAL/Keyboard/Console/Shell 및 계층·API 검증 | 기존 필수 CI 게이트 전부 PASS |
 
-실행 명령(프로젝트 루트):
+- Host 초기값: IF=0, PIC IMR=0xFFFF(모든 IRQ 차단), 카운터/trace=0, PIC accept=true, PIT/UART 정상. Mock CR3=0x100000, CR2=0xDEAD0000; 별도 명시한 입력만 변경한다.
+- `desc 준비`: `descriptors_is_ready()` false 확인 → `descriptors_init({0x90000},{0x3F0000})` = DESCRIPTOR_OK → ready=true. DF stack top은 시험 전용 주소이며 생산 배치가 아니다.
+- `IRQ 준비`: desc 준비 → early → devices → start (각각 INTERRUPT_OK) → Mock IF=0으로 설정(IRQ 진입 모사).
+- IF는 CPU 인터럽트 허용 비트, IMR은 PIC 마스크, EOI는 IRQ 처리 완료 통지다. `high:low`는 64비트 tick의 상·하위 32비트(16진수)이다.
+- 각 케이스의 **합격 조건은 현재 코드의 실제 검사 범위**, §5는 아직 검사하지 않는 설계 계약이다. 선행 초기화 실패는 해당 케이스 RED이나 목표 기능 자체의 결함으로 단정하지 않는다. 빌드 실패(ERROR BUILD), 실행 불가(NOT RUN), 실행 실패(RED), 미작성(DEFERRED)을 구별한다.
+
+## 2. 요구사항 및 테스트 추적
+
+기존 IE-T01~13과 상위 TC 번호를 유지한다. 아래 Host 케이스 ID는 실행 인수와 동일하며 DD 절 번호는 위 상세 설계서 기준이다.
+
+| ID | SRS / 상위 TC | 상세 설계 | 실행 시험 / 남은 검증 |
+|---|---|---|---|
+| IE-T01 | FR-07/08, TC-09/15 | §3, DD-C23 | desc-invalid, desc-layout, Ring0 |
+| IE-T02 | FR-07/08/17, TC-09/20 | §4.1~3 | ctrl-order, ctrl-gates, Ring0 |
+| IE-T03 | FR-07, TC-09 | §5, KD-03 | ABI, Ring0; 사용자 tail 등 §5 |
+| IE-T04 | FR-02, NFR-03, TC-02 | §4.4~5 | irq0, irq1, spurious7, spurious15, Ring0 IRQ0 |
+| IE-T05 | FR-07/28, TC-09/29 | §4.4~5, IE-04 | unregistered, irq2, accept-error; 추가 오류 주입 §5 |
+| IE-T06 | FR-14/15, NFR-03, TC-19 | §4.4, IE-05 | nested; 실제 중첩/깊이 §5 |
+| IE-T07 | FR-14, TC-18 | §6, IE-06 | timer, timer-fail, timer-rollover, Ring0 |
+| IE-T08 | FR-07/28, TC-09 | §7.1~3 | fault, fault-ud; 실제 PF 및 record §5 |
+| IE-T09 | FR-07, TC-09/15 | §7.4, CV-05 | DEFERRED (Paging/DF) |
+| IE-T10 | FR-28, NFR-03/07, TC-29 | §8, IE-08 | log, log-fail, panic; 재진입/출력 장애 §5 |
+| IE-T11 | FR-02/03/30, NFR-05/10, TC-02/12/30 | §2, §9 | ABI, 기존 회귀/CI |
+| IE-T12 | FR-07/08/17, TC-10/15/20 | §3~5, §7 | DEFERRED (Ring3/Scheduler/Paging) |
+| IE-T13 | FR-14/15, TC-18/19 | §4.4, §6 | DEFERRED (Scheduler/Lock) |
+
+## 3. Host 단위 테스트 명세 (20개)
+
+소스: [test_host.c](../tests/interrupt/test_host.c), [run_host.py](../tests/interrupt/run_host.py). 공통 환경은 §1을 따른다. 각 행의 모든 조건을 만족해야 해당 케이스가 합격한다.
+
+### 3.1 Descriptor Manager — IE-T01
+
+| 케이스 / 목적 | 사전조건 및 시험 절차 | 기대 결과 |
+|---|---|---|
+| `desc-invalid` — 준비 전 binding 및 주소 검증 | 초기 상태에서 `descriptors_bind_df_directory({0x100000})` 호출. 이어 스택 top (0x90001, 0x3F0000), (0x90000, 0x90000)으로 각각 init 호출 | 순서대로 DESCRIPTOR_NOT_READY, DESCRIPTOR_INVALID_ARG, DESCRIPTOR_INVALID_ARG. GDT load=0, segment load=0, TR=0 |
+| `desc-layout` — GDT/TSS 구성 및 CPU 적용 | desc 준비 수행. 저장된 GDTR을 통해 GDT/TSS 메모리 직접 읽기. PD=0x100001로 binding 후 0x120000으로 재호출. 동일 스택으로 init 재호출 | GDTR.limit=55, TR=0x28, GDT/segment load 각 1회, trace=`GST` (GDT→segment→TR). 아래 byte/field 비교 전부 일치. 비정렬 PD는 DESCRIPTOR_INVALID_ARG 및 DF.cr3=0x100000 유지; 정렬 PD는 DESCRIPTOR_OK 및 DF.cr3=0x120000. 중복 init은 DESCRIPTOR_BAD_STATE, GDT load 여전히 1회 |
+
+**desc-layout의 직접 비교 데이터:** GDT index 0~4는 다음 40B를 완전 비교한다(각 행 8B, 메모리 순서).
+
+| Index | 기대 byte (hex) |
+|---|---|
+| 0 | 00 00 00 00 00 00 00 00 |
+| 1 | FF FF 00 00 00 9A CF 00 |
+| 2 | FF FF 00 00 00 92 CF 00 |
+| 3 | FF FF 00 00 00 FA CF 00 |
+| 4 | FF FF 00 00 00 F2 CF 00 |
+| 5, 6 | limit 하위 16bit=103, byte[5]=0x89, byte[6]=0; 복원한 TSS base는 각각 nonzero이며 서로 다름 |
+
+| TSS | 검사할 offset(바이트): 기대값 |
+|---|---|
+| 일반 | 4: ESP0=0x90000; 8: SS0=0x10; 102: iomap_base=104 |
+| DF | 28: CR3=0x100000; 32: EIP≠0; 36: EFLAGS=2; 56: ESP=0x3F0000; 76: CS=8; 80: SS=16; 102: iomap_base=104 |
+
+### 3.2 Interrupt Manager 초기화 — IE-T02
+
+| 케이스 / 목적 | 사전조건 및 시험 절차 | 기대 결과 |
+|---|---|---|
+| `ctrl-order` — 준비 전 호출 거절 | 초기 상태에서 start → init_devices → init_early 호출 | 세 호출 모두 INTERRUPT_NOT_READY. IF=0, IMR=0xFFFF 유지 |
+| `ctrl-gates` — IDT 단계별 공개 | desc 준비 → init_early; 저장 IDTR로 256개 entry 검사. register_syscall({0}) → register_syscall({시험 stub 주소}); init_devices → start | 각 초기화 INTERRUPT_OK. early의 IDTR.limit=2047. vector 0~31 및 나머지 초기값은 아래 표와 일치. syscall NULL은 INTERRUPT_INVALID_ARG 및 gate 상위 4B=0 유지; 유효 주소는 INTERRUPT_OK, attr=0xEE. devices 후 IRQ gate 16개의 attr=0x8E, selector=8, IF=0, IMR=0xFFFF. start 후 IF=1, IMR=0xFFFC |
+
+| early 상태의 vector | 기대 gate 값 |
+|---|---|
+| 0~31, 8 제외 | selector=0x08, zero byte=0, attr=0x8E, offset≠0 |
+| 8 (#DF) | selector=0x30, zero byte=0, attr=0x85, offset_low=offset_high=0 |
+| 32~255 | 8B 전부 0 (syscall 등록 전 0x80 포함) |
+
+### 3.3 IRQ 라우팅 및 중첩 — IE-T04/05/06
+
+공통 사전조건: IRQ 준비, trace 초기화. `InterruptFrame{.cs=8,.vector=V}`로 dispatch 호출한다(나머지 필드 0, IF=0). 실제 IRQ 발생이 아니라 Host Mock 호출이다.
+
+| 케이스 / 목적 | 입력 및 절차 | 기대 결과 |
+|---|---|---|
+| `irq0` — timer 라우팅 | V=0x20, accept=true | tick=1, trace 정확히 `a0`, IF=0 복귀 |
+| `irq1` — keyboard 라우팅 | V=0x21, accept=true | key_count=1, EOI=1, trace에 `a+K-1` 포함, IF=0 복귀 |
+| `unregistered` — 미등록 IRQ 차단 | V=0x23, accept=true | EOI=1, IMR bit3=1, trace에 `ame` 포함, IF=0 복귀. 로그의 내용·실제 호출 및 재전달 억제는 이 검사에 포함되지 않음 |
+| `spurious7` — 허위 IRQ7 | V=0x27, Mock accept=false | key_count=0, 추가 EOI=0, trace 정확히 `a`, IF=0 복귀 |
+| `spurious15` — 허위 IRQ15 | V=0x2F, Mock accept=false | key_count=0, 추가 EOI=0, trace 정확히 `a`, IF=0 복귀. master-only EOI 동작은 HAL 시험 책임 |
+| `nested` — IRQ1 처리 중 IRQ0 | V=0x21. Mock keyboard 진입 시 IF=1 확인 후 IF=0으로 바꾸고 V=0x20 dispatch, 복귀 IF=0 확인 후 원래 IF=1 복원 | key_count=1, tick=1, EOI=2, trace에 `a+Ka0-1` 포함(EOI0→EOI1), 최종 IF=0 |
+| `irq2` — cascade 위반 | V=0x22, halt Mock 활성화 | IF=0에서 halt 정확히 1회, key_count=0, EOI=0, 정상 반환 금지 |
+| `accept-error` — PIC 승인 실패 | V=0x21, pic_accept_irq가 PIC_INVALID_ARG 반환, halt Mock 활성화 | IF=0에서 halt 정확히 1회, key_count=0, EOI=0, 정상 반환 금지 |
+
+trace 범례: `a`=PIC accept, `m`=mask, `+`=STI, `-`=CLI, `K`=keyboard, `0/1/e`=IRQ0/IRQ1/기타 EOI. HAL의 IRQ 번호/IF 조건이나 예상하지 않은 HAL 호출 위반도 CHECK 실패로 처리한다. 초기 IMR에서 IRQ3은 이미 차단되어 있으므로 `m` 호출 및 bit3 상태만 확인한다.
+
+### 3.4 Timer — IE-T07
+
+| 케이스 / 목적 | 사전조건 및 시험 절차 | 기대 결과 |
+|---|---|---|
+| `timer` — 초기값·정상 누적·중복 초기화 | 초기 get_ticks → timer_init → IF=0에서 timer_irq 100회(호출마다 get_ticks) → IF=1에서 get_ticks → IF=0으로 설정 후 timer_init 재호출 | 초기 0, init=TIMER_OK 및 PIT 요청 200Hz, IF=0. i번째 IRQ 뒤 tick=i(1~100). IF=1 읽기 뒤 tick=100/IF=1. 중복 init=TIMER_NOT_READY, tick=100 유지 |
+| `timer-fail` — PIT 실패 후 재시도 | 초기 get_ticks, PIT Mock=PIT_IO_ERROR → timer_init → PIT_OK로 변경하고 재호출 | 초기 0, 최초 TIMER_IO_ERROR, 요청 200Hz, IF=0 및 tick=0 유지. 재시도 TIMER_OK |
+| `timer-rollover` — 32비트 carry와 일관된 읽기 | timer_init 성공, 시험 seed 제공 확인. (1) 3:FFFFFFFF seed → IRQ 1회. (2) 5:FFFFFFFF seed, IF=1, reader hook에 wrap 1회 주입. (3) 6:FFFFFFFF seed, IF=1, hook에 연속 두 wrap 주입(첫 wrap 뒤 7:FFFFFFFF 재설정), fallback 호출수 초기화 | (1) 4:00000000. (2) 6:00000000, 주입 잔여 0, IF=1. (3) 8:00000000, 주입 잔여 0, IRQ-save-disable 호출 1회, IF=1 복원. 오래된 high와 새 low가 섞인 값이면 실패 |
+
+### 3.5 Emergency Log / Panic — IE-T10
+
+| 케이스 / 목적 | 사전조건 및 시험 절차 | 기대 결과 |
+|---|---|---|
+| `log` — NULL 및 길이 상한 | UART 정상, log_init → 출력 카운터 초기화. IF=1에서 log_emergency(NULL,10) → 'X' 200B 버퍼(길이 200) 전달 | LOG_OK, NULL 호출은 Serial/VGA 0회, 200B 호출은 각각 160회, VGA index 1840~1999 및 상위 byte 0x4F, 최종 IF=1 |
+| `log-fail` — UART 실패 시 VGA 유지 | UART init=SERIAL_UNAVAILABLE, write=SERIAL_TIMEOUT 주입. 이후 log와 동일 | log_init=LOG_OK, NULL 0회, UART 실패에도 VGA 160회 및 Serial 시도 160회, 동일 VGA 범위/속성, IF=1 |
+| `panic` — 긴 원인 메시지와 출력 실패 | log_init 정상 후 UART write timeout 설정, IF=1, 'R' 699자+NUL 문자열로 kernel_panic(reason,NULL) 호출 | Serial 시도 1~512회, VGA 512회 이하(쓰는 경우 지정 범위 및 속성), IF=0에서 halt 1회, CR2 읽기 0회, 정상 반환 금지 |
+
+### 3.6 Fault — IE-T08
+
+공통 사전조건: log_init 정상 후 UART write timeout 주입. IF=0에서 `fault_dispatch(&frame)` 직접 호출. 실제 CPU 예외 발생 시험이 아니다.
+
+| 케이스 / 목적 | 입력 | 기대 결과 |
+|---|---|---|
+| `fault` — #PF 주소 선행 읽기 | vector=14, error_code=2, EIP=0x12345678, CS=8, Mock CR2=0xDEAD0000 | CR2 읽기 1회, 첫 trace=`C`; Serial 시도 1~512회, VGA 512회 이하, IF=0 halt 1회, 정상 반환 금지 |
+| `fault-ud` — PF 외 CR2 미접근 | vector=6, CS=8, EIP=0x12345678, 공통 시험 fixture의 error_code=2(합성값) | CR2 읽기 0회, 동일 출력 상한 및 halt 조건. 실제 #UD의 synthetic error=0은 Ring0에서 별도 검사 |
+
+현재 fault 케이스는 CR2 호출 및 종료 경로만 검증하며 FaultRecord의 실제 저장값이나 진단 문자열 일치 여부를 검사하지 않는다.
+
+## 4. ABI 및 Ring0 통합 테스트 명세
+
+### 4.1 ABI — IE-T03/11
+
+소스: [test_abi.c](../tests/interrupt/test_abi.c), [frame.h](../src/l2_core/interrupt/frame.h). `make test-interrupt-abi` 실행.
+
+- 32-bit pointer=4B, InterruptFrame=68B, interrupt_entry_table=48×4=192B.
+- Frame 필드 offset: gs/fs/es/ds=0/4/8/12; edi/esi/ebp/esp_saved/ebx/edx/ecx/eax=16/20/24/28/32/36/40/44; vector/error_code/eip/cs/eflags=48/52/56/60/64.
+- 새 L2 헤더와 legacy interrupts.h를 동시에 포함하고, descriptors_is_ready/init/bind_df_directory, interrupts_init_early/init_devices/start/register_syscall, interrupt_dispatch, timer_init/irq/get_ticks, fault_dispatch, log_emergency의 13개 함수 포인터 타입을 헤더 계약과 비교한다.
+- 모든 static assertion 통과 및 GCC 종료 코드 0이면 PASS. 이는 C ABI 검사이며 NASM의 전체 register 복원을 단독으로 증명하지 않는다.
+
+### 4.2 Ring0 — IE-T01/02/03/07
+
+소스: [test_ring0.c](../tests/interrupt/test_ring0.c), [ring0_probe.asm](../tests/interrupt/ring0_probe.asm), [run_ring0.py](../tests/interrupt/run_ring0.py). 테스트용 kernel_main에서 아래 순서로 실행한다. 실제 CPU 상태 및 L2/HAL을 사용한다.
+
+| 실행 단계 | 입력/동작 | 합격 조건 | 실패 guest code |
+|---|---|---|---|
+| R01 | log_init; descriptors_init({0x90000},{0x3F0000}) | LOG_OK; DESCRIPTOR_OK | 0x30/0x31 |
+| R02 | 실제 SGDT, STR, CS/DS 조회 | GDTR.limit=55, TR=0x28, CS=8, DS=16; GDT byte[45]=0x8B(normal TSS busy) | 0x32/0x33 |
+| R03 | interrupts_init_early, SIDT 및 gate 조회 | INTERRUPT_OK; IDTR.limit=2047, DF gate selector 하위 byte=0x30 및 attr=0x85, syscall attr=0 | 0x34/0x35 |
+| R04 | EAX=0x12345678 설정 뒤 UD2 실행 | vector=6 경로에서 CS=8, DS/ES=0x10, error=0, EIP=ie_ud_fault, EAX=0x12345678. 시험 handler가 EIP=ie_ud_resume로 변경; IRETD 후 EAX 동일, exceptions=1 | 0x36/0x37 |
+| R05 | EAX=0x0000FFF8 설정 뒤 mov ds,ax로 실제 #GP 발생 | vector=13 경로에서 CS=8, DS/ES=0x10, error=0xFFF8, EIP=ie_gp_fault. EIP=ie_gp_resume로 변경하여 복귀; EAX=0xFFF8, exceptions=2 | 0x36/0x38 |
+| R06 | interrupts_init_devices, tick 조회, interrupts_start | 각각 INTERRUPT_OK, devices 직후 IMR=0xFFFF, 초기 tick=0 | 0x3A/0x3B/0x3C |
+| R07 | HLT 대기하며 실제 PIT IRQ0 수신. 4회 이상 수신 후 CLI | 각 IRQ0 frame error=0, CS=8; 누적 tick=실제 IRQ0 count≥4, 최종 IMR=0xFFFC | 0x39/0x3D/0x3E |
+
+모든 단계 통과 시 guest code 0x10(호스트 33). 실패 code c는 호스트 종료값 (c×2+1)로 변환된다. 20초 초과 또는 다른 종료값은 RED이며 `qemu-trace.log`에서 마지막 예외/리셋을 확인한다. #UD/#GP의 정상 복귀는 시험용 `--wrap=interrupt_dispatch`가 EIP를 변경하여 검사한다. 실제 치명 오류 처리 경로의 복귀를 의미하지 않는다.
+
+## 5. 설계 계약 중 추가 시험 필요 항목 (DEFERRED)
+
+아래는 §3~4의 현재 자동시험을 통과하더라도 증명되지 않는 항목이다. 번호는 상위 IE-T를 유지하며 실제 통합에 필요한 입력·관찰 기준을 기술한다. 새로운 실행 케이스가 이미 존재한다는 뜻이 아니다.
+
+| 추적 / 대상 | 추가 입력 및 절차 | 합격 조건 / 의존성 |
+|---|---|---|
+| IE-T01, §3 | stack top=0, 예약영역 외 주소, guard 중첩, IF=1/PG=1, 중복 binding으로 각각 호출; TSS 모든 필드와 reserved byte 검사 | 해당 INVALID_ARG/BAD_STATE, 적용 횟수 및 이전 상태 불변; DD의 TSS 초기화 표와 전부 일치. 생산 DF 배치는 Paging/linker 확정 필요 |
+| IE-T02, §4 | early/devices/start 중복 또는 순서 위반, PIT 설정 실패, syscall 중복 등록; IDT offset을 실제 entry table의 각 주소와 비교 | 정의된 실패 enum, gate/공개 상태 불변 및 실패 시 전체 마스크·IF=0; 설치된 gate 주소/selector/attr 일치 |
+| IE-T03, §5 | GPR/segment/EFLAGS에 구별되는 canary 설정 후 실제 예외/IRQ, CPL0 frame 끝을 미매핑 페이지 경계에 배치 | IRETD 후 모든 저장 대상 일치, +68/+72 접근 없음; Ring3 tail 별도 IE-T12 |
+| IE-T05, §4.4 | 실제 또는 Mock IRQ3/15 accept=true, mask/log/EOI 호출을 분리 추적. mask/EOI 실패 enum 주입 및 미지원 vector=0x30 dispatch | mask→IRQ 번호 기록→EOI 순서, EOI 정확히 1회, 추가 전달 차단; 오류면 IF=0 panic. 실제 PIC 동작은 QEMU/HAL 필요 |
+| IE-T06, §4.4 | QEMU에서 IRQ1 handler 실행 중 실제 PIT IRQ0 발생 유도, depth와 EOI 및 IF 관찰 | depth 1→2→1→0, EOI0→EOI1, IRQ0 중 재중첩 없음, 최외곽 EOI 전 switch 0회; 마지막 항목은 Scheduler 의존 |
+| IE-T07, §6 | rollover reader를 IF=0에서도 주입; timer_irq 준비 전 호출; 일반 및 fallback 반환값과 IF 확인 | 일관된 tick, IF=0 복원, 준비 전 writer는 panic; production 빌드에 시험 hook 심볼 없음 |
+| IE-T08, §7 | Paging 활성화 후 미매핑 VA 0xDEAD0000에 supervisor write 하여 #PF; 원본 frame 및 record 관찰 | CR2=0xDEAD0000, error=0x2, CPL=0, EIP=실제 fault 명령 주소, record 값 복사 및 valid, user tail 미접근, PIC 호출 0회와 진단 후 정지. #UD/#GP는 has_cr2=false/cr2=0 |
+| IE-T09, §7.4 | DF TSS/PD 및 guard 확정, 일반 kernel stack의 guard에서 예외 전달 실패를 유도; 독립 QEMU 이미지로 확인 | DF 전용 ESP/CR3/EIP로 진입, 독립 marker, 일반 frame/lock 사용 0회, IF=0 영구 정지, 재부팅 없음. Paging/비상 stack 및 DF 진입 구현 의존 |
+| IE-T10, §8 | 159/160/161B, 줄바꿈 및 1999→1840 wrap, panic 재진입, 두 출력 경로 장애 주입 | 문자 및 위치/속성 일치, 호출당 최대 160B, 일반 cursor 불변, IF 보존, panic 총 512B 이내 및 재진입 최소 marker 후 halt. VGA HAL은 void이므로 물리 오류 주입 방식 미확정 |
+| IE-T12, §3~5/7 | Ring3 사용자 ESP/SS 설정 후 int 0x80 및 사용자 #UD/#GP/#PF; 정상 프로세스 함께 실행 | 유효 syscall gate DPL3, 사용자 tail +68/+72 값 일치, 오류 프로세스만 TERMINATED, 다음 프로세스 실행, off-stack 회수; Paging/Scheduler/L4 의존 |
+| IE-T13, §4/6 | 동일 우선순위 task 두 개를 실행하고 20 tick 경계에서 lock-held/preempt_count 및 safe-point를 변경; 중첩 IRQ도 주입 | nominal 5ms tick, 20 tick RR 요청, lock-held 또는 preempt_count>0에서 switch 없음; 허용 safe-point 및 최외곽 EOI 완료 후 전환, 60 tick Aging 등은 Scheduler 시험에서 확인 |
+
+## 6. 실행 명령 및 CI
+
+프로젝트 루트에서 실행한다.
 
 ```sh
 make test-interrupt-abi
 make test-interrupt-host
-python3 tests/interrupt/run_host.py timer timer-rollover
+python3 tests/interrupt/run_host.py desc-layout nested timer-rollover
 make test-interrupt-ring0 QEMU=qemu-system-i386
-# 기존 필수 회귀
 make test
 make test-hal-host
 make test-hal-ring0 QEMU=qemu-system-i386
 ```
 
-Host는 개별 프로세스 제한 3초; Ring0는 20초 및 isa-debug-exit: 0x10→33만 PASS, 0x30~0x3E는 실패 단계, timeout은 RED. 도구 부재/빌드 실패는 실행 RED와 구별한다. CI는 Portfolio checks의 별도 Interrupt job으로 독립 실행하며, 기존 Boot/HAL/RVP4 job을 유지한다. 미구현에 따른 RED도 해당 job을 실패 처리한다. 테스트 빌드 산출물은 build/boot-target/interrupt-test에 격리한다.
+- CI: Portfolio checks의 별도 Interrupt job에서 ABI/Host/Ring0을 독립 실행하며 기존 Boot/HAL/RVP4 job 유지. RED는 실패로 처리한다.
+- 산출물: `build/boot-target/interrupt-test/` (host/ring0).
+- timer rollover hook은 TOYOS_INTERRUPT_TEST 빌드에서만 제공한다. `tests/interrupt/test_hooks.h` 참조. PF 주소를 FaultRecord에서 panic으로 전달하는 인터페이스 및 legacy IRQ1 이행은 구현 시 확정할 사항이며 역방향 Log→Fault 의존을 추가하지 않는다.
+- CI/자동시험 완료는 §5의 미작성 시험 통과를 의미하지 않는다.
 
-### 구현 시 연결해야 할 테스트 계약 및 제한
+## 7. 기존 기준 실행 기록 (2026-12-31, 로컬)
 
-- `frame.h`는 공통 68B C ABI, `entry.h`는 ASM 진입표(0~47)와 DF 진입 함수의 연결명이다. NASM offset 일치는 실제 stub 구현 후 Ring0으로 검증한다. Host에는 이 두 ASM 심볼의 주소 stand-in만 존재한다.
-- `descriptors_is_ready()`는 EARLY_READY 전제 검증에 필요한 읽기 전용 질의이다. skeleton은 false; 실제 manager가 적용 후에만 true 반환한다. INT-CTRL의 graph에 Descriptor/Log 의존성을 추가했다. legacy IRQ1/TDD는 당장 제거하지 않고 실제 이행 시 기존 경로를 통합한다.
-- 타이머 rollover/fallback은 `tests/interrupt/test_hooks.h`를 참조하여 `TOYOS_INTERRUPT_TEST`가 정의된 빌드에서만 seed 함수와 reader hook을 제공한다. 배포 빌드에서는 심볼·호출 모두 없어야 한다.
-- DF 스택 주소 0x3F0000은 QEMU 시험 전용이며 생산 linker 확정값 아님. 실제 guard/PD 배치는 Paging 통합(IE-T09)에서 확정한다.
-- 현재 VGA HAL은 void 반환이라 물리 출력 실패를 반환값으로 주입할 수 없다. UART timeout 및 VGA 호출 범위만 현재 시험 가능하다. 실제 VGA 오류 및 panic 재진입, FaultRecord 내부 값 복사/선택 tail의 guard 검증, IRQ1 실제 하드웨어 중첩, #PF 실제 Paging fault, Scheduler/Ring3 복귀는 후속 케이스로 남는다. PF 주소를 이미 보존한 FaultRecord에서 panic으로 전달하는 인터페이스는 구현 전에 방향을 확정해야 한다(역방향 Log→Fault 의존을 추가하지 않는다).
-- 현재 시험은 프로덕션 초기화와 실제 IRQ entry가 구현되기 전이므로 Host RED와 Ring0 RED를 정상 구현 성공으로 해석하지 않는다.
+명세 수정 전 기록이며 본 문서 변경 후 재실행 결과가 아니다.
 
-### 기준 실행(2026-12-31, 로컬)
-
-- ABI PASS; Host 0/20 PASS (20 RED, skeleton의 -127 / trap 및 선행 실패).
+- ABI PASS; Host 0/20 PASS(20 RED: skeleton -127/trap 및 선행 단계 실패).
 - C manifest 44 objects, 278 symbols, 중복 없음; 제안 호출 DAG 49 nodes, header layer PASS.
 - TODO-01 22 checks, Keyboard/Console/Shell, HAL Host, types/lifetime PASS.
-- Ring0 C fixture 컴파일 PASS; 현재 환경 NASM/QEMU 미설치로 실행 NOT RUN. 전체 ASM manifest/부트 이미지 회귀는 CI 실행 결과로 별도 확인한다.
+- Ring0 C fixture 컴파일 PASS; 당시 NASM/QEMU 미설치로 실행 NOT RUN. 전체 ASM manifest/부트 이미지 회귀는 CI 별도 확인.
