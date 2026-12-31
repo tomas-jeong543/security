@@ -178,6 +178,8 @@ SRS는 WHAT 및 시스템 수용 기준을, DD는 HOW 및 컴포넌트 계약을
 
 현재 코드에서 step 1은 master 값만 직접 assertion하고, step 2는 Slave (0xA1,0xFB) → Master (0x21,0xF9) 순서까지 assertion한다. step 3~5는 두 IMR 값을 모두 비교하며 step 6 이후 pic_read_mask()=0xFFFD를 확인한다. 이후 IF=0에서 IRQ8 unmask/mask를 반복하고 IF=0 유지 여부를 검사한다. 모의 port 접근 중 IF는 0이어야 하며 save/restore 횟수는 균형을 이루어야 한다. 표에서 직접 assertion하지 않은 각 중간 상태까지 확인하는 보강은 후속 작업이다.
 
+**TODO-03-2a 독립 필수 게이트:** `make test-hal-pic-mask-host`는 기존 PIC-init, PIC-mask와 T05-a 중 mask/unmask invalid 입력 3개(PIC-mask-invalid)를 실제 PIC 구현에 대해 실행한다. TODO-03-2b의 pic_accept_irq/EOI 선언 및 구현이 아직 없더라도 이 단계의 검증을 막지 않는다. 기존 전체 HAL Host 계약은 그대로 유지하며, PIC-invalid의 나머지 조건 및 PIC-IRQ는 TODO-03-2b에서 완료한다.
+
 ### 5.5 HAL-T05 — PIC 입력 검증 및 실패의 무부작용
 
 **목적:** IRQ2(cascade 전용), 범위 밖 IRQ 및 NULL output pointer로 인한 잘못된 하드웨어 접근을 방지한다.

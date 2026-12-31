@@ -20,16 +20,23 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("groups", nargs="*", choices=list(GROUPS))
     parser.add_argument("--cc", default=os.environ.get("CC", "gcc"))
+    parser.add_argument("--pic-mask-only", action="store_true", help="Run TODO-03-2a independently of IRQ acceptance/EOI")
     args = parser.parse_args()
+    if args.pic_mask_only and args.groups:
+        parser.error("--pic-mask-only cannot be combined with groups")
     build = ROOT / "build/hal-test/host"
     build.mkdir(parents=True, exist_ok=True)
     passed = failed = blocked = 0
     typed = "IrqState" in (HAL / "cpu.h").read_text()
-    for group in args.groups or GROUPS:
+    for group in (["pic"] if args.pic_mask_only else (args.groups or GROUPS)):
         source, cases = GROUPS[group]
-        output = build / group
+        if args.pic_mask_only:
+            cases = ["PIC-init", "PIC-mask", "PIC-mask-invalid"]
+        output = build / ("pic-mask-only" if args.pic_mask_only else group)
         cmd = [args.cc, "-std=c11", "-Wall", "-Wextra", "-Werror",
                "-Wno-unused-function", "-I" + str(ROOT / "src"), "-DTEST_" + group.upper()]
+        if args.pic_mask_only:
+            cmd.append("-DTEST_PIC_MASK_ONLY")
         if typed:
             cmd.append("-DTYPED_IRQ")
         cmd += [str(TEST)]

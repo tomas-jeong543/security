@@ -113,3 +113,8 @@ test-hal-atomic-ring0:
 .PHONY: test-hal-descriptor-ring0
 test-hal-descriptor-ring0:
 	python3 tests/hal/run_ring0.py --descriptor-only --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
+
+# TODO-03-2a: run PIC initialization and mask tests before spurious/EOI implementation.
+.PHONY: test-hal-pic-mask-host
+test-hal-pic-mask-host:
+	python3 tests/hal/run_host.py --pic-mask-only --cc "$(CC)"

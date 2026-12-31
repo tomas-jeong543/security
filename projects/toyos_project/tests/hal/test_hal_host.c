@@ -134,12 +134,18 @@ static void pic_mask_case(void)
     CHECK(pic_mask_irq(8) == PIC_OK && if_state == 0);
     CHECK(saves == restores);
 }
-static void pic_invalid_case(void)
+static void pic_mask_invalid_case(void)
 {
-    bool accepted = true;
     CHECK(pic_mask_irq(2) == PIC_INVALID_ARG);
     CHECK(pic_unmask_irq(16) == PIC_INVALID_ARG);
     CHECK(pic_mask_irq(255) == PIC_INVALID_ARG);
+    CHECK(nwrites == 0 && nreads == 0 && saves == 0 && restores == 0);
+}
+#ifndef TEST_PIC_MASK_ONLY
+static void pic_invalid_case(void)
+{
+    bool accepted = true;
+    pic_mask_invalid_case();
     CHECK(pic_accept_irq(7, NULL) == PIC_INVALID_ARG);
     CHECK(pic_accept_irq(2, &accepted) == PIC_INVALID_ARG && accepted);
     CHECK(pic_eoi(16) == PIC_INVALID_ARG);
@@ -169,6 +175,7 @@ static void pic_irq_case(void)
     TRACE({0xA0,0x20},{0x20,0x20});
     CHECK(if_state == 0 && saves == restores);
 }
+#endif /* TEST_PIC_MASK_ONLY */
 #elif defined(TEST_PIT)
 static void pit_valid(void)
 {
@@ -258,7 +265,12 @@ static void atomic_case(void)
 typedef struct { const char *name; void (*run)(void); } Case;
 static const Case cases[] = {
 #if defined(TEST_PIC)
-    {"PIC-init",pic_init_case},{"PIC-mask",pic_mask_case},{"PIC-invalid",pic_invalid_case},{"PIC-IRQ",pic_irq_case},
+    {"PIC-init",pic_init_case},{"PIC-mask",pic_mask_case},
+#ifdef TEST_PIC_MASK_ONLY
+    {"PIC-mask-invalid",pic_mask_invalid_case},
+#else
+    {"PIC-invalid",pic_invalid_case},{"PIC-IRQ",pic_irq_case},
+#endif
 #elif defined(TEST_PIT)
     {"PIT-valid",pit_valid},{"PIT-invalid",pit_invalid},
 #elif defined(TEST_SERIAL)

@@ -81,6 +81,9 @@ jobs:
       - name: TODO-03-1d-1 Descriptor contract (required)
         working-directory: projects/toyos_project
         run: make test-hal-descriptor-ring0 QEMU=qemu-system-i386
+      - name: TODO-03-2a PIC mask contract (required)
+        working-directory: projects/toyos_project
+        run: make test-hal-pic-mask-host
       - name: HAL host contract
         id: hal_host
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}

@@ -36,13 +36,39 @@ static PicResult update_mask(uint8_t irq, bool masked)
 {
     if (irq > 15 || irq == 2)
         return PIC_INVALID_ARG;
+
     IrqState state = cpu_irq_save_disable();
+
     uint8_t master = inb(PIC_MASTER_IMR);
     uint8_t slave = inb(PIC_SLAVE_IMR);
-    /* TODO(user): update selected bit and cascade; write slave before master. */
-    (void)master; (void)slave; (void)masked;
+
+    if (irq < 8) {
+        uint8_t master_irq_bit = 0x1 << irq;
+        if (masked) {
+            master = master | master_irq_bit;
+        } else {
+            master = master & (~master_irq_bit);
+        }
+        outb(PIC_MASTER_IMR, master);
+    } else {
+        uint8_t slave_irq_bit = 0x1 << (irq - 8);
+        if (masked) {
+            slave = slave | slave_irq_bit;
+        } else {
+            slave = slave & (~slave_irq_bit);
+        }
+        outb(PIC_SLAVE_IMR, slave);
+
+        if (slave == PIC_ALL_MASKED) {
+            master = master | PIC_CASCADE_BIT;
+        } else {
+            master = master & (~PIC_CASCADE_BIT);
+        }
+        outb(PIC_MASTER_IMR, master);
+    }
+
     cpu_irq_restore(state);
-    return PIC_NOT_IMPLEMENTED;
+    return PIC_OK;
 }
 
 PicResult pic_mask_irq(uint8_t irq) { return update_mask(irq, true); }
@@ -50,8 +76,12 @@ PicResult pic_unmask_irq(uint8_t irq) { return update_mask(irq, false); }
 
 uint16_t pic_read_mask(void)
 {
-    /* TODO(user): protected snapshot of both IMRs. */
-    __builtin_trap();
+    IrqState state = cpu_irq_save_disable();
+    uint8_t master = inb(PIC_MASTER_IMR);
+    uint8_t slave = inb(PIC_SLAVE_IMR);
+    uint16_t master_and_slave = (slave << 8) | master;
+    cpu_irq_restore(state);
+    return master_and_slave;
 }
 
 void pic_init_keyboard_only(void)
