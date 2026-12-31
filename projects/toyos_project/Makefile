@@ -144,3 +144,13 @@ test-hal-serial-host:
 .PHONY: test-hal-vga-host
 test-hal-vga-host:
 	python3 tests/hal/run_host.py vga --cc "$(CC)"
+
+
+# TODO-04 contract gates; baseline image and prior HAL targets remain unchanged.
+.PHONY: test-interrupt-abi test-interrupt-host test-interrupt-ring0
+test-interrupt-abi:
+	$(CC) -m32 -march=i386 -std=c11 -ffreestanding -Wall -Wextra -Werror -Isrc -fsyntax-only tests/interrupt/test_abi.c
+test-interrupt-host:
+	python3 tests/interrupt/run_host.py --cc "$(CC)"
+test-interrupt-ring0:
+	python3 tests/interrupt/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"

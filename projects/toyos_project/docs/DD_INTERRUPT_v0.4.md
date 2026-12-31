@@ -72,6 +72,7 @@ GDT(Global Descriptor Table)는 CPU가 코드·데이터 세그먼트와 권한,
 | API (descriptors.h) | 호출자 / 입력 전제 | 성공 결과 | 실패 |
 |---|---|---|---|
 | `DescriptorResult descriptors_init(VirtAddr initial_stack, VirtAddr df_stack)` | Kernel Main, IF=0·PG=0, 최초 1회; §3.2 주소 조건 | GDT/segment/TR 적용, DESCRIPTORS_READY | INVALID_ARG: 주소 위반; BAD_STATE: 중복/부적합 상태 |
+| `bool descriptors_is_ready(void)` | INT-CTRL, 부팅 중 | GDT/segment/TR 적용 완료 여부를 조회 | 실패 없음, 준비 전 false |
 | `DescriptorResult descriptors_bind_df_directory(PhysAddr directory)` | 부팅 조립, IF=0·PG=0, DESCRIPTORS_READY, 검증된 4KiB 정렬 PD | DF TSS.cr3 기록, binding flag 설정 | NOT_READY/INVALID_ARG/BAD_STATE; 기존 CR3 유지 |
 | `DescriptorResult descriptors_set_tss_esp0(VirtAddr stack_top)` (후속 후보) | Scheduler, IF=0, 유효한 다음 프로세스 kernel stack top | normal TSS.esp0 갱신 | 오류 시 이전 ESP0 유지; 실제 공개 계약은 Scheduler DD에서 확정 |
 
@@ -301,7 +302,7 @@ struct InterruptFrame {
 3. 이때 ESP가 frame 시작 주소다. 저장된 일반 레지스터를 사용해 frame 주소를 보존하고 C ABI에 맞춰 호출용 스택 정렬. cdecl 인자 1개로 frame 주소를 push해 `interrupt_dispatch(frame)` 호출. 예: GPR 저장 뒤 EBX에 frame ESP를 보존 → AND ESP, -16 → SUB ESP, 12 → PUSH EBX → CALL interrupt_dispatch → MOV ESP, EBX. cdecl에서 EBX는 callee-saved이며 호출 직전 ESP는 16바이트 정렬이다.
 4. 복귀: IF=0 상태에서 GS, FS, ES, DS를 역순으로 pop/복원 → POPAD → add esp, 8 (vector/error 제거) → IRETD. CPL 변경에 따른 추가 SS/ESP는 CPU가 복원한다.
 
-CPU error code가 있는 기본 예외: 8,10,11,12,13,14,17(8은 일반 stub을 사용하지 않음). 나머지 및 IRQ/syscall에는 synthetic zero. 선택 CPU 기능(#CP 21, #VC 29, #SX 30)은 현재 baseline 미사용; 기능 활성화 시 stub 분류를 먼저 수정한다. 실제 error code가 생기는 #GP 같은 테스트는 INT 명령으로 흉내 내지 않는다. C 호출 중 frame 포인터는 빌린 값이며 반환 후 저장 금지. FPU/SIMD는 현재 제외, 커널 빌드에서도 사용 금지.
+CPU error code가 있는 기본 예외: 8,10,11,12,13,14,17(8은 일반 stub을 사용하지 않음). 나머지 및 IRQ/syscall에는 synthetic zero. 선택 CPU 기능(#CP 21, #VC 29, #SX 30)은 현재 baseline 미사용; 기능 활성화 시 stub 분류를 먼저 수정한다. 실제 error code가 생기는 #GP 같은 테스트는 INT 명령으로 흉내 내지 않는다. C/NASM 연결 계약은 `entry.h`의 `interrupt_entry_table[48]`(vector 0~47, #DF 미사용)과 `interrupt_double_fault_entry`(DF TSS EIP)를 사용한다. C 호출 중 frame 포인터는 빌린 값이며 반환 후 저장 금지. FPU/SIMD는 현재 제외, 커널 빌드에서도 사용 금지.
 
 동작 예시: IRQ1 → CPU EFLAGS/CS/EIP 저장 → stub이 0,0x21 저장 → GPR/segment 저장 → C에서 vector=0x21 확인 → EOI 후 IRETD. 현재 적용 범위에서는 동일 frame으로만 돌아간다. 후속 전환 ABI는 Scheduler DD에서 확정한다.
 
@@ -474,3 +475,4 @@ VGA/Serial 출력은 별도 제한을 가지며 실패 시 재시도 무한 루�
 | CPU 오류 대응 | [SVG](uml/v0.4/interrupt_fault.svg) | [PUML](uml/v0.4/interrupt_fault.puml) |
 
 SVG와 PUML은 동일 설계를 표현한다. SVG는 Graphviz 및 [sequence renderer](uml/v0.4/render_interrupt_diagrams.py)로 생성한 별도 시각화이다. C 구조체와 함수 관계는 개념적 소유권/호출 관계이며 실제 ABI는 §5.2가 기준이다.
+

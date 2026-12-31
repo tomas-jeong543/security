@@ -2,6 +2,7 @@
 #define TOYOS_SRC_L2_CORE_INTERRUPT_DESCRIPTORS_H
 
 #include <stdint.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include "l2_core/core_types.h"
 
@@ -17,7 +18,10 @@ typedef enum {
 
 /* Boot, IF off, PG=0; install kernel/user segments and normal/DF TSS, emergency stack; bind final directory before PG. */
 DescriptorResult descriptors_init(VirtAddr initial_stack, VirtAddr df_stack);
+/* Read-only readiness query; false until GDT/segments/TR are installed. */
+bool descriptors_is_ready(void);
 /* Boot before paging; install verified kernel directory in emergency TSS. */
 DescriptorResult descriptors_bind_df_directory(PhysAddr directory);
 
 #endif
+

@@ -303,6 +303,7 @@ Own runtime GDT/TSS/DF TSS descriptor contents; HAL loads them; boot GDT lifetim
 | 시그니처 | 계약 |
 |---|---|
 | `DescriptorResult descriptors_init(VirtAddr initial_stack, VirtAddr df_stack)` | Boot, IF off, PG=0; install kernel/user segments and normal/DF TSS, emergency stack; bind final directory before PG. |
+| `bool descriptors_is_ready(void)` | Read-only boot readiness; false until GDT, segments and TR are installed. |
 | `DescriptorResult descriptors_bind_df_directory(PhysAddr directory)` | Boot before paging; install verified kernel directory in emergency TSS. |
 
 ## src/l2_core/interrupt/fault.h
@@ -689,3 +690,4 @@ Ring3 shell parser/executor; retain separate kernel debug shell.
 | `UserShellResult user_shell_init(void)` | Initialize local input/history-free state after startup. |
 | `UserShellResult user_shell_execute(const char *line, uint32_t length, int32_t *exit_status)` | Parse entire bounded input: quotes/options/semicolon/foreground/background/&&/||; max sixteen argv. |
 | `_Noreturn void user_shell_run(void)` | Read foreground console, execute commands, reap background exit records via syscalls. |
+

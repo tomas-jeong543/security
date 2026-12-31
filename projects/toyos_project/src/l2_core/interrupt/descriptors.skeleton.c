@@ -19,3 +19,9 @@ DescriptorResult descriptors_bind_df_directory(PhysAddr directory)
     return DESCRIPTOR_NOT_IMPLEMENTED;
 }
 
+
+
+bool descriptors_is_ready(void)
+{
+    return false; /* Fail closed until the real manager publishes ready. */
+}

@@ -64,7 +64,8 @@
     "src/l2_core/interrupt/fault.h",
     "src/l2_core/process/scheduler.h",
     "src/l2_core/keyboard.h",
-    "src/l2_core/console/console_io.h"
+    "src/l2_core/interrupt/descriptors.h",
+    "src/l2_core/console/log.h"
   ],
   "src/l2_core/interrupt/descriptors.h": [
     "src/l1_hal/cpu.h"

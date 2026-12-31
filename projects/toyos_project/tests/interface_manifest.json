@@ -306,6 +306,7 @@
     "source": "src/l2_core/interrupt/descriptors.skeleton.c",
     "functions": [
       "descriptors_init",
+      "descriptors_is_ready",
       "descriptors_bind_df_directory"
     ],
     "result": "DescriptorResult"
@@ -646,3 +647,4 @@
     "result": "UserShellResult"
   }
 ]
+
