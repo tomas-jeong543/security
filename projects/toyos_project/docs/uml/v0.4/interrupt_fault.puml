@@ -1,0 +1,40 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #475569
+skinparam BackgroundColor #FFFFFF
+title TODO-04 — Exception / Double Fault 대응
+start
+:CPU 예외 발생;
+if (vector 8 #DF?) then (예)
+ :Task Gate → DF TSS\n비상 stack / kernel CR3;
+ :독립 emergency marker 출력\n일반 frame 가정 금지;
+ :IF=0, halt forever;
+ stop
+else (일반 예외)
+ :ISR Frame 저장;
+ if (#PF 14?) then (예)
+  :CR2 즉시 snapshot;
+ else (아니오)
+  :CR2 invalid로 표시;
+ endif
+ :최근 FaultRecord 값 복사\nerror / EIP / CPL / registers;
+ if (사용자 발생 예외 + CPL3?) then (예)
+  if (Scheduler/종료 경로 준비?) then (예)
+   :현재 process TERMINATED\nfault 기록 보존;
+   :off-stack 전환;
+   :정상 문맥에서 L3 Reaper 회수;
+   stop
+  else (아니오)
+   :fail-stop;
+  endif
+ else (커널 또는 시스템 예외)
+  :fail-stop;
+ endif
+ :Panic 전용 VGA/Serial 최소 출력\nbounded / no heap / no lock;
+ :IF=0, halt forever;
+ stop
+endif
+@enduml

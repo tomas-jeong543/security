@@ -1,0 +1,56 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #475569
+skinparam BackgroundColor #FFFFFF
+title TODO-04 — 책임과 계층 의존성
+top to bottom direction
+package "L3 · Service" #EEF2FF {
+ [Kernel Main\n부팅 조립] as K
+}
+package "L2 · Interrupt / Exception Core" #F0F9FF {
+ [Descriptor Manager\nGDT / normal·DF TSS] as D
+ [ISR Stub\nFrame 저장·복원] as S
+ [Interrupt Manager\nIDT / IRQ routing] as I
+ [Timer\nTick] as T
+ [Keyboard\n입력 큐] as B
+ [Fault\n예외 분류] as F
+ [Emergency Log / Panic\n독립 최소 진단] as P
+ [Scheduler\n후속 연동] as SC
+}
+package "L1 · HAL (TODO-03)" #ECFDF5 {
+ [CPU\nLGDT/LIDT/LTR/IF/CR2] as C
+ [PIC\nMask / Accept / EOI] as PIC
+ [PIT\n200Hz 설정] as PIT
+ [Port I/O\nIN / OUT] as IO
+ [VGA / UART\n하드웨어 출력] as O
+}
+actor "CPU/PIC\n하드웨어 사건" as HW
+K --> D : 부팅 설정
+K --> I : 초기화
+HW ..> S : 일반 gate 진입
+HW ..> F : DF task gate / 새 stack
+S --> I : borrowed frame
+I --> T : IRQ0
+I --> B : IRQ1
+I --> F : Exception
+I --> SC : 최외곽 IRQ return
+T --> SC : tick 통지
+F --> SC : user fault 종료
+F --> P : kernel fault
+D --> C
+I --> C
+I --> PIC
+T --> PIT
+B --> IO : scan code read
+F --> C : CR2
+P --> C : halt
+P --> O
+legend bottom
+실선: 허용된 공개 API 호출/부팅 설정
+점선: CPU 하드웨어 진입 (역방향 API 아님)
+Scheduler의 연결은 후속 구현 대상
+endlegend
+@enduml

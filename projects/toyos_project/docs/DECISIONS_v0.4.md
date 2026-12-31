@@ -171,3 +171,8 @@ SD-28~39는 사용자가 추천안 일괄 채택. 200Hz/300ms/64MiB는 원 선�
 ### HAL 구현 이행 전략 (2026-12-29)
 
 - B안 확정: 기존 로직 재사용 및 선택적 리팩토링. 승인된 SRS/DD와 일치하는 기존 구현은 보존하고, 충돌하는 타입·ABI·소유권·하드웨어 제어 경로만 이행한다. Port I/O/VGA/atomic의 기존 기능 유지, CPU/PIC 선택적 변경, PIT/Serial 신규 구현. 상세 재사용 범위 및 TODO-03 하위 작업은 [HAL DD §9.1.1](DD_HAL_v0.4.md)에 기록한다. 기존 승인된 HAL-DD 및 M01~M08 결정은 변경하지 않는다.
+
+
+## Interrupt / Exception 상세 설계 (2026-12-31)
+
+[Interrupt DD](DD_INTERRUPT_v0.4.md)에서 IE-01~08 확정: 1.B 공통 Frame+user tail; 2.A/B 절충 단계적 gate 등록(예외 안전 gate, PIC catch gate, IRQ0/1만 실제 연결, syscall 후속); 3.B 고정 handler table; 4.B 미등록 실제 IRQ mask/log/EOI; 5.B 제한 중첩; 6.B 64-bit tick high-low-high; 7.B 전체 유효 레지스터 진단/최근 fault 1개; 8.B 독립 Panic 최소 출력. IRQ1 내 IRQ0만 허용하고 EOI 완료 및 depth=0 전 Scheduler 전환 금지. 세부 구현 기본값·시험 목표는 해당 DD에 기록. 기존 KD/SD/CV/HAL 결정 불변, 구현·시험 미실행.

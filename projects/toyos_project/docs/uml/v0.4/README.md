@@ -38,3 +38,18 @@ python3 render_boot_diagrams.py
 The boot generator writes six standalone SVGs (05, 13–17) without third-party Python dependencies. The integrated and sequence generators delegate their boot views to it; other diagrams are unchanged. Use the original SVGs to zoom into component-level labels.
 
 The conceptual class diagrams denote C structs and function/interface responsibilities, not C++ classes or concrete ABI layout. Data/composition relationships are conceptual; AD states exact ownership/lock rules. Some sequences combine alternative paths (e.g. read/write; message/SHM) and show the ordering contract, not implementation code.
+
+
+## Interrupt / Exception (TODO-04)
+
+[상세 설계](../../DD_INTERRUPT_v0.4.md). 아래는 PlantUML 원본; GitHub 표시용 핵심 구조/dispatcher flow는 DD 본문 Mermaid 참조. C 모듈·구조체 책임/ABI 개념도이며 C++ 상속이 아니다.
+
+| Diagram | Source |
+|---|---|
+| 컴포넌트·계층 의존성 | [PUML](interrupt_components.puml) |
+| Frame·자료구조 소유권 | [PUML](interrupt_frame.puml) |
+| 부팅 초기화 Activity | [PUML](interrupt_init.puml) |
+| 제한적 중첩 IRQ Sequence | [PUML](interrupt_irq_sequence.puml) |
+| Exception / DF Activity | [PUML](interrupt_fault.puml) |
+
+PlantUML 설치 환경에서 `plantuml -tsvg interrupt_*.puml`로 확대 가능한 SVG 렌더링. 현 커밋은 PUML 소스만 제공한다.

@@ -1,0 +1,54 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #475569
+skinparam BackgroundColor #FFFFFF
+title TODO-04 — 키보드 IRQ1 처리 중 Timer IRQ0 제한적 중첩
+participant "CPU/ISR" as C
+participant "Dispatcher" as I
+participant "PIC HAL" as P
+participant "Keyboard" as K
+participant "Timer" as T
+participant "Scheduler\n(후속)" as S
+C -> I : IRQ1 frame, IF=0
+activate I
+I -> I : depth=1
+I -> P : accept(1)
+P --> I : true
+I -> I : 안전 window 열기 (STI)
+I -> K : keyboard_handler()
+activate K
+note over K,P
+IRQ1 in-service 유지 / EOI 전
+PIC 고정 우선순위: IRQ0만 선점 가능
+end note
+C -> I : IRQ0 nested frame, IF=0
+activate I
+I -> I : depth=2
+I -> P : accept(0)
+P --> I : true
+I -> T : tick 증가
+T -> S : need_resched 통지 (준비 후)
+T --> I
+I -> P : EOI(0)
+I -> I : depth=1; switch 금지
+I --> C : nested IRETD
+deactivate I
+K --> I : handler 완료
+deactivate K
+I -> I : CLI (window 닫기)
+I -> P : EOI(1)
+I -> I : depth=0
+opt Scheduler 준비 및 safe 조건
+ I -> S : scheduler_irq_return(frame)
+ S --> I : 복귀/후속 context switch
+end
+I --> C : IRETD
+deactivate I
+note over I,P
+Spurious: HAL 검사 이후 추가 EOI 금지
+미등록 실제 IRQ: mask → log → EOI
+end note
+@enduml

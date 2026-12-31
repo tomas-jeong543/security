@@ -1,0 +1,50 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #475569
+skinparam BackgroundColor #FFFFFF
+title TODO-04 — 단계적 부팅 초기화
+start
+:Stage2/Kernel Entry 완료\nIF=0, PG=0;
+:정적 GDT/TSS 구성 및 적용\nLGDT → segment reload → LTR;
+if (Descriptor 준비 성공?) then (예)
+ :IDT 초기화: 예외 0~31\n#DF는 task gate, LIDT;
+else (아니오)
+ :최소 진단 후 halt;
+ stop
+endif
+if (early IDT 성공?) then (예)
+ :EARLY_READY;
+else (아니오)
+ :Panic / halt;
+ stop
+endif
+if (Paging 연동 단계?) then (후속)
+ :검증된 kernel PD bind\n공용 mapping/DF stack 검증;
+ if (필수 매핑 준비?) then (예)
+  :PG/WP 활성화;
+ else (아니오)
+  :Panic / halt;
+  stop
+ endif
+else (독립 TODO-04)
+ :PG=0 유지;
+endif
+:PIC 리맵 및 all masked\nIRQ stub 등록, PIT 설정, tick 초기화;
+if (device 및 handler 준비?) then (예)
+ :IRQ0/1만 unmask\n마지막 IF enable;
+ :STARTED (kernel);
+else (아니오)
+ :마스크 유지, Panic / halt;
+ stop
+endif
+if (후속 L4/Scheduler 준비?) then (예)
+ :IF=0에서 0x80 DPL3 gate 등록\nESP0·user frame/stack 검증;
+ :Ring3 진입 가능;
+else (아니오)
+ :기존 Kernel Shell;
+endif
+stop
+@enduml

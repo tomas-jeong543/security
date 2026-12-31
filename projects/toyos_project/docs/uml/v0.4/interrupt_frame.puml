@@ -1,0 +1,79 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK KR"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #475569
+skinparam BackgroundColor #FFFFFF
+title TODO-04 — 자료구조 / 소유권 및 Frame ABI
+hide empty members
+class "Descriptor Manager" as D {
+ +descriptors_init()
+ +descriptors_bind_df_directory()
+}
+class "Runtime GDT" as G {
+ 7 x descriptor (8B)
+}
+class "Normal TSS" as T {
+ 104B
+ SS0 : ESP0
+ I/O map offset
+}
+class "DF TSS" as DF {
+ 104B
+ CR3 / EIP / ESP
+ 전용 비상 stack
+}
+class "Interrupt Manager" as I {
+ +interrupt_dispatch(frame)
+ irq_depth
+}
+class "IDT" as ID {
+ 256 x gate (8B)
+ IDTR (6B)
+}
+class "InterruptFrame (C/NASM ABI)" as FR {
+ +0..12: GS FS ES DS
+ +16..44: PUSHAD registers
+ +48: vector
+ +52: error code
+ +56: EIP
+ +60: CS
+ +64: EFLAGS
+}
+class "User return tail" as U {
+ +68: user ESP
+ +72: user SS
+}
+class "FaultRecord (값 복사)" as F {
+ vector/error/CPL
+ registers/CR2/valid flags
+}
+class "TimerCounter" as C {
+ high: u32
+ low: u32
+}
+D *-- G : 정적 소유
+D *-- T
+D *-- DF
+I *-- ID : 정적 소유
+I ..> FR : 호출 동안 borrowed
+FR o-- "0..1" U : CPL3→0만 인접
+FR ..> F : 값 복사, 포인터 미보관
+ID ..> G : selector 참조
+ID ..> DF : vector8 task gate
+note right of FR
+공통 68B
+user tail 포함 76B
+esp_saved ≠ user ESP
+end note
+note right of C
+IRQ0 단일 writer
+high-low-high snapshot
+end note
+legend bottom
+실선 다이아몬드: 정적 소유/선택적 인접 데이터
+점선: 참조 또는 데이터 복사
+C 구조의 개념도이며 C++ 클래스 상속 아님
+endlegend
+@enduml
