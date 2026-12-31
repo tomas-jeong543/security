@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include "common/values.h"
 
-/* v0.4 interface candidate (not a runtime implementation). Program PIT channel 0; IRQ handler and tick accounting remain L2.
+/* v0.4 runtime PIT configuration. Program PIT channel 0; IRQ handler and tick accounting remain L2.
  * Allowed clients/dependencies: see docs/INTERFACES_v0.4.md. */
 typedef enum {
     PIT_OK = 0,
@@ -14,7 +14,8 @@ typedef enum {
     PIT_NOT_IMPLEMENTED = -127
 } PitResult;
 
-/* Boot, IF off; 200Hz requested by timer; reject unsupported divisor. */
+/* Boot, IF off, IRQ0 masked; 200Hz requested by timer; reject unsupported divisor. */
 PitResult pit_configure(FrequencyHz hz);
 
 #endif
+

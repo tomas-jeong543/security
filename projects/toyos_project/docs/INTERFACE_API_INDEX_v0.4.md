@@ -68,7 +68,7 @@ Word I/O for ATA PIO; existing inb/outb remain in port_io.h.
 | `void pic_unmask_irq(uint8_t irq)` | Caller verifies line and cascade readiness; IF state unchanged. |
 | `uint16_t pic_read_mask(void)` | Return mask snapshot, caller protects related updates. |
 
-## src/l1_hal/pit.h
+## src/l1_hal/pit.h — TODO-03-3a 구현
 
 Program PIT channel 0; IRQ handler and tick accounting remain L2.
 

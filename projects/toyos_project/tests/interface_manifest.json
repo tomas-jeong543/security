@@ -36,7 +36,7 @@
   },
   {
     "header": "src/l1_hal/pit.h",
-    "source": "src/l1_hal/pit.skeleton.c",
+    "source": "src/l1_hal/pit.c",
     "functions": [
       "pit_configure"
     ],

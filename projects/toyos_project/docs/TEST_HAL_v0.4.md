@@ -31,7 +31,7 @@ flowchart TD
 
 Host 대역은 port 주소와 값, 읽기·쓰기 횟수, PIC ISR 선택, UART THRE 응답 시점 및 IF save/restore 횟수를 기록한다. PIC의 정상/가짜 IRQ는 ISR 값을 제어하여 재현하고 UART의 최종 검사 성공 및 timeout은 LSR의 준비 시점을 조정하여 재현한다. 각 case는 별도 프로세스로 실행되므로 UART의 정적 초기화 상태가 다른 case로 누출되지 않는다.
 
-기존 PIT/Serial의 fail-closed skeleton은 실제 구현이 존재하지 않을 때만 시험 대상으로 링크된다. 실제 소스가 생성되면 자동으로 실제 소스를 선택한다. PIC/CPU 목표 헤더가 없거나 함수 타입이 불일치하는 경우는 RED_BUILD이다. 실제 함수 동작을 실행하지 않은 컴파일 오류는 동작 검증 성공으로 간주하지 않는다.
+PIT/Serial의 fail-closed skeleton은 실제 구현이 존재하지 않을 때만 시험 대상으로 링크된다. TODO-03-3a부터 PIT는 실제 pit.c를 사용한다. 실제 소스가 생성되면 자동으로 실제 소스를 선택한다. PIC/CPU 목표 헤더가 없거나 함수 타입이 불일치하는 경우는 RED_BUILD이다. 실제 함수 동작을 실행하지 않은 컴파일 오류는 동작 검증 성공으로 간주하지 않는다.
 
 ## 3. 실행 방법
 
@@ -230,6 +230,8 @@ SRS는 WHAT 및 시스템 수용 기준을, DD는 HOW 및 컴포넌트 계약을
 | T07-g / PIT-invalid | UINT32_MAX | divisor=0; PIT_INVALID_ARG | 없음 |
 
 0x34는 channel 0, low/high, mode 2, binary 설정이다. 잘못된 입력 모두 nreads=nwrites=0 및 IF=0을 유지해야 한다. 유효 입력은 위 trace와 순서가 일치해야 한다. divisor=65536의 0 encoding은 DD의 하드웨어 표현 계약이지만 정수 Hz 입력에서 이 값은 생성되지 않으므로 현재 API fixture에서는 별도 입력으로 도달하지 않는다. 주기적으로 발생하는 실제 IRQ0 및 tick 계수는 T10에서 검증한다.
+
+**TODO-03-3a 필수 게이트:** `make test-hal-pit-host`는 기존 HAL-T07의 PIT-valid(2개 입력) 및 PIT-invalid(5개 입력)를 실제 `pit.c`에 대해 실행한다. 로컬 최초 구현 검증은 PASS=2, RED=0, RED_BUILD=0이며 32-bit freestanding C 컴파일도 통과했다. 실제 주기 IRQ0 및 tick 검증은 T10/T11에서 수행한다.
 
 ### 5.8 HAL-T08 — UART 초기화, 전송과 제한된 polling
 

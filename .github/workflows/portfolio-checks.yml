@@ -87,6 +87,9 @@ jobs:
       - name: TODO-03-2b PIC IRQ and dispatch contract (required)
         working-directory: projects/toyos_project
         run: make test-hal-pic-host
+      - name: TODO-03-3a PIT frequency contract (required)
+        working-directory: projects/toyos_project
+        run: make test-hal-pit-host
       - name: HAL host contract
         id: hal_host
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}

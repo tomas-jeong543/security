@@ -126,3 +126,8 @@ test-hal-pic-host:
 	@mkdir -p build/hal-test/host
 	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc tests/hal/test_pic_dispatch.c src/l2_core/irq_dispatch.c -o build/hal-test/host/pic-dispatch
 	./build/hal-test/host/pic-dispatch
+
+# TODO-03-3a: original HAL-T07 PIT frequency/divisor contract.
+.PHONY: test-hal-pit-host
+test-hal-pit-host:
+	python3 tests/hal/run_host.py pit --cc "$(CC)"
