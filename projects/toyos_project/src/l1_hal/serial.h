@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-/* v0.4 interface candidate (not a runtime implementation). Bounded emergency serial I/O; no heap/lock.
+/* v0.4 runtime UART implementation. Bounded emergency serial I/O; no heap/lock.
  * Allowed clients/dependencies: see docs/INTERFACES_v0.4.md. */
 typedef enum {
     SERIAL_OK = 0,
@@ -14,7 +14,7 @@ typedef enum {
     SERIAL_NOT_IMPLEMENTED = -127
 } SerialResult;
 
-/* Boot, configure hardware; unavailable device returns an error. */
+/* Boot only, IF off; configure COM1; unavailable device returns an error. */
 SerialResult serial_init(void);
 /* Bounded polling only; IRQ/panic safe, no waiting on locks. */
 SerialResult serial_try_write(uint8_t byte);

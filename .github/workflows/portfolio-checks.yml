@@ -90,6 +90,9 @@ jobs:
       - name: TODO-03-3a PIT frequency contract (required)
         working-directory: projects/toyos_project
         run: make test-hal-pit-host
+      - name: TODO-03-4a UART contract (required)
+        working-directory: projects/toyos_project
+        run: make test-hal-serial-host
       - name: HAL host contract
         id: hal_host
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}

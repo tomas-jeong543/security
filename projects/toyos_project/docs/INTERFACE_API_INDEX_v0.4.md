@@ -78,15 +78,15 @@ Program PIT channel 0; IRQ handler and tick accounting remain L2.
 |---|---|
 | `PitResult pit_configure(FrequencyHz hz)` | Boot, IF off; 200Hz requested by timer; reject unsupported divisor. |
 
-## src/l1_hal/serial.h
+## src/l1_hal/serial.h — TODO-03-4a 구현
 
 Bounded emergency serial I/O; no heap/lock.
 
-의도된 의존: port_io
+의도된 의존: port_io, cpu
 
 | 시그니처 | 계약 |
 |---|---|
-| `SerialResult serial_init(void)` | Boot, configure hardware; unavailable device returns an error. |
+| `SerialResult serial_init(void)` | Boot only, IF off; configure COM1; unavailable device returns an error. |
 | `SerialResult serial_try_write(uint8_t byte)` | Bounded polling only; IRQ/panic safe, no waiting on locks. |
 
 ## src/l1_hal/ata.h

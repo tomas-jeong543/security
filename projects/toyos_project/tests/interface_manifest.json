@@ -44,7 +44,7 @@
   },
   {
     "header": "src/l1_hal/serial.h",
-    "source": "src/l1_hal/serial.skeleton.c",
+    "source": "src/l1_hal/serial.c",
     "functions": [
       "serial_init",
       "serial_try_write"

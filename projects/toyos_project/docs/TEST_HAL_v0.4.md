@@ -31,7 +31,7 @@ flowchart TD
 
 Host 대역은 port 주소와 값, 읽기·쓰기 횟수, PIC ISR 선택, UART THRE 응답 시점 및 IF save/restore 횟수를 기록한다. PIC의 정상/가짜 IRQ는 ISR 값을 제어하여 재현하고 UART의 최종 검사 성공 및 timeout은 LSR의 준비 시점을 조정하여 재현한다. 각 case는 별도 프로세스로 실행되므로 UART의 정적 초기화 상태가 다른 case로 누출되지 않는다.
 
-PIT/Serial의 fail-closed skeleton은 실제 구현이 존재하지 않을 때만 시험 대상으로 링크된다. TODO-03-3a부터 PIT는 실제 pit.c를 사용한다. 실제 소스가 생성되면 자동으로 실제 소스를 선택한다. PIC/CPU 목표 헤더가 없거나 함수 타입이 불일치하는 경우는 RED_BUILD이다. 실제 함수 동작을 실행하지 않은 컴파일 오류는 동작 검증 성공으로 간주하지 않는다.
+PIT/Serial은 각각 TODO-03-3a 및 TODO-03-4a부터 실제 pit.c 및 serial.c를 사용한다. 실제 소스가 생성되면 자동으로 실제 소스를 선택한다. PIC/CPU 목표 헤더가 없거나 함수 타입이 불일치하는 경우는 RED_BUILD이다. 실제 함수 동작을 실행하지 않은 컴파일 오류는 동작 검증 성공으로 간주하지 않는다.
 
 ## 3. 실행 방법
 
@@ -263,6 +263,8 @@ SRS는 WHAT 및 시스템 수용 기준을, DD는 HOW 및 컴포넌트 계약을
 | 11 | 0x3FC | 0x03 | MCR: DTR/RTS |
 
 T08-d~f에서 모의 LSR 읽기와 THR 쓰기 시 IF=0이 아닌 경우 즉시 실패한다. 검사 100000회는 시간 단위가 아니며 실제 전송 완료나 외부 장치 수신을 보장하는 검사가 아니다. Host runner의 case별 5초 timeout은 무한 루프에 대한 별도 외부 감시이다.
+
+**TODO-03-4a 필수 게이트:** `make test-hal-serial-host`는 기존 HAL-T08의 5개 Host 실행 case(T08-a~f)를 실제 `serial.c`에 대해 실행한다. 최초 로컬 검증에서 UART PASS=5, RED=0, RED_BUILD=0; 전체 HAL Host PASS=13, RED=0, RED_BUILD=0; 32-bit freestanding C 컴파일 통과. 실제 UART 송신/Logger 통합은 후속 TC-29 검증 범위로 유지한다.
 
 ### 5.9 HAL-T09 — VGA MMIO 및 cursor
 

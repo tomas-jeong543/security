@@ -131,3 +131,8 @@ test-hal-pic-host:
 .PHONY: test-hal-pit-host
 test-hal-pit-host:
 	python3 tests/hal/run_host.py pit --cc "$(CC)"
+
+# TODO-03-4a: original HAL-T08 UART bounded polling contract.
+.PHONY: test-hal-serial-host
+test-hal-serial-host:
+	python3 tests/hal/run_host.py serial --cc "$(CC)"
