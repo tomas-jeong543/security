@@ -4,9 +4,17 @@
 void irq_dispatch(unsigned vector)
 {
     switch (vector) {
-    case 0x21:
+    case 0x21: {
+        bool accepted = false;
+
+        if (pic_accept_irq(1, &accepted) != PIC_OK)
+            return;
+        if (!accepted)
+            return;
+
         keyboard_handler();
-        pic_eoi(1);
+        (void)pic_eoi(1);
         break;
+    }
     }
 }

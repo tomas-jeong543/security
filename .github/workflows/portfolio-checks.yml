@@ -84,6 +84,9 @@ jobs:
       - name: TODO-03-2a PIC mask contract (required)
         working-directory: projects/toyos_project
         run: make test-hal-pic-mask-host
+      - name: TODO-03-2b PIC IRQ and dispatch contract (required)
+        working-directory: projects/toyos_project
+        run: make test-hal-pic-host
       - name: HAL host contract
         id: hal_host
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}

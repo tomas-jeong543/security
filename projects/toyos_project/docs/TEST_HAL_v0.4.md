@@ -213,6 +213,8 @@ SRS는 WHAT 및 시스템 수용 기준을, DD는 HOW 및 컴포넌트 계약을
 
 각 trace는 개수·포트·값·순서를 모두 비교한다. 최종 IF=0 및 save/restore 균형을 확인한다. Spurious의 handler 미호출은 L2의 책임이며 이 Host case는 handler 호출을 실제 관찰하지 않는다. 실제 dispatch와 EOI 후 안전 지점은 T11에서 검증한다.
 
+**TODO-03-2b 필수 게이트:** `make test-hal-pic-host`에서 기존 PIC-init, PIC-mask, PIC-invalid, PIC-IRQ를 모두 실제 PIC 코드로 실행한다. 추가 Legacy IRQ1 dispatch Host fixture는 PIC API를 test double로 대체하여 정상 수락 시 검사→handler→EOI 순서, 수락 거부 또는 오류 시 handler/EOI 생략, 기타 vector 무시를 확인한다. 실제 IRQ7/15 하드웨어 전달 및 전체 Interrupt Manager 통합 검증은 후속 단계이다.
+
 ### 5.7 HAL-T07 — PIT frequency/divisor 설정
 
 **목적:** divisor 산술·경계 입력 처리 및 low/high byte 기록 순서 오류를 검출한다. IF=0, port 접근 기록 초기화 상태에서 실행한다.

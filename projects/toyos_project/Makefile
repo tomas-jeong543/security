@@ -118,3 +118,11 @@ test-hal-descriptor-ring0:
 .PHONY: test-hal-pic-mask-host
 test-hal-pic-mask-host:
 	python3 tests/hal/run_host.py --pic-mask-only --cc "$(CC)"
+
+# TODO-03-2b: required complete PIC host contract and legacy IRQ1 dispatch.
+.PHONY: test-hal-pic-host
+test-hal-pic-host:
+	python3 tests/hal/run_host.py pic --cc "$(CC)"
+	@mkdir -p build/hal-test/host
+	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc tests/hal/test_pic_dispatch.c src/l2_core/irq_dispatch.c -o build/hal-test/host/pic-dispatch
+	./build/hal-test/host/pic-dispatch

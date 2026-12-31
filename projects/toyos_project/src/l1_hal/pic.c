@@ -2,6 +2,7 @@
 #include "port_io.h"
 #include "cpu.h"
 #include <stdbool.h>
+#include <stddef.h>
 
 enum {
     PIC_MASTER_CMD = 0x20, PIC_MASTER_IMR = 0x21,
@@ -87,13 +88,57 @@ uint16_t pic_read_mask(void)
 void pic_init_keyboard_only(void)
 {
     pic_init_masked();
-    /* Temporary legacy path until mask implementation and TODO-03-2b. */
-    outb(PIC_MASTER_IMR, 0xFD);
+    (void)pic_unmask_irq(1);
 }
 
-void pic_eoi(unsigned irq)
+PicResult pic_accept_irq(uint8_t irq, bool *accepted)
 {
-    if (irq >= 8)
+    if (irq > 15 || accepted == NULL || irq == 2) {
+        return PIC_INVALID_ARG;
+    }
+    if (irq != 7 && irq != 15) {
+        *accepted = true;
+        return PIC_OK;
+    }
+
+    IrqState state = cpu_irq_save_disable();
+    uint8_t isr;
+    uint16_t command_port;
+    if (irq < 8) {
+        command_port = PIC_MASTER_CMD;
+        outb(command_port, 0x0B);
+        isr = inb(command_port);
+    } else {
+        command_port = PIC_SLAVE_CMD;
+        outb(command_port, 0x0B);
+        isr = inb(command_port);
+    }
+
+    bool in_service = (isr & 0x80) != 0;
+    outb(command_port, 0x0A);
+
+    if (irq == 15 && !in_service) {
+        outb(PIC_MASTER_CMD, 0x20);
+    }
+
+    if ((irq == 15 || irq == 7) && !in_service) {
+        *accepted = false;
+    } else {
+        *accepted = true;
+    }
+
+    cpu_irq_restore(state);
+    return PIC_OK;
+}
+
+PicResult pic_eoi(uint8_t irq)
+{
+    if (irq > 15 || irq == 2) {
+        return PIC_INVALID_ARG;
+    }
+    if (irq > 7) {
         outb(PIC_SLAVE_CMD, 0x20);
+    }
     outb(PIC_MASTER_CMD, 0x20);
+    return PIC_OK;
 }
