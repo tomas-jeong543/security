@@ -23,13 +23,16 @@
 #include "l2_core/interrupt/fault.h"
 #include "l2_core/console/log.h"
 #include "l2_core/keyboard.h"
+#include "l2_core/console.h"
+#include "l3_services/shell.h"
 #include "test_hooks.h"
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL %s:%d: %s\n",__FILE__,__LINE__,#x); exit(1); } } while (0)
 static uint8_t ports[65536], isr_master, isr_slave;
 static unsigned iflag, pit_count, eoi_master, eoi_slave, uart_bytes, key_reads, active;
 static uint8_t pit_bytes[3];
-static bool uart_down, halt_expected;
+static bool uart_down, uart_timeout, halt_expected;
+static unsigned uart_polls, cursor, crt_index;
 static jmp_buf halt_env;
 static char trace[4096], uart[1024];
 static unsigned nt;
@@ -40,7 +43,7 @@ uint8_t inb(uint16_t p) {
     if (p==0x20 && ports[p]==0x0b) return isr_master;
     if (p==0xa0 && ports[p]==0x0b) return isr_slave;
     if (p==0x3ff && uart_down) return 0;
-    if (p==0x3fd) return uart_down?0:0x20;
+    if (p==0x3fd) { uart_polls++;return uart_down||uart_timeout?0:0x20; }
     if (p==0x60) { key_reads++; event('k'); }
     return ports[p];
 }
@@ -50,6 +53,8 @@ void outb(uint16_t p,uint8_t v) {
     if (p==0x20 && v==0x20) { eoi_master++; event('m'); }
     if (p==0xa0 && v==0x20) { eoi_slave++; event('s'); }
     if (p==0x3f8 && !(ports[0x3fb]&0x80)) { CHECK(uart_bytes+1<sizeof uart); uart[uart_bytes++]=(char)v; uart[uart_bytes]=0; event('u'); }
+    if(p==0x3d4)crt_index=v;
+    if(p==0x3d5){if(crt_index==0x0f)cursor=(cursor&0xff00)|v;else if(crt_index==0x0e)cursor=(cursor&255)|(v<<8);}
     ports[p]=v;
 }
 uint32_t irq_save_disable_raw(void) { unsigned old=iflag; iflag=0; return old; }
@@ -157,6 +162,41 @@ static void fatal_case(bool df) {
     CHECK(vga_hw_read(1840)!=0x072e);
     for(unsigned i=0;i<1840;i++) CHECK(vga_hw_read(i)==0x072e);
 }
+static void screen_has(const char *s){
+    char screen[2001];for(unsigned i=0;i<2000;i++)screen[i]=(char)(vga_hw_read(i)&255);
+    screen[2000]=0;CHECK(strstr(screen,s));
+}
+static void shell_case(bool candidate){
+    if(candidate)setup_irq(false);
+    clear_screen();shell_init();screen_has("Toy_OS> ");
+    const uint8_t scan[]={0x23,0x12,0x26,0x19,0x1c};
+    for(unsigned i=0;i<sizeof scan;i++){
+        ports[0x60]=scan[i];if(candidate)dispatch(0x21);else keyboard_handler();
+    }
+    struct keyboard_event e;
+    while(keyboard_poll(&e)){CHECK(e.kind==KEY_CHAR);shell_handle_char(e.ch);}
+    screen_has("Show available commands");CHECK(key_reads==5 && eoi_master==(candidate?5:0));
+    if(candidate){
+        ports[0x60]=0x9e;dispatch(0x21);CHECK(!keyboard_poll(&e));
+        dispatch(0x20);CHECK(timer_get_ticks().value==1 && eoi_master==7 && key_reads==6 && !eoi_slave);
+    }
+}
+static void timer_pit(void){
+    CHECK(timer_init()==TIMER_OK);
+    CHECK(pit_count==3 && pit_bytes[0]==0x34 && pit_bytes[1]==0x4d && pit_bytes[2]==0x17);
+    for(unsigned i=1;i<=100;i++){timer_irq();CHECK(timer_get_ticks().value==i);}
+    iflag=1;CHECK(timer_get_ticks().value==100 && iflag==1);
+}
+static void log_console(bool timeout){
+    clear_screen();put_char('A');CHECK(cursor==1);
+    CHECK(log_init()==LOG_OK);clear_events();uart_timeout=timeout;uart_polls=0;iflag=1;
+    log_emergency("X\nY",(ByteCount){3});
+    CHECK(vga_hw_read(1840)==0x4f58 && vga_hw_read(1920)==0x4f59);
+    CHECK(cursor==1 && vga_hw_read(0)==0x0741 && iflag==1);
+    put_char('B');CHECK(vga_hw_read(1)==0x0742 && cursor==2);
+    if(timeout)CHECK(uart_bytes==0 && uart_polls==300000);
+    else CHECK(!strcmp(uart,"X\nY") && uart_polls==3);
+}
 static void boundary_case(void) {
     pic_init_masked(); CHECK(pic_read_mask()==0xffff);
     CHECK(pic_unmask_irq(1)==PIC_OK && pic_read_mask()==0xfffd);
@@ -178,6 +218,11 @@ int main(int argc,char **argv) {
     else if(!strcmp(n,"hal-log-down")) log_case(true);
     else if(!strcmp(n,"hal-panic")) fatal_case(false);
     else if(!strcmp(n,"hal-df")) fatal_case(true);
+    else if(!strcmp(n,"completed")) shell_case(false);
+    else if(!strcmp(n,"irq-shell")) shell_case(true);
+    else if(!strcmp(n,"timer-pit")) timer_pit();
+    else if(!strcmp(n,"log-console")) log_console(false);
+    else if(!strcmp(n,"log-uart-timeout")) log_console(true);
     else irq_case(n);
     printf("PASS %s\n",n); return 0;
 }

@@ -9,9 +9,11 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = ("desc-invalid", "desc-layout", "ctrl-order", "ctrl-gates", "irq0", "irq1",
          "unregistered", "spurious7", "spurious15", "nested", "timer", "timer-fail",
          "log", "log-fail", "panic", "fault", "fault-ud", "irq2", "accept-error", "timer-rollover", "ctrl-repeat", "timer-preinit",
-         "mask-error", "eoi-error", "bad-vector", "fault-user-unready")
+         "mask-error", "eoi-error", "bad-vector", "fault-user-unready",
+         "desc-boundaries", "log-positions", "df-direct", "fault-record-pf", "fault-record-ud", "panic-reentry")
 REAL_CASES = ("hal-boundary", "hal-irq0", "hal-irq1", "hal-unregistered3", "hal-unregistered15",
-              "hal-spurious7", "hal-spurious15", "hal-log", "hal-log-down", "hal-panic", "hal-df")
+              "hal-spurious7", "hal-spurious15", "hal-log", "hal-log-down", "hal-panic", "hal-df",
+              "completed", "irq-shell", "timer-pit", "log-console", "log-uart-timeout")
 MODULES = ("interrupt/descriptors", "interrupt/interrupt_control", "interrupt/timer",
            "interrupt/fault", "console/log")
 
@@ -38,7 +40,7 @@ def main():
     hal = ROOT / "src/l1_hal"
     real = [hal / name for name in ("pic.c", "pit.c", "serial.c", "vga_hw.c",
                                   "cpu_irq_wrapper.c", "cpu_paging_wrapper.c")]
-    real.append(ROOT / "src/l2_core/keyboard.c")
+    real.extend(ROOT / name for name in ("src/l2_core/keyboard.c", "src/l2_core/console.c", "src/l3_services/shell.c"))
     try:
         subprocess.run([args.cc, "-std=c11", "-Wall", "-Wextra", "-Werror", "-fno-pie", "-no-pie",
                         "-DTOYOS_INTERRUPT_TEST", "-Isrc", "-Itests/interrupt", str(ROOT/"tests/interrupt"/fixture),
@@ -56,7 +58,7 @@ def main():
         except subprocess.TimeoutExpired:
             print(f"RED {case}: timeout", flush=True)
             failed += 1
-    print(f"Interrupt host: {len(cases)-failed}/{len(cases)} PASS; {failed} RED")
+    print(f"Interrupt {'real HAL' if args.real_hal else 'host'}: {len(cases)-failed}/{len(cases)} PASS; {failed} RED")
     return int(bool(failed))
 
 if __name__ == "__main__":

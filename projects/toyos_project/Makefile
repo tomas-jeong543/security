@@ -147,14 +147,28 @@ test-hal-vga-host:
 
 
 # TODO-04 contract gates; baseline image and prior HAL targets remain unchanged.
-.PHONY: test-interrupt-abi test-interrupt-host test-interrupt-real-hal test-interrupt-ring0
+.PHONY: test-interrupt-abi test-interrupt-host test-interrupt-ring0
 test-interrupt-abi:
 	$(CC) -m32 -march=i386 -std=c11 -ffreestanding -Wall -Wextra -Werror -Isrc -fsyntax-only tests/interrupt/test_abi.c
 test-interrupt-host:
 	python3 tests/interrupt/run_host.py --cc "$(CC)"
+# Aggregate retains the previous all-images behavior, even when one mode fails.
+.PHONY: test-interrupt-ring0-normal
+test-interrupt-ring0:
+	@status=0; $(MAKE) test-interrupt-ring0-normal || status=1; \
+	  $(MAKE) test-interrupt-ring0-fatal || status=1; exit $$status
+test-interrupt-ring0-normal:
+	python3 tests/interrupt/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
+
+# Completed dependency integration: real C HAL/Keyboard/Console/Shell.
+.PHONY: test-interrupt-integration
+test-interrupt-integration: test-interrupt-real-hal
+.PHONY: test-interrupt-real-hal
 test-interrupt-real-hal:
 	python3 tests/interrupt/run_host.py --real-hal --cc "$(CC)"
-test-interrupt-ring0:
-	@status=0; for case in normal page-fault double-fault; do \
-		python3 tests/interrupt/run_ring0.py --case "$$case" --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)" || status=1; \
+
+.PHONY: test-interrupt-ring0-fatal
+test-interrupt-ring0-fatal:
+	@status=0; for mode in page-fault double-fault double-fault-delivery; do \
+	  python3 tests/interrupt/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)" --case $$mode || status=1; \
 	done; exit $$status

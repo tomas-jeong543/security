@@ -127,7 +127,7 @@ jobs:
         run: |
           set -o pipefail
           make test-interrupt-host 2>&1 | tee interrupt-host.log
-      - name: Host real HAL integration (RED until implementation)
+      - name: Completed dependency integration (real C modules)
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         working-directory: projects/toyos_project
         run: |
@@ -138,7 +138,13 @@ jobs:
         working-directory: projects/toyos_project
         run: |
           set -o pipefail
-          make test-interrupt-ring0 QEMU=qemu-system-i386 2>&1 | tee interrupt-ring0.log
+          make test-interrupt-ring0-normal QEMU=qemu-system-i386 2>&1 | tee interrupt-ring0.log
+      - name: Ring0 fatal page fault and double fault (separate boots)
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        working-directory: projects/toyos_project
+        run: |
+          set -o pipefail
+          make test-interrupt-ring0-fatal QEMU=qemu-system-i386 2>&1 | tee interrupt-fatal.log
       - name: Upload interrupt logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -146,7 +152,7 @@ jobs:
           name: toyos-interrupt-test-logs
           path: |
             projects/toyos_project/interrupt-*.log
-            projects/toyos_project/build/boot-target/interrupt-test/ring0*/qemu-trace.log
+            projects/toyos_project/build/boot-target/interrupt-test/*/qemu-trace.log
           if-no-files-found: warn
   rvp4:
     name: RVP4 Python regression checks
