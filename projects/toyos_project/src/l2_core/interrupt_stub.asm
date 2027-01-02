@@ -17,11 +17,18 @@ keyboard_irq_stub:
 global interrupt_double_fault_entry
 extern fault_double_fault
 interrupt_double_fault_entry:
-    ; TODO 8: Establish safe EFLAGS state for entering C.
-    ; TODO 9: Prepare the DF stack (CPU has pushed a zero error code).
-    ; TODO 10: Transfer to fault_double_fault; never IRETD/task-return.
+    ; Establish safe EFLAGS state for entering C.
+    cli
+    cld
 
-    ; Fail-closed fallback until the TODOs above are implemented.
+    ; Discard the CPU-pushed zero error code and align for cdecl.
+    add esp, 4
+    and esp, -16
+
+    ; Dedicated non-returning DF handler, never IRETD/task-return.
+    call fault_double_fault
+
+    ; Fail-closed fallback if the non-returning handler returns.
 .halt:
     cli
     hlt
