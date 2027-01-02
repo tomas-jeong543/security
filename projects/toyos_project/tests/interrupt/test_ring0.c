@@ -93,8 +93,10 @@ void __wrap_interrupt_dispatch(InterruptFrame *f){
 }
 _Noreturn void kernel_main(const void *bootinfo){
     (void)bootinfo;
+#ifndef IE_TEST_DESCRIPTOR_ONLY
     CHECK(log_init()==LOG_OK,0x30);
     CHECK(interrupt_entry_table && interrupt_double_fault_entry,0x4f);
+#endif
     /* Test-only 16 KiB DF stack in otherwise unused QEMU RAM; production
      * placement and guard are deferred until Paging/linker reservation. */
     CHECK(descriptors_init((VirtAddr){0x90000},(VirtAddr){0x3f0000})==DESCRIPTOR_OK,0x31);
@@ -103,6 +105,15 @@ _Noreturn void kernel_main(const void *bootinfo){
     __asm__ volatile("str %0;mov %%cs,%1;mov %%ds,%2":"=r"(tr),"=r"(cs),"=r"(ds));
     CHECK(gdt.limit==55 && tr==0x28 && cs==8 && ds==16,0x32);
     CHECK(((volatile uint8_t *)(uintptr_t)gdt.base)[45]==0x8b,0x33);
+#ifdef IE_TEST_DESCRIPTOR_ONLY
+    uint16_t ss,es,fs,gs;
+    __asm__ volatile("mov %%ss,%0;mov %%es,%1;mov %%fs,%2;mov %%gs,%3"
+                     :"=r"(ss),"=r"(es),"=r"(fs),"=r"(gs));
+    CHECK(ss==16 && es==16 && fs==16 && gs==16,0x60);
+    CHECK(descriptors_is_ready(),0x61);
+    CHECK(descriptors_init((VirtAddr){0x90000},(VirtAddr){0x3f0000})==DESCRIPTOR_BAD_STATE,0x62);
+    finish(0x10);
+#endif
     CHECK(interrupts_init_early()==INTERRUPT_OK,0x34);
     __asm__ volatile("sidt %0":"=m"(idt));
     CHECK(idt.limit==2047,0x35);

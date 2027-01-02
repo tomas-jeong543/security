@@ -19,17 +19,18 @@ def main():
     p.add_argument("--nasm",default="nasm")
     p.add_argument("--qemu",default="qemu-system-i386")
     p.add_argument("--timeout",type=float,default=20)
-    p.add_argument("--case",choices=("normal","page-fault","double-fault","double-fault-delivery"),default="normal")
+    p.add_argument("--case",choices=("normal","descriptors","page-fault","double-fault","double-fault-delivery"),default="normal")
     a=p.parse_args()
     if a.case!="normal":
         BUILD=BUILD.parent/a.case
-    fixture="tests/interrupt/test_ring0.c" if a.case=="normal" else "tests/interrupt/test_fatal_ring0.c"
+    normal_fixture=a.case in ("normal","descriptors")
+    fixture="tests/interrupt/test_ring0.c" if normal_fixture else "tests/interrupt/test_fatal_ring0.c"
     BUILD.mkdir(parents=True,exist_ok=True)
     flags=["-m32","-march=i386","-std=gnu11","-mpreferred-stack-boundary=2",
            "-mincoming-stack-boundary=2","-ffreestanding","-fno-pie","-fno-pic",
            "-fno-stack-protector","-fno-asynchronous-unwind-tables","-Wall","-Wextra","-Werror","-Isrc"]
     try:
-        run(a.cc,*flags,*(["-DIE_TEST_DOUBLE_FAULT"] if a.case=="double-fault" else ["-DIE_TEST_DOUBLE_FAULT_DELIVERY"] if a.case=="double-fault-delivery" else []),
+        run(a.cc,*flags,*(["-DIE_TEST_DOUBLE_FAULT"] if a.case=="double-fault" else ["-DIE_TEST_DOUBLE_FAULT_DELIVERY"] if a.case=="double-fault-delivery" else ["-DIE_TEST_DESCRIPTOR_ONLY"] if a.case=="descriptors" else []),
             "-c",fixture,"-o",BUILD/"probe.o")
     except (OSError,subprocess.CalledProcessError):
         print("ERROR BUILD: Ring0 C test fixture");return 2
@@ -51,13 +52,13 @@ def main():
         if (ROOT/"src/l2_core/irq_dispatch.c").exists():
             c_files.append(ROOT/"src/l2_core/irq_dispatch.c")
         asm_files=[*sorted(hal.glob("*.asm")),ROOT/"src/l2_core/interrupt_stub.asm",
-                   *( [ROOT/"tests/interrupt/ring0_probe.asm"] if a.case=="normal" else [])]
+                   *( [ROOT/"tests/interrupt/ring0_probe.asm"] if normal_fixture else [])]
         for i,src in enumerate(c_files):
             obj=BUILD/f"c{i}.o";run(a.cc,*flags,"-c",src,"-o",obj);objects.append(obj)
         for i,src in enumerate(asm_files):
             obj=BUILD/f"a{i}.o";run(a.nasm,"-DTOYOS_INTERRUPT_CANDIDATE=1","-Isrc/","-f","elf32",src,"-o",obj);objects.append(obj)
         run("ld","-m","elf_i386","--wrap=interrupt_dispatch",
-            "--wrap=keyboard_handler" if a.case=="normal" else "--wrap=cpu_halt_forever",
+            "--wrap=keyboard_handler" if normal_fixture else "--wrap=cpu_halt_forever",
             "-T","src/boot/target/linker.ld",
             *objects,"-o",BUILD/"kernel.elf")
         run("objcopy","-O","binary",BUILD/"kernel.elf",BUILD/"kernel.bin")

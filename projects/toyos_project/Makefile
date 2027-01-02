@@ -153,11 +153,14 @@ test-interrupt-abi:
 test-interrupt-host:
 	python3 tests/interrupt/run_host.py --cc "$(CC)"
 # Aggregate retains the previous all-images behavior, even when one mode fails.
-.PHONY: test-interrupt-ring0-normal
+.PHONY: test-interrupt-ring0-normal test-interrupt-ring0-descriptors
 test-interrupt-ring0:
 	@status=0; $(MAKE) test-interrupt-ring0-normal || status=1; \
 	  $(MAKE) test-interrupt-ring0-fatal || status=1; exit $$status
-test-interrupt-ring0-normal:
+test-interrupt-ring0-descriptors:
+	python3 tests/interrupt/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)" --case descriptors
+
+test-interrupt-ring0-normal: test-interrupt-ring0-descriptors
 	python3 tests/interrupt/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
 
 # Completed dependency integration: real C HAL/Keyboard/Console/Shell.
