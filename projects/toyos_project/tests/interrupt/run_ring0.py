@@ -55,7 +55,7 @@ def main():
         for i,src in enumerate(c_files):
             obj=BUILD/f"c{i}.o";run(a.cc,*flags,"-c",src,"-o",obj);objects.append(obj)
         for i,src in enumerate(asm_files):
-            obj=BUILD/f"a{i}.o";run(a.nasm,"-Isrc/","-f","elf32",src,"-o",obj);objects.append(obj)
+            obj=BUILD/f"a{i}.o";run(a.nasm,"-DTOYOS_INTERRUPT_CANDIDATE=1","-Isrc/","-f","elf32",src,"-o",obj);objects.append(obj)
         run("ld","-m","elf_i386","--wrap=interrupt_dispatch",
             "--wrap=keyboard_handler" if a.case=="normal" else "--wrap=cpu_halt_forever",
             "-T","src/boot/target/linker.ld",

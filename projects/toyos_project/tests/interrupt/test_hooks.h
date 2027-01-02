@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "l2_core/interrupt/frame.h"
+#include "l2_core/interrupt/descriptors.h"
 /* Test builds only (-DTOYOS_INTERRUPT_TEST). No public runtime API.
  * TODO-04-3b: seed both words while IF=0; invoke reader hook once between
  * low and second-high reads, passing the zero-based optimistic attempt. */
@@ -19,4 +20,6 @@ typedef struct {
 bool ie_test_fault_snapshot(IeTestFaultSnapshot *out);
 void ie_test_encode_descriptor(uint8_t out[8], uint32_t base, uint32_t limit,
                                uint8_t access, uint8_t flags);
+DescriptorResult ie_test_initialize_tss(VirtAddr initial_stack, VirtAddr df_stack,
+                                        uint8_t normal[104], uint8_t df[104]);
 #endif

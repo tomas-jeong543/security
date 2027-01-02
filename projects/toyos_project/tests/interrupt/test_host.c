@@ -144,6 +144,27 @@ static void desc_layout(void){
     CHECK_EQ(descriptors_bind_df_directory((PhysAddr){0x120000}),DESCRIPTOR_OK);CHECK_EQ(u32(d+28),0x120000);
     CHECK_EQ(descriptors_init((VirtAddr){0x90000},(VirtAddr){0x3f0000}),DESCRIPTOR_BAD_STATE);CHECK_EQ(loads,1);
 }
+static void check_tss_bytes(const uint8_t *n, const uint8_t *d, uint32_t df_top)
+{
+    uint8_t normal[104]={0},df[104]={0};uint32_t esp0=0x90000,cr3=0x100000,eip=addr32(interrupt_double_fault_entry),flags=2,esp=df_top;
+    memcpy(normal+4,&esp0,4);normal[8]=16;normal[102]=104;
+    memcpy(df+28,&cr3,4);memcpy(df+32,&eip,4);memcpy(df+36,&flags,4);memcpy(df+56,&esp,4);
+    for(unsigned offset=72;offset<=92;offset+=4)df[offset]=offset==76?8:16;
+    df[102]=104;CHECK(!memcmp(n,normal,104));CHECK(!memcmp(d,df,104));
+}
+static void tss_init(void)
+{
+    uint8_t n[104], d[104];
+    const uint32_t tops[] = {0x3f0000, 0x3f1000};
+    for (unsigned i = 0; i < sizeof tops / sizeof tops[0]; ++i) {
+        memset(n, 0xa5, sizeof n); memset(d, 0xa5, sizeof d);
+        CHECK_EQ(ie_test_initialize_tss((VirtAddr){0x90000},
+                  (VirtAddr){tops[i]},n,d),DESCRIPTOR_OK);
+        check_tss_bytes(n,d,tops[i]);
+    }
+    CHECK_EQ(loads,0); CHECK_EQ(segs,0); CHECK_EQ(tr,0);
+    CHECK(!descriptors_is_ready());
+}
 static void desc_boundaries(void){
     const unsigned bad[][2]={{0,0x3f0000},{0x91000,0x3f0000},{0x90000,0x200000},{0x90000,0x300000},{0x90000,0x401000}};
     for(unsigned i=0;i<sizeof bad/sizeof bad[0];i++)
@@ -153,11 +174,7 @@ static void desc_boundaries(void){
     CHECK(!descriptors_is_ready());CHECK_EQ(loads,0);cr0=0;
     setup_desc();
     uint8_t *g=table(gdtr),*n=(void *)(uintptr_t)descbase(g+40),*d=(void *)(uintptr_t)descbase(g+48);
-    uint8_t normal[104]={0},df[104]={0};uint32_t esp0=0x90000,cr3=0x100000,eip=addr32(interrupt_double_fault_entry),flags=2,esp=0x3f0000;
-    memcpy(normal+4,&esp0,4);normal[8]=16;normal[102]=104;
-    memcpy(df+28,&cr3,4);memcpy(df+32,&eip,4);memcpy(df+36,&flags,4);memcpy(df+56,&esp,4);
-    for(unsigned offset=72;offset<=92;offset+=4)df[offset]=offset==76?8:16;
-    df[102]=104;CHECK(!memcmp(n,normal,104));CHECK(!memcmp(d,df,104));
+    check_tss_bytes(n,d,0x3f0000);
 }
 static void ctrl_repeat(void){
     setup_desc();CHECK_EQ(interrupts_init_early(),INTERRUPT_OK);
@@ -323,6 +340,7 @@ int main(int argc,char **argv){
     CHECK(argc==2);const char *s=argv[1];
     if(!strcmp(s,"gdt-encode"))gdt_encode();
     else if(!strcmp(s,"desc-invalid"))desc_invalid();
+    else if(!strcmp(s,"tss-init"))tss_init();
     else if(!strcmp(s,"desc-layout"))desc_layout();
     else if(!strcmp(s,"desc-boundaries"))desc_boundaries();
     else if(!strcmp(s,"ctrl-repeat"))ctrl_repeat();
