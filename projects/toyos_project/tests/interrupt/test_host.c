@@ -112,6 +112,19 @@ static void setup_desc(void){
     CHECK(descriptors_is_ready());
 }
 static void setup_ctrl(void){setup_desc();CHECK_EQ(interrupts_init_early(),INTERRUPT_OK);CHECK_EQ(interrupts_init_devices(),INTERRUPT_OK);CHECK_EQ(interrupts_start(),INTERRUPT_OK);iflag=0;}
+static void gdt_encode(void){
+    const struct {uint32_t base,limit;uint8_t access,flags,bytes[8];} cases[]={
+        {0,0,0,0,{0,0,0,0,0,0,0,0}},
+        {0,0xfffff,0x9a,0xc,{0xff,0xff,0,0,0,0x9a,0xcf,0}},
+        {0x12345678,103,0x89,0,{0x67,0,0x78,0x56,0x34,0x89,0,0x12}},
+        {0x89abcdef,0x54321,0xf2,0x3,{0x21,0x43,0xef,0xcd,0xab,0xf2,0x35,0x89}}
+    };
+    for(unsigned i=0;i<sizeof cases/sizeof cases[0];i++){
+        uint8_t out[10];memset(out,0xa5,sizeof out);
+        ie_test_encode_descriptor(out+1,cases[i].base,cases[i].limit,cases[i].access,cases[i].flags);
+        CHECK(!memcmp(out+1,cases[i].bytes,8));CHECK(out[0]==0xa5 && out[9]==0xa5);
+    }
+}
 static void desc_invalid(void){
     CHECK_EQ(descriptors_bind_df_directory((PhysAddr){0x100000}),DESCRIPTOR_NOT_READY);
     CHECK_EQ(descriptors_init((VirtAddr){0x90001},(VirtAddr){0x3f0000}),DESCRIPTOR_INVALID_ARG);
@@ -308,7 +321,8 @@ static void panic_test(unsigned vector){
 }
 int main(int argc,char **argv){
     CHECK(argc==2);const char *s=argv[1];
-    if(!strcmp(s,"desc-invalid"))desc_invalid();
+    if(!strcmp(s,"gdt-encode"))gdt_encode();
+    else if(!strcmp(s,"desc-invalid"))desc_invalid();
     else if(!strcmp(s,"desc-layout"))desc_layout();
     else if(!strcmp(s,"desc-boundaries"))desc_boundaries();
     else if(!strcmp(s,"ctrl-repeat"))ctrl_repeat();

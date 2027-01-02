@@ -121,6 +121,10 @@ jobs:
         run: |
           set -o pipefail
           make test-interrupt-abi 2>&1 | tee interrupt-abi.log
+      - name: GDT encoder unit test
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        working-directory: projects/toyos_project
+        run: python3 tests/interrupt/run_host.py gdt-encode
       - name: Host contract (RED until implementation)
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         working-directory: projects/toyos_project

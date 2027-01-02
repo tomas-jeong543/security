@@ -17,4 +17,6 @@ typedef struct {
     uint32_t user_esp, user_ss, cr2;
 } IeTestFaultSnapshot;
 bool ie_test_fault_snapshot(IeTestFaultSnapshot *out);
+void ie_test_encode_descriptor(uint8_t out[8], uint32_t base, uint32_t limit,
+                               uint8_t access, uint8_t flags);
 #endif

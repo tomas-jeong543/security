@@ -6,7 +6,7 @@ import sys
 import resource
 
 ROOT = Path(__file__).resolve().parents[2]
-CASES = ("desc-invalid", "desc-layout", "ctrl-order", "ctrl-gates", "irq0", "irq1",
+CASES = ("gdt-encode", "desc-invalid", "desc-layout", "ctrl-order", "ctrl-gates", "irq0", "irq1",
          "unregistered", "spurious7", "spurious15", "nested", "timer", "timer-fail",
          "log", "log-fail", "panic", "fault", "fault-ud", "irq2", "accept-error", "timer-rollover", "ctrl-repeat", "timer-preinit",
          "mask-error", "eoi-error", "bad-vector", "fault-user-unready",
