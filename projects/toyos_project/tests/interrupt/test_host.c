@@ -29,7 +29,7 @@ extern bool ie_test_fault_snapshot(IeTestFaultSnapshot *) __attribute__((weak));
 typedef struct __attribute__((packed)) { uint16_t limit; uint32_t base; } TablePtr;
 static TablePtr gdtr, idtr;
 static unsigned iflag, loads, segs, tr, pit_hz, key_count, eoi_count;
-static unsigned inject_wraps, fallback_calls;
+static unsigned inject_wraps, fallback_calls, mask_attempts;
 static uint16_t mask=0xffff;
 static bool accept=true, nested, serial_fail, accept_error, mask_error, eoi_error;
 static unsigned cr0;
@@ -69,7 +69,7 @@ void cpu_idle_wait(void){CHECK(0);}
 _Noreturn void cpu_halt_forever(void){CHECK(expect_halt); CHECK(!iflag); halted++; longjmp(halt_env,1);}
 void pic_init_masked(void){mask=0xffff; event('M');}
 uint16_t pic_read_mask(void){return mask;}
-PicResult pic_mask_irq(uint8_t n){CHECK(n<16 && n!=2); event('m'); if(mask_error)return PIC_INVALID_ARG; mask|=1u<<n; return PIC_OK;}
+PicResult pic_mask_irq(uint8_t n){CHECK(n<16 && n!=2); mask_attempts++; event('m'); if(mask_error)return PIC_INVALID_ARG; mask|=1u<<n; return PIC_OK;}
 PicResult pic_unmask_irq(uint8_t n){CHECK(n<16 && n!=2); mask&=~(1u<<n); event('u');return PIC_OK;}
 PicResult pic_accept_irq(uint8_t n,bool *a){CHECK(n<16 && n!=2 && a);event('a'); if(accept_error)return PIC_INVALID_ARG;*a=accept;return PIC_OK;}
 PicResult pic_eoi(uint8_t n){CHECK(!iflag);eoi_count++;event(n==0?'0':n==1?'1':'e');return eoi_error?PIC_INVALID_ARG:PIC_OK;}
@@ -93,13 +93,18 @@ int keyboard_poll(struct keyboard_event *e){(void)e;return 0;}
 static void interrupt_test_entry(void){}
 static void interrupt_test_entry2(void){}
 void interrupt_double_fault_entry(void){ CHECK(0); }
-#define E interrupt_test_entry
+/* Different addresses are essential: exchanging two IDT vectors must fail. */
+#define ENTRY(n) static void entry_##n(void) { CHECK(0); }
+ENTRY(0) ENTRY(1) ENTRY(2) ENTRY(3) ENTRY(4) ENTRY(5) ENTRY(6) ENTRY(7) ENTRY(9) ENTRY(10) ENTRY(11) ENTRY(12) ENTRY(13) ENTRY(14) ENTRY(15) ENTRY(16) ENTRY(17) ENTRY(18) ENTRY(19) ENTRY(20) ENTRY(21) ENTRY(22) ENTRY(23) ENTRY(24) ENTRY(25) ENTRY(26) ENTRY(27) ENTRY(28) ENTRY(29) ENTRY(30) ENTRY(31) ENTRY(32) ENTRY(33) ENTRY(34) ENTRY(35) ENTRY(36) ENTRY(37) ENTRY(38) ENTRY(39) ENTRY(40) ENTRY(41) ENTRY(42) ENTRY(43) ENTRY(44) ENTRY(45) ENTRY(46) ENTRY(47)
+#undef ENTRY
 InterruptEntry const interrupt_entry_table[48] = {
- E,E,E,E,E,E,E,E,0,E,E,E,E,E,E,E,
- E,E,E,E,E,E,E,E,E,E,E,E,E,E,E,E,
- E,E,E,E,E,E,E,E,E,E,E,E,E,E,E,E
+    entry_0, entry_1, entry_2, entry_3, entry_4, entry_5, entry_6, entry_7,
+    0, entry_9, entry_10, entry_11, entry_12, entry_13, entry_14, entry_15,
+    entry_16, entry_17, entry_18, entry_19, entry_20, entry_21, entry_22, entry_23,
+    entry_24, entry_25, entry_26, entry_27, entry_28, entry_29, entry_30, entry_31,
+    entry_32, entry_33, entry_34, entry_35, entry_36, entry_37, entry_38, entry_39,
+    entry_40, entry_41, entry_42, entry_43, entry_44, entry_45, entry_46, entry_47
 };
-#undef E
 static void setup_desc(void){
     /* TEST ONLY: 0x3f0000 is within DD's reserved area, not a production linker decision. */
     CHECK(!descriptors_is_ready());
@@ -169,7 +174,7 @@ static void ctrl_gates(void){
     CHECK_EQ(interrupts_start(),INTERRUPT_OK);CHECK_EQ(mask,0xfffc);CHECK_EQ(iflag,1);
 }
 static void irq_test(const char *mode){
-    if(!strcmp(mode,"unregistered"))CHECK_EQ(log_init(),LOG_OK);
+    if(!strcmp(mode,"unregistered")||!strcmp(mode,"irq2")||!strcmp(mode,"accept-error"))CHECK_EQ(log_init(),LOG_OK);
     setup_ctrl(); reset_trace(); unsigned vector=0x21;
     if(!strcmp(mode,"irq0"))vector=0x20;
     if(!strcmp(mode,"unregistered")){vector=0x23;mask&=~(1u<<3);observe_log_order=true;}
@@ -199,18 +204,20 @@ void ie_test_snapshot_hook(unsigned attempt){
 static void error_test(const char *s){
     CHECK_EQ(log_init(),LOG_OK);
     if(strcmp(s,"timer-before-init")&&strcmp(s,"timer-preinit"))setup_ctrl();
-    expect_halt=true;reset_trace();
+    expect_halt=true;reset_trace();mask_attempts=0;
     if(!setjmp(halt_env)){
         if(!strcmp(s,"timer-before-init")||!strcmp(s,"timer-preinit"))timer_irq();
         else {
             unsigned v=0x30;
-            if(!strcmp(s,"mask-error")){v=0x23;mask_error=true;}
+            if(!strcmp(s,"mask-error")){v=0x23;mask&=~(1u<<3);mask_error=true;}
             if(!strcmp(s,"eoi-error")){v=0x20;eoi_error=true;}
             InterruptFrame f={.cs=8,.vector=v};interrupt_dispatch(&f);
         }
         CHECK(0);
     }
     CHECK_EQ(halted,1);CHECK_EQ(iflag,0);CHECK_EQ(eoi_count,eoi_error?1:0);
+    CHECK_EQ(mask_attempts,mask_error?1:0);
+    if(mask_error)CHECK(!(mask&(1u<<3)));
 }
 static void log_positions(void){
     CHECK_EQ(log_init(),LOG_OK);serial_count=vga_count=0;iflag=1;

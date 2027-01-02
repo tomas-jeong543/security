@@ -18,6 +18,11 @@ typedef struct __attribute__((packed)) { uint16_t limit; uint32_t base; } TableP
 extern uint32_t ie_probe_ud(void), ie_probe_gp(void);
 extern char ie_ud_fault[],ie_ud_resume[],ie_gp_fault[],ie_gp_resume[];
 extern void __real_interrupt_dispatch(InterruptFrame *);
+/* Test-only weak references let the pre-implementation image reach QEMU.
+ * No replacement definition: once logging works, absence is explicitly RED.
+ * Production source references remain strong and are never suppressed. */
+extern InterruptEntry const interrupt_entry_table[48] __attribute__((weak));
+extern void interrupt_double_fault_entry(void) __attribute__((weak));
 static volatile unsigned exceptions, irq0, irq1, nested_irq;
 static volatile unsigned inside_keyboard;
 extern void __real_keyboard_handler(void);
@@ -89,6 +94,7 @@ void __wrap_interrupt_dispatch(InterruptFrame *f){
 _Noreturn void kernel_main(const void *bootinfo){
     (void)bootinfo;
     CHECK(log_init()==LOG_OK,0x30);
+    CHECK(interrupt_entry_table && interrupt_double_fault_entry,0x4f);
     /* Test-only 16 KiB DF stack in otherwise unused QEMU RAM; production
      * placement and guard are deferred until Paging/linker reservation. */
     CHECK(descriptors_init((VirtAddr){0x90000},(VirtAddr){0x3f0000})==DESCRIPTOR_OK,0x31);

@@ -8,7 +8,7 @@
 
 | 구분 | 시험 대상 및 방법 | 합격 조건 |
 |---|---|---|
-| Host 단위 | 실제 L2 후보 소스(미구현 시 skeleton), 오류 주입용 HAL/키보드 Mock 및 ASM 주소 stand-in. 케이스마다 독립 프로세스에서 실행 | 모든 CHECK 통과, 종료 코드 0, 3초 이내; `PASS <case>` 출력 |
+| Host 단위 | 실제 L2 후보 소스(미구현 시 skeleton), 오류 주입용 HAL/키보드 Mock 및 벡터별 서로 다른 ASM 주소 stand-in. 케이스마다 독립 프로세스에서 실행 | 모든 CHECK 통과, 종료 코드 0, 3초 이내; `PASS <case>` 출력 |
 | Host 통합 | 실제 PIC/PIT/UART/VGA/IRQ wrapper/Keyboard/Console/Shell C 소스 및 TODO-04 후보. CPU 특권 명령과 장치 레지스터만 시험 대역; VGA C 코드는 고정 주소에 시험용 RAM을 매핑하여 실행 | 케이스당 5초 이내, 종료 0; 완성 모듈 기준 케이스와 신규 케이스를 각각 판정 |
 | ABI | GCC 32-bit freestanding, 헤더 및 정적 assert 검사 | 컴파일 오류/경고 0, 종료 코드 0 |
 | Ring0 | BIOS 부팅 이미지, QEMU i386/32MiB, 실제 HAL·L2·ASM. 정상/치명 #PF/guard #DF/전달 실패 #DF는 별도 부팅. 복귀 시험의 EIP와 치명 시험의 최종 halt 관찰만 test wrap | 20초 이내 I/O 0xF4에 0x10 기록 → QEMU 종료 코드 33 |
@@ -130,7 +130,7 @@ trace 범례: `a`=PIC accept, `m`=mask, `+`=STI, `-`=CLI, `K`=keyboard, `0/1/e`=
 |---|---|---|
 | desc-boundaries | stack=0, 초기 top=0x91000, DF top=0x300000/0x401000; IF=1 또는 PG=1; 정상 init 후 두 TSS 104B 비교 | 주소 INVALID_ARG, 상태 BAD_STATE, 실패 중 GDT load=0/ready=false; 정상 TSS의 전 필드 및 reserved byte DD와 일치 |
 | ctrl-repeat | 초기화 후 early 반복, syscall gate를 다른 주소로 중복 등록, PIT 실패로 devices 및 start 요청 | 앞 두 호출 BAD_STATE 및 IDT 전체 불변; PIT 실패 NOT_READY, IMR=0xffff/IF=0 |
-| mask-error | 실제 IRQ3 입력에 Mock mask 결과 INVALID_ARG | halt 1회, IF=0, EOI=0 |
+| mask-error | IRQ3 unmask 후 입력, Mock mask 결과 INVALID_ARG | mask 시도 1회, IRQ3 mask bit 불변, halt 1회, IF=0, EOI=0 |
 | eoi-error | IRQ0에서 Mock EOI 결과 INVALID_ARG | halt 1회, IF=0, EOI 시도 1회 |
 | bad-vector | vector=0x30 | halt 1회, IF=0, EOI=0 |
 | timer-preinit | 초기화 전 timer_irq | IF=0 halt, EOI=0 |
@@ -171,6 +171,7 @@ trace 범례: `a`=PIC accept, `m`=mask, `+`=STI, `-`=CLI, `K`=keyboard, `0/1/e`=
 | R09 | IRQ1 내 실제 keyboard_handler 호출 후 시험 wrapper가 IRQ0 도착까지 HLT | 각 IRQ1에서 IRQ0 중첩, tick=IRQ0 횟수, IMR=0xfffc, PIC ISR의 IRQ0/1 비트 모두 해제 | 0x47~0x49 |
 | R10 | UD2 전 EAX~EDI/EBP 및 FS=0x23/GS=0/DF·CF=1 설정 | frame 및 IRETD 후 canary 복원, C dispatcher에서 DF=0, IF=0; 실제 예외 entry table 주소와 IDT 일치 | 0x4a~0x4d |
 | R11 | 기존 HAL VGA와 신규 emergency log 연결 | index1839 불변, 1840=0x4f58 | 0x4e |
+| R00 | log_init 성공 후 실제 ASM export 확인 | interrupt_entry_table 및 interrupt_double_fault_entry 주소 nonzero, 미구현이면 RED (시험용 weak 참조만 허용; 가짜 정의 없음) | 0x4f |
 
 모든 단계 통과 시 guest code 0x10(호스트 33). 실패 code c는 호스트 종료값 (c×2+1)로 변환된다. 20초 초과 또는 다른 종료값은 RED이며 `qemu-trace.log`에서 마지막 예외/리셋을 확인한다. #UD/#GP의 정상 복귀는 시험용 `--wrap=interrupt_dispatch`가 EIP를 변경하여 검사한다. 실제 치명 오류 처리 경로의 복귀를 의미하지 않는다.
 
@@ -241,7 +242,11 @@ make test-hal-ring0 QEMU=qemu-system-i386
 - timer rollover hook은 TOYOS_INTERRUPT_TEST 빌드에서만 제공한다. `tests/interrupt/test_hooks.h` 참조. PF 주소를 FaultRecord에서 panic으로 전달하는 인터페이스 및 legacy IRQ1 이행은 구현 시 확정할 사항이며 역방향 Log→Fault 의존을 추가하지 않는다.
 - CI/자동시험 완료는 §5의 미작성 시험 통과를 의미하지 않는다.
 
-## 7. 실행 기록 (2027-01-02, 로컬)
+## 7. 실행 기록 (2027-01-02)
+
+**CI 53294239213:** Bootloader/기존 OS, 기존 HAL Host/Ring0, RVP4 및 신규 ABI PASS. Host 단위 32 RED(-127 또는 skeleton trap SIGILL), 실제 모듈 Host 2/16 PASS 및 14 RED(선행 skeleton). 치명 Ring0 3개는 이미지 생성 및 QEMU 진입 후 guest 0x58(log_init NOT_IMPLEMENTED) RED. 정상 Ring0는 미구현 ASM export로 링크 실패. 후속 시험 수정은 이 심볼들을 시험 코드에서만 weak 참조하여 정상 이미지도 부팅 가능하게 하되, 실제 export가 없으면 0x4f RED로 판정한다. 생산 코드 링크 규약은 변경하지 않는다.
+
+**기존 로컬 기록:**
 
 - ABI PASS; Host 단위 0/32 PASS (32 RED, 미구현 skeleton 및 선행 초기화 실패). Host 통합 2/16 PASS (hal-boundary 및 completed PASS, 신규 14 RED).
 - 기존 Keyboard/Console/Shell, HAL Host 13개 및 wrapper/PIC dispatch 회귀, TODO-01 22 checks, types/lifetime PASS.
