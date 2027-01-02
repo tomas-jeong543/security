@@ -18,13 +18,17 @@ def main():
     p.add_argument("--nasm",default="nasm")
     p.add_argument("--qemu",default="qemu-system-i386")
     p.add_argument("--timeout",type=float,default=20)
+    p.add_argument("--case", choices=("normal","page-fault","double-fault"), default="normal")
     a=p.parse_args()
+    global BUILD
+    if a.case!="normal": BUILD=BUILD.with_name("ring0-"+a.case)
+    case_id=("normal","page-fault","double-fault").index(a.case)
     BUILD.mkdir(parents=True,exist_ok=True)
     flags=["-m32","-march=i386","-std=gnu11","-mpreferred-stack-boundary=2",
            "-mincoming-stack-boundary=2","-ffreestanding","-fno-pie","-fno-pic",
            "-fno-stack-protector","-fno-asynchronous-unwind-tables","-Wall","-Wextra","-Werror","-Isrc"]
     try:
-        run(a.cc,*flags,"-c","tests/interrupt/test_ring0.c","-o",BUILD/"probe.o")
+        run(a.cc,*flags,f"-DIE_CASE={case_id}","-c","tests/interrupt/test_ring0.c","-o",BUILD/"probe.o")
     except (OSError,subprocess.CalledProcessError):
         print("ERROR BUILD: Ring0 C test fixture");return 2
     for tool in (a.nasm,a.qemu,"ld","objcopy"):
@@ -49,7 +53,7 @@ def main():
             obj=BUILD/f"c{i}.o";run(a.cc,*flags,"-c",src,"-o",obj);objects.append(obj)
         for i,src in enumerate(asm_files):
             obj=BUILD/f"a{i}.o";run(a.nasm,"-Isrc/","-f","elf32",src,"-o",obj);objects.append(obj)
-        run("ld","-m","elf_i386","--wrap=interrupt_dispatch","-T","src/boot/target/linker.ld",
+        run("ld","-m","elf_i386","--wrap=interrupt_dispatch","--wrap=cpu_halt_forever","-T","src/boot/target/linker.ld",
             *objects,"-o",BUILD/"kernel.elf")
         run("objcopy","-O","binary",BUILD/"kernel.elf",BUILD/"kernel.bin")
         run(sys.executable,"tools/boot_target_image.py","pack",BUILD)
@@ -66,7 +70,7 @@ def main():
     except subprocess.TimeoutExpired:
         print("RED: Ring0 timeout; see",trace);return 1
     if result.returncode==33:
-        print("PASS: Ring0 GDT/TSS/IDT, #UD/#GP ABI and PIT IRQ0");return 0
+        print(f"PASS: Ring0 {a.case}");return 0
     print(f"RED: Ring0 exit={result.returncode}, guest status={result.returncode>>1:#x}; see {trace}")
     return 1
 

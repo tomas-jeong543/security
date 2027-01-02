@@ -147,10 +147,14 @@ test-hal-vga-host:
 
 
 # TODO-04 contract gates; baseline image and prior HAL targets remain unchanged.
-.PHONY: test-interrupt-abi test-interrupt-host test-interrupt-ring0
+.PHONY: test-interrupt-abi test-interrupt-host test-interrupt-real-hal test-interrupt-ring0
 test-interrupt-abi:
 	$(CC) -m32 -march=i386 -std=c11 -ffreestanding -Wall -Wextra -Werror -Isrc -fsyntax-only tests/interrupt/test_abi.c
 test-interrupt-host:
 	python3 tests/interrupt/run_host.py --cc "$(CC)"
+test-interrupt-real-hal:
+	python3 tests/interrupt/run_host.py --real-hal --cc "$(CC)"
 test-interrupt-ring0:
-	python3 tests/interrupt/run_ring0.py --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)"
+	@status=0; for case in normal page-fault double-fault; do \
+		python3 tests/interrupt/run_ring0.py --case "$$case" --cc "$(CC)" --nasm "$(NASM)" --qemu "$(QEMU)" || status=1; \
+	done; exit $$status

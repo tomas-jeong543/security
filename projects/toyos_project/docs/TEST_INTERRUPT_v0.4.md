@@ -2,7 +2,7 @@
 
 - 대상: TODO-04, INT-DESC / INT-CTRL / INT-ENTRY / INT-TIME / INT-FAULT / INT-LOG
 - 참조: [SRS v0.4](SRS_v0.4.md) · [상세 설계 v0.4](DD_INTERRUPT_v0.4.md) · [상위 Test Plan](TEST_PLAN_v0.4.md)
-- 상태: TDD 작성 완료(Host 20개, ABI 1개, Ring0 통합 fixture 1개); 구현 전 RED. 미작성 통합시험은 §5 참조.
+- 상태: TDD 작성 완료(Host Mock 26개, Host 실제 HAL 11개, ABI 1개, Ring0 3개); 구현 전 RED. 미작성 통합시험은 §5 참조.
 
 ## 1. 시험 환경 및 판정 규칙
 
@@ -39,7 +39,7 @@
 | IE-T12 | FR-07/08/17, TC-10/15/20 | §3~5, §7 | DEFERRED (Ring3/Scheduler/Paging) |
 | IE-T13 | FR-14/15, TC-18/19 | §4.4, §6 | DEFERRED (Scheduler/Lock) |
 
-## 3. Host 단위 테스트 명세 (20개)
+## 3. Host 단위 테스트 명세 (기존 20개)
 
 소스: [test_host.c](../tests/interrupt/test_host.c), [run_host.py](../tests/interrupt/run_host.py). 공통 환경은 §1을 따른다. 각 행의 모든 조건을 만족해야 해당 케이스가 합격한다.
 
@@ -119,9 +119,42 @@ trace 범례: `a`=PIC accept, `m`=mask, `+`=STI, `-`=CLI, `K`=keyboard, `0/1/e`=
 | 케이스 / 목적 | 입력 | 기대 결과 |
 |---|---|---|
 | `fault` — #PF 주소 선행 읽기 | vector=14, error_code=2, EIP=0x12345678, CS=8, Mock CR2=0xDEAD0000 | CR2 읽기 1회, 첫 trace=`C`; Serial 시도 1~512회, VGA 512회 이하, IF=0 halt 1회, 정상 반환 금지 |
-| `fault-ud` — PF 외 CR2 미접근 | vector=6, CS=8, EIP=0x12345678, 공통 시험 fixture의 error_code=2(합성값) | CR2 읽기 0회, 동일 출력 상한 및 halt 조건. 실제 #UD의 synthetic error=0은 Ring0에서 별도 검사 |
+| `fault-ud` — PF 외 CR2 미접근 | vector=6, CS=8, EIP=0x12345678, error_code=0 | CR2 읽기 0회, 동일 출력 상한 및 halt 조건. 실제 #UD의 synthetic error=0은 Ring0에서 별도 검사 |
 
-현재 fault 케이스는 CR2 호출 및 종료 경로만 검증하며 FaultRecord의 실제 저장값이나 진단 문자열 일치 여부를 검사하지 않는다.
+fault/fault-ud는 §3.7의 읽기 전용 시험 hook으로 FaultRecord도 비교한다. 진단 문자열의 정확한 포맷은 검증하지 않는다.
+
+### 3.7 단위 테스트 추가 (6개)
+
+| 케이스 | 입력 / 기대 결과 |
+|---|---|
+| ctrl-repeat | early 및 syscall 중복 요청 → 거부, IDT 기존 2048B 불변; PIT 오류 후 start 거부, IMR=FFFF 및 IF=0 |
+| timer-preinit | 초기화 전 timer_irq → IF=0 halt 1회, EOI 0회 |
+| mask-error | IRQ3 mask 실패 주입 → halt 1회, 키보드 및 추가 EOI 0회 |
+| eoi-error | IRQ0 EOI 오류 주입 → halt 1회, 성공한 EOI 0회 |
+| bad-vector | 지원하지 않는 vector=0x30 → halt, EOI 0회 |
+| fault-user-unready | 합성 CPL3 #UD (CS=0x1B, ESP=0x800000, SS=0x23), Scheduler 미준비 → 현재 범위의 panic 경로, CR2/EOI 0회; FaultRecord 값 복사와 tail 검증 |
+
+기존 desc-invalid에 스택 top=0/DF 예약 영역 밖 주소(0x200000)를, timer-rollover에 IF=0 snapshot을 추가했다. fault 및 fault-ud는 실제 C frame 전체, CPL, tail/CR2 유효 flag 및 값까지 비교한다. 시험 전용 `ie_test_fault_snapshot`은 `tests/interrupt/test_hooks.h`에 정의한 읽기 전용 복사 인터페이스이며, 미구현 시 RED이다. invalid tail 값은 0, 유효하지 않은 CR2는 0으로 초기화한다. 사용자 frame 변경 후에도 저장된 EIP가 불변인지 확인한다. production 빌드에는 hook을 노출하지 않는다.
+
+### 3.8 Host 실제 HAL 부분 통합 테스트 (11개)
+
+기존 L2 구현 후보 + 실제 L1 PIC/PIT/UART/VGA/CPU IRQ·paging wrapper + 실제 Keyboard 입력 큐를 함께 링크한다. Host에서 실행할 수 없는 CPU raw 명령, port register와 VGA 물리 주소만 시험 환경으로 제공하며, VGA 구현은 0xB8000에 4KiB 시험 메모리를 매핑한 뒤 실제 함수를 호출한다. 하드웨어 자체를 검증하는 시험은 Ring0이다. 독립 프로세스마다 fresh state로 실행한다.
+
+| 케이스 | 입력 및 기대 결과 |
+|---|---|
+| hal-boundary | 기존 HAL 단독 sanity: PIC mask FFFF→FFFD, PIT 200Hz=34/4D/17, UART A, VGA 0x4F41, 키보드 0x1E→a, Slave/Master EOI 각 1회 |
+| hal-irq0 | 실제 PIC/PIT 경로와 L2 dispatch; tick=1, master EOI 1회 |
+| hal-irq1 | 실제 Keyboard에 scan 0x1E 제공; poll=a, 추가 event 없음, STI→read→CLI→EOI |
+| hal-unregistered3 | 실제 PIC IRQ3 unmask → dispatch → mask bit3=1, mask→UART 로그→master EOI |
+| hal-unregistered15 | 실제 PIC IRQ15 unmask, ISR bit7=1 → mask bit15=1, 로그 후 slave→master EOI |
+| hal-spurious7 | ISR bit7=0 → EOI 0회, tick/key 불변 |
+| hal-spurious15 | ISR bit7=0 → master-only EOI 1회, L2 추가 EOI 0회 |
+| hal-log | 실제 UART와 VGA: 161B 입력→160B, 1840~1999=0x4F58, 앞 1840칸 불변, 다음 Z는 1840, IF 보존 |
+| hal-log-down | UART scratch 장치 응답 없음 → UART 출력 0, 실제 VGA는 hal-log와 동일 |
+| hal-panic | 실제 UART/VGA 진단, 512B 한도, IF=0 및 halt 호출, EOI 없음 |
+| hal-df | 실제 fault_double_fault 호출 → 실제 UART/VGA 비상 출력, IF=0 halt, EOI 없음 |
+
+`hal-boundary`는 신규 L2가 미구현이어도 통과해야 하는 fixture 자체의 검증이다. 위험한 명령만 Mock으로 남긴다. `hal-df`는 C 비상 함수 직접 시험이며 실제 CPU task-gate 검증은 아래 Ring0 DF가 담당한다.
 
 ## 4. ABI 및 Ring0 통합 테스트 명세
 
@@ -150,9 +183,20 @@ trace 범례: `a`=PIC accept, `m`=mask, `+`=STI, `-`=CLI, `K`=keyboard, `0/1/e`=
 
 모든 단계 통과 시 guest code 0x10(호스트 33). 실패 code c는 호스트 종료값 (c×2+1)로 변환된다. 20초 초과 또는 다른 종료값은 RED이며 `qemu-trace.log`에서 마지막 예외/리셋을 확인한다. #UD/#GP의 정상 복귀는 시험용 `--wrap=interrupt_dispatch`가 EIP를 변경하여 검사한다. 실제 치명 오류 처리 경로의 복귀를 의미하지 않는다.
 
+### 4.3 추가 Ring0 검증 (실제 HAL 및 CPU)
+
+기존 normal fixture에 VGA 비상 영역 검사(0x40) 및 i8042 output-buffer 명령을 통한 실제 IRQ1/Keyboard 입력 검증(0x41, 0x4B~0x4D)을 추가한다. 키보드 scan=0x1E, poll=a, IMR=0xFFFC. 별개 이미지에서 아래 치명 예외들을 검증한다. 두 fatal 이미지에서는 실제 CPU/HAL/L2로 처리하며 마지막 `cpu_halt_forever` 호출만 링크 wrap으로 관찰하여 IF=0 및 실제 VGA marker를 확인하고 종료 코드 33으로 종료한다. 영구 정지 명령 자체는 기존 HAL 테스트의 책임이다.
+
+| 독립 fixture | 시험 입력 | 기대 결과 / 실패 코드 |
+|---|---|---|
+| page-fault | 시험 전용 PD/PT(0x200000/0x201000)로 처음 4MiB identity map; 실제 HAL CR3/PG/WP 적용 후 VA 0xDEAD0000에 supervisor write | CR3 binding/PG/WP(0x42~43), 실제 #PF CR2=0xDEAD0000·error=2·CS=8(0x44), 실제 dispatcher→fault→panic→halt, VGA marker 및 IF=0(0x45~48) |
+| double-fault | #GP gate의 Present 제거 후 실제 invalid segment load; 예외 전달 중 contributory #NP 발생으로 #DF 유도 | 실제 task gate 전환, TR=0x30, ESP=0x3EC000~0x3EFFFF, 실제 비상 출력 및 IF=0 halt(0x45~49); #DF가 일반 복귀하면 실패 |
+
+PD/PT는 Paging Manager의 가짜 구현이 아니라 시험 상황을 만들기 위한 최소한의 시험 데이터이며 실제 HAL을 사용한다. #DF 시험은 예외 전달 실패를 이용하므로 production guard 배치 또는 실제 프로세스 address space 통합의 증명은 아니다.
+
 ## 5. 설계 계약 중 추가 시험 필요 항목 (DEFERRED)
 
-아래는 §3~4의 현재 자동시험을 통과하더라도 증명되지 않는 항목이다. 번호는 상위 IE-T를 유지하며 실제 통합에 필요한 입력·관찰 기준을 기술한다. 새로운 실행 케이스가 이미 존재한다는 뜻이 아니다.
+아래 표는 기존 추적성을 보존한다. §3.7~3.8과 §4.3에서 보강된 항목(IRQ3/15, Mask/EOI 오류, PF record/실제 PF, DF task gate, 로그 길이/랩어라운드 등)은 부분 검증되며 나머지 조건은 여전히 미작성이다. 번호는 상위 IE-T를 유지하며 실제 통합에 필요한 입력·관찰 기준을 기술한다. 새로운 실행 케이스가 이미 존재한다는 뜻이 아니다.
 
 | 추적 / 대상 | 추가 입력 및 절차 | 합격 조건 / 의존성 |
 |---|---|---|
@@ -175,14 +219,15 @@ trace 범례: `a`=PIC accept, `m`=mask, `+`=STI, `-`=CLI, `K`=keyboard, `0/1/e`=
 ```sh
 make test-interrupt-abi
 make test-interrupt-host
+make test-interrupt-real-hal
 python3 tests/interrupt/run_host.py desc-layout nested timer-rollover
-make test-interrupt-ring0 QEMU=qemu-system-i386
+make test-interrupt-ring0 QEMU=qemu-system-i386  # normal/PF/DF 독립 실행
 make test
 make test-hal-host
 make test-hal-ring0 QEMU=qemu-system-i386
 ```
 
-- CI: Portfolio checks의 별도 Interrupt job에서 ABI/Host/Ring0을 독립 실행하며 기존 Boot/HAL/RVP4 job 유지. RED는 실패로 처리한다.
+- CI: Portfolio checks의 별도 Interrupt job에서 ABI/Host/실제 HAL Host/Ring0을 독립 실행하며 기존 Boot/HAL/RVP4 job 유지. RED는 실패로 처리한다.
 - 산출물: `build/boot-target/interrupt-test/` (host/ring0).
 - timer rollover hook은 TOYOS_INTERRUPT_TEST 빌드에서만 제공한다. `tests/interrupt/test_hooks.h` 참조. PF 주소를 FaultRecord에서 panic으로 전달하는 인터페이스 및 legacy IRQ1 이행은 구현 시 확정할 사항이며 역방향 Log→Fault 의존을 추가하지 않는다.
 - CI/자동시험 완료는 §5의 미작성 시험 통과를 의미하지 않는다.
@@ -195,3 +240,10 @@ make test-hal-ring0 QEMU=qemu-system-i386
 - C manifest 44 objects, 278 symbols, 중복 없음; 제안 호출 DAG 49 nodes, header layer PASS.
 - TODO-01 22 checks, Keyboard/Console/Shell, HAL Host, types/lifetime PASS.
 - Ring0 C fixture 컴파일 PASS; 당시 NASM/QEMU 미설치로 실행 NOT RUN. 전체 ASM manifest/부트 이미지 회귀는 CI 별도 확인.
+
+## 8. 보강 fixture 기준 실행 기록
+
+- Host Mock: 0/26 PASS, 26 RED (신규 L2 skeleton -127/trap 및 선행 초기화 실패).
+- Host 실제 HAL: 1/11 PASS (hal-boundary), 10 RED (신규 L2 skeleton).
+- Ring0 normal/PF/DF 각각 C fixture 컴파일 PASS; NASM/QEMU 미설치 환경에서 실제 실행 NOT RUN. CI에서 실제 빌드 및 실행 결과 확인 필요.
+- Scheduler ready 판별 및 프로세스 전환 ABI는 아직 설계 미확정이므로 임의의 mock 계약을 강제하지 않는다. CPL3 미준비 fallback은 검증하지만 실제 Ring3 종료·lock/safe-point scheduling은 해당 DD 이후 테스트한다.

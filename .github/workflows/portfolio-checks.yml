@@ -102,7 +102,7 @@ jobs:
             projects/toyos_project/hal-ring0.log
           if-no-files-found: warn
   toyos-interrupt:
-    name: ToyOS Interrupt TDD (ABI, Host, Ring0)
+    name: ToyOS Interrupt TDD (ABI, Host, Real HAL, Ring0)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -127,6 +127,12 @@ jobs:
         run: |
           set -o pipefail
           make test-interrupt-host 2>&1 | tee interrupt-host.log
+      - name: Host real HAL integration (RED until implementation)
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        working-directory: projects/toyos_project
+        run: |
+          set -o pipefail
+          make test-interrupt-real-hal 2>&1 | tee interrupt-real-hal.log
       - name: Ring0 contract (RED until implementation)
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         working-directory: projects/toyos_project
@@ -140,7 +146,7 @@ jobs:
           name: toyos-interrupt-test-logs
           path: |
             projects/toyos_project/interrupt-*.log
-            projects/toyos_project/build/boot-target/interrupt-test/ring0/qemu-trace.log
+            projects/toyos_project/build/boot-target/interrupt-test/ring0*/qemu-trace.log
           if-no-files-found: warn
   rvp4:
     name: RVP4 Python regression checks
